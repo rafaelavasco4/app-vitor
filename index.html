@@ -530,12 +530,12 @@ const clone = v => JSON.parse(JSON.stringify(v));
    Os pesos em DAYS valem a partir de 30/11; semanas anteriores têm os pesos que o PT deu nessa semana (REF_WK). */
 const yt = id => 'https://www.youtube.com/watch?v=' + id;
 const REF_WK = {
-  '2026-11-23': { seg: [35, 10, 30, 25, 7.5, 30, 15], ter: [45, 25, 35, 15, 30, 7.5] }
+  '2026-11-23': { seg: [35, 10, 30, 25, 7.5, 30, 15], ter: [45, 25, 35, 15, 30, 7.5], qui: [45, 25, 55, 30], sex: [50, 35, 45, 25, 25, 30, 30] }
 };
 const DAYS = {
   seg: { n: 'Segunda', t: 'Peito, tríceps e ombros', c: '#E8743B', aq: 'Aquecer 6 a 8 minutos na passadeira ou na elíptica.', ex: [
     ['Chest press em máquina', 'supino máquina', 'rfbmQ1os7E8', '3 × 8–12', '1 min e meio a 2 min', 120, 'Costas apoiadas; descer devagar', 35],
-    ['Press inclinado com halteres', 'supino inclinado com halteres', 'Ky_JXqloq0w', '3 × 8–12', '1 min e meio', 90, 'Banco pouco inclinado; pés firmes', 12.5, 1],
+    ['Press inclinado com halteres', 'supino inclinado com halteres', 'Ky_JXqloq0w', '3 × 8–12', '1 min e meio', 90, 'Banco pouco inclinado; pés firmes', 10, 1],
     ['Pec deck', 'voador', 'zEcIgGm7fxU', '2 × 10–15', '1 min e 15 s', 75, 'Sem perder o controlo', 30],
     ['Press de ombros em máquina', 'desenvolvimento máquina', 'Q7K6DI9R-A8', '3 × 8–12', '1 min e meio', 90, 'Costas apoiadas; não encolher os ombros', 20],
     ['Elevação lateral', 'elevação lateral', 'gURBTU9VSJg', '3 × 12–15', '1 min', 60, 'Sem balançar o corpo', 6, 1],
@@ -544,19 +544,19 @@ const DAYS = {
   ter: { n: 'Terça', t: 'Costas, bíceps e ombros', c: '#3B7DD8', aq: 'Aquecer 6 a 8 minutos no remo ou na elíptica.', ex: [
     ['Lat pulldown com pega neutra', 'puxada frontal com pegada neutra', 'uAnrJBnxrZ0', '3 × 8–12', '1 min e meio a 2 min', 120, 'Puxar com os cotovelos; sem balanço', 45],
     ['Remada em T com apoio no peito', 'remada cavalinho com apoio', '1irSxCGkkpY', '3 × 8–12', '1 min e meio a 2 min', 120, 'Peito apoiado', 25],
-    ['Remada baixa sentada', 'remada baixa', '2YebbYuuBJQ', '3 × 10–12', '1 min e meio', 90, 'Tronco parado; voltar devagar', 35],
-    ['Pec deck invertida', 'crucifixo inverso na máquina', 'fxg1QRcuPzc', '3 × 12–15', '1 min', 60, 'Sem impulso', 15],
+    ['Remada baixa sentada', 'remada baixa', '2YebbYuuBJQ', '3 × 10–12', '1 min e meio', 90, 'Tronco parado; voltar devagar', 40],
+    ['Pec deck invertida', 'crucifixo inverso na máquina', 'fxg1QRcuPzc', '3 × 12–15', '1 min', 60, 'Sem impulso', 25],
     ['Curl de bíceps no cabo', 'rosca direta na polia', 'zqklqTcOsbo', '3 × 10–15', '1 min', 60, 'Cotovelos parados', 30],
-    ['Curl inclinado com halteres', 'rosca inclinada com halteres', 'KH_bjsWEVI8', '2 × 10–15', '1 min', 60, 'Ombros parados', 7.5, 1]]},
+    ['Curl inclinado com halteres', 'rosca inclinada com halteres', 'KH_bjsWEVI8', '2 × 10–15', '1 min', 60, 'Ombros parados', 10, 1]]},
   qui: { n: 'Quinta', t: 'Pernas', c: '#3E9A55', aq: 'Aquecer 6 a 8 minutos na bicicleta.', ex: [
     ['Cadeira extensora', 'cadeira extensora', 'WKqCZh9hdCc', '3 × 12–15', '1 min e 15 s', 75, 'Parar 1 segundo lá em cima', 45],
-    ['Flexão de pernas sentada', 'cadeira flexora', '41c1QR9GizQ', '3 × 10–15', '1 min e 15 s', 75, 'Voltar devagar', 25],
-    ['Prensa de pernas', 'leg press', 'EAibOhu4lAI', '3 × 10–12', '2 min', 120, 'Joelhos na direção dos pés; costas apoiadas', 55],
+    ['Flexão de pernas sentada', 'cadeira flexora', '41c1QR9GizQ', '3 × 10–15', '1 min e 15 s', 75, 'Voltar devagar', 15],
+    ['Prensa de pernas', 'leg press', 'EAibOhu4lAI', '3 × 10–12', '2 min', 120, 'Joelhos na direção dos pés; costas apoiadas', 50],
     ['Gémeos na máquina', 'panturrilha na máquina', 'qWHH0We_9r0', '3 × 12–15', '1 min', 60, 'Subir e descer tudo', 30]]},
   sex: { n: 'Sexta', t: 'Corpo inteiro', c: '#7B5CD6', aq: 'Aquecer 6 a 8 minutos na passadeira ou na bicicleta.', ex: [
     ['Prensa de pernas', 'leg press', 'EAibOhu4lAI', '3 × 10–12', '1 min e meio a 2 min', 120, 'Joelhos na direção dos pés; costas apoiadas', 50],
     ['Chest press em máquina', 'supino máquina', 'rfbmQ1os7E8', '3 × 8–12', '1 min e meio', 90, 'Costas apoiadas', 35],
-    ['Lat pulldown', 'puxada frontal', 'VvkmsDP-seQ', '3 × 8–12', '1 min e meio', 90, 'Puxar com os cotovelos', 45],
+    ['Lat pulldown', 'puxada frontal', 'VvkmsDP-seQ', '3 × 8–12', '1 min e meio', 90, 'Puxar com os cotovelos', 50],
     ['Remada em T com apoio no peito', 'remada cavalinho com apoio', '1irSxCGkkpY', '2 × 10–12', '1 min e meio', 90, 'Peito apoiado', 25],
     ['Press de ombros em máquina', 'desenvolvimento máquina', 'Q7K6DI9R-A8', '2 × 10–12', '1 min e 15 s', 75, 'Costas apoiadas', 25],
     ['Curl de bíceps no cabo', 'rosca direta na polia', 'zqklqTcOsbo', '2 × 10–15', '1 min', 60, 'Sem balanço', 30],
