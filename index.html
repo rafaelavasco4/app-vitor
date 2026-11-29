@@ -388,7 +388,6 @@ textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid var(--l
   <h2>Não esquecer</h2>
   <div class="card">
     <div class="rule"><b>Água</b><span>3 L por dia: 2 garrafas de 1,5 L com 1 saqueta cada.</span></div>
-    <div class="rule"><b>Dormir</b><span>Às 22h na cama e telemóvel pousado. Nunca dormir depois das 22h40: menos de 7 horas prejudica a recuperação e o ganho de músculo.</span></div>
     <div class="rule"><b>Legumes</b><span>Pede à mãe salada ou legumes ao almoço e ao jantar.</span></div>
     <div class="rule"><b>À noite</b><span>Prepara o lanche do dia seguinte e deixa a garrafa de água pronta.</span></div>
     <div class="rule"><b>Frango</b><span>Cru só aguenta 1 a 2 dias no frigorífico, por isso cozinha logo ou congela. Cozinhado aguenta 3 a 4 dias.</span></div>
@@ -438,7 +437,8 @@ textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid var(--l
 <!-- COMPRAS -->
 <section class="view" id="v-compras">
   <h2>Compras da semana <span id="cWeek" style="white-space:nowrap">– </span></h2>
-  <p class="lead" style="margin-top:10px">Antes de ires às compras, diz quantas coisas já tens em casa (no + e −). A lista e o preço mudam sozinhos. Depois marca cada coisa quando a pões no carrinho.</p>
+  <p class="lead" style="margin-top:10px"><b>As compras são ao domingo, depois do trabalho.</b> A lista dá para a semana toda: do jantar de domingo até ao lanche do domingo seguinte.</p>
+  <p class="lead" style="margin-top:6px">Antes de ires às compras, diz quantas coisas já tens em casa (no + e −). A lista e o preço mudam sozinhos. Depois marca cada coisa quando a pões no carrinho.</p>
   <div class="prog" id="cProg"></div>
 
   <div class="store" style="--sc:#2F8A4A;--qb:light-dark(#E3F2E7,#1D3626)">
@@ -905,8 +905,7 @@ const MEALS = [
   { h: 12, n: 'Almoço', it: '300 g de arroz, massa ou batata · 1 concha de feijão · frango, peru ou peixe · salada · 1 colher de azeite por cima · 1 fruta' },
   { h: 14.5, l: '14h30', n: 'Lanche', it: '1 wrap de atum + ovo mexido' },
   { h: 16.5, l: '16h30', n: 'Lanche da tarde', it: 'O outro wrap de atum + ovo mexido, iogurte proteico e fruta' },
-  { h: 21, n: 'Jantar', it: '450 g de arroz, massa ou batata · frango, peru ou peixe · salada · 1 colher de azeite por cima · 1 fruta' },
-  { h: 22, n: 'Dormir', it: 'Às 22h na cama e telemóvel pousado. Nunca dormir depois das 22h40: menos de 7 horas prejudica a recuperação e o ganho de músculo.' }
+  { h: 21, n: 'Jantar', it: '450 g de arroz, massa ou batata · frango, peru ou peixe · salada · 1 colher de azeite por cima · 1 fruta' }
 ];
 const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -995,7 +994,7 @@ $('#bottles').addEventListener('click', ev => {
 
 /* ---------- compras ---------- */
 var justDone = false;
-function weekStart() { const d = parseIso(TODAY); d.setDate(d.getDate() - (d.getDay() + 1) % 7); return iso(d); }
+function weekStart() { const d = parseIso(TODAY); d.setDate(d.getDate() - d.getDay()); return iso(d); }
 const WK = weekStart();
 const ITEMS = [...document.querySelectorAll('.it2')];
 const euro = v => v.toFixed(2).replace('.', ',') + ' €';
@@ -1019,7 +1018,7 @@ const kB = id => WK + '|' + id, kH = id => WK + '|h|' + id;
 const bought = id => S.compras[kB(id)] === 'c';
 const atHome = id => Math.max(0, Math.min(NEED[id].n, +S.compras[kH(id)] || 0));
 function renderCompras() {
-  const e = parseIso(WK); e.setDate(e.getDate() + 6);
+  const e = parseIso(WK); e.setDate(e.getDate() + 7);
   $('#cWeek').textContent = '– ' + ddmm(WK) + ' a ' + ddmm(iso(e));
   let done = 0, need = 0; const tot = { pd: 0, ct: 0 };
   ITEMS.forEach(it => {
