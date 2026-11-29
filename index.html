@@ -65,6 +65,7 @@ p{margin:0 0 8px}
 .meter i{display:block;height:100%;background:#fff;border-radius:99px}
 .banner{background:var(--warnbg);color:var(--warnink);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:500}
 .banner b{display:block;font-size:17px}
+.banner.shop{background:light-dark(#E3F2E7,#1D3626);color:light-dark(#1F5A33,#CFEBD7)}
 .bottles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .bottle{display:flex;align-items:center;gap:10px;min-height:76px;border-radius:14px;border:1px solid var(--line);background:var(--soft);padding:8px 12px;cursor:pointer;text-align:left}
 .bottle svg{width:28px;height:56px;flex:none}
@@ -955,7 +956,7 @@ function renderHoje() {
     ban = got ? `<div class="banner"><b>Pesagem feita: ${kg2(got.kg)} kg ✓</b>${TODAY === TEST_END ? 'Não te esqueças das 4 fotos: frente, costas, lado direito e lado esquerdo.' : 'Boa! Próxima no sábado, ' + ddmm(nextWeigh()) + '.'}</div>`
       : `<div class="banner"><b>${TODAY === TEST_END ? 'Último dia do teste' : 'Hoje é dia de te pesares'}</b>De manhã, em jejum, depois de ires à casa de banho.${TODAY === TEST_END ? ' ' + fotos : ''}<br><a class="btn" href="#peso" style="margin-top:10px;background:#6B4E00;color:#fff">Apontar o peso</a></div>`;
   }
-  $('#hojeBanner').innerHTML = ban;
+  $('#hojeBanner').innerHTML = ban + comprasBanner();
   if (d) {
     const k = sessKey(w.k), tot = totalSets(w.k), done = Math.min(doneSets(k), tot);
     $('#hojeTreino').innerHTML = `<div class="card today" style="--dc:${d.c}"><div class="k">Treino de hoje</div><h3>${esc(d.t)}</h3>
@@ -1231,6 +1232,22 @@ document.addEventListener('submit', ev => {
   }).catch(() => fail('Sem internet. Tenta outra vez quando tiveres rede.'));
 }, true);
 
+
+/* ---------- compras ao domingo: destaque no Hoje ---------- */
+function comprasBanner() {
+  try {
+    const wd = parseIso(TODAY).getDay();
+    if (wd === 6) return '<div class="banner shop"><b>🛒 Amanhã é dia de compras</b>As compras são sempre ao domingo, depois do trabalho.</div>';
+    if (wd !== 0) return '';
+    const ids = ITEMS.map(el => el.dataset.id).filter(id => NEED[id] && atHome(id) < NEED[id].n);
+    const got = ids.filter(id => bought(id)).length;
+    if (ids.length && got === ids.length) return '<div class="banner shop"><b>Compras feitas ✓</b>Tens tudo até domingo que vem. Para a semana, as compras voltam a ser ao domingo, depois do trabalho.</div>';
+    return '<div class="banner shop"><b>🛒 Hoje é dia de compras</b>As compras são sempre ao domingo, depois do trabalho. Antes de ires, marca na app o que já tens em casa.' +
+      (got ? '<br><span style="font-weight:700">Já tens ' + got + ' de ' + ids.length + ' no carrinho.</span>' : '') +
+      '<br><a class="btn" href="#compras" style="margin-top:10px;background:#2F7A4C;color:#fff">Ver a lista de compras</a></div>';
+  } catch (e) { return ''; }
+}
+window.addEventListener('hashchange', () => { if (location.hash === '#hoje') { try { renderHoje(); } catch (e) {} } });
 {
   pull(true).then(() => flush());
   if (pushOK() && Notification.permission === 'granted') subscribePush(false).catch(() => {});
