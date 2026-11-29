@@ -388,6 +388,7 @@ textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid var(--l
   <h2>Não esquecer</h2>
   <div class="card">
     <div class="rule"><b>Água</b><span>3 L por dia: 2 garrafas de 1,5 L com 1 saqueta cada.</span></div>
+    <div class="rule"><b>Dormir</b><span>Às 22h na cama e telemóvel pousado. Nunca dormir depois das 22h40: menos de 7 horas prejudica a recuperação e o ganho de músculo.</span></div>
     <div class="rule"><b>Legumes</b><span>Pede à mãe salada ou legumes ao almoço e ao jantar.</span></div>
     <div class="rule"><b>À noite</b><span>Prepara o lanche do dia seguinte e deixa a garrafa de água pronta.</span></div>
     <div class="rule"><b>Frango</b><span>Cru só aguenta 1 a 2 dias no frigorífico, por isso cozinha logo ou congela. Cozinhado aguenta 3 a 4 dias.</span></div>
@@ -904,7 +905,8 @@ const MEALS = [
   { h: 12, n: 'Almoço', it: '300 g de arroz, massa ou batata · 1 concha de feijão · frango, peru ou peixe · salada · 1 colher de azeite por cima · 1 fruta' },
   { h: 14.5, l: '14h30', n: 'Lanche', it: '1 wrap de atum + ovo mexido' },
   { h: 16.5, l: '16h30', n: 'Lanche da tarde', it: 'O outro wrap de atum + ovo mexido, iogurte proteico e fruta' },
-  { h: 21, n: 'Jantar', it: '450 g de arroz, massa ou batata · frango, peru ou peixe · salada · 1 colher de azeite por cima · 1 fruta' }
+  { h: 21, n: 'Jantar', it: '450 g de arroz, massa ou batata · frango, peru ou peixe · salada · 1 colher de azeite por cima · 1 fruta' },
+  { h: 22, n: 'Dormir', it: 'Às 22h na cama e telemóvel pousado. Nunca dormir depois das 22h40: menos de 7 horas prejudica a recuperação e o ganho de músculo.' }
 ];
 const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
