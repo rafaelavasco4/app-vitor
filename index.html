@@ -291,6 +291,7 @@ textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid var(--l
 @media (max-width:370px){.set{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr)}.rule{grid-template-columns:80px minmax(0,1fr)}.form{grid-template-columns:1fr 1fr}.form .btn{grid-column:1/-1}.plan .r{grid-template-columns:92px minmax(0,1fr) auto}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .qq{display:block;margin:12px 0}.qq textarea{min-height:64px;margin-top:6px}.qd{border-top:1px solid var(--line);padding:8px 0}.qd summary{font-weight:700;cursor:pointer;padding:4px 0}
+.dc-two{display:flex;gap:8px;margin:10px 0}.dc-two .dz{flex:1;margin:0}.dc-h{font-weight:700;margin:14px 0 4px}.dc-h span{font-weight:400;color:var(--mut,#777);font-size:13px}.dc-s{font-size:13.5px;margin:8px 0 0;opacity:.85}.dc-row{display:flex;gap:8px}.dc-p{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}.dc-i{height:70px;width:100%;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:8px}.dc-i img{max-height:66px;max-width:90%}.dc-p b{font-size:13px;line-height:1.2}.dc-l{font-size:11.5px;opacity:.7}.dc-pr{font-weight:700;color:#2F7A4C;font-size:15px}.dc-chips{display:flex;flex-wrap:wrap;gap:6px}.dc-chips span{background:var(--soft);border-radius:20px;padding:4px 9px;font-size:12.5px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -397,24 +398,14 @@ textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid var(--l
 
   <details class="card" style="margin-top:26px">
     <summary>Doces</summary>
-    <div class="dz no"><b>Até 13 de dezembro</b><br>Nada de doces nem de snacks.</div>
-    <div class="dz yes"><b>A partir de 14 de dezembro</b><br>1 doce por semana, só se sentires mesmo necessidade. Se não sentires, perfeito.</div>
-    <p style="margin-top:12px"><b>Escolhe só 1 destes por semana</b></p>
-    <ul>
-      <li>1 bolo de pastelaria (pastel de nata, bola de Berlim, croissant)</li>
-      <li>1 gelado pequeno (1 cone ou 2 bolas)</li>
-      <li>3 ou 4 quadrados de chocolate</li>
-      <li>1 fatia de bolo caseiro</li>
-      <li>1 pacote pequeno de batatas fritas, individual</li>
-      <li>1 lata de refrigerante normal</li>
-    </ul>
-    <p><b>Regras</b></p>
-    <ul>
-      <li>É 1 por semana, não 1 de cada.</li>
-      <li>Depois do almoço ou do jantar, nunca com fome.</li>
-      <li>Não acumula de uma semana para a outra.</li>
-    </ul>
-    <p class="note"><b>Quando apetecer doce:</b> come uma fruta ou um iogurte proteico, e vê se não saltaste nenhuma refeição. Muitas vezes é fome.</p>
+    <div class="dc-two"><div class="dz no"><b>Até 13/12</b><br>Nada de doces</div><div class="dz yes"><b>A partir de 14/12</b><br>1 doce por semana</div></div>
+    <p class="dc-h">Quando te apetecer doce</p>
+    <p class="dc-s" style="margin:0 0 8px">Sugestões que não estragam o plano: sabem a doce, mas têm proteína e quase nenhum açúcar. Por isso não contam como doce.</p>
+    <div class="dc-row"><div class="dc-p"><div class="dc-i"><img src="https://www.continente.pt/on/demandware.static/-/Sites-col-master-catalog/default/dw4319e3ff/images/col/747/7477480-frente.jpg" alt="" loading="lazy"></div><b>Pudim +Proteína Chocolate</b><span class="dc-l">Continente</span><span class="dc-pr">0,89 €</span></div><div class="dc-p"><div class="dc-i"><img src="https://www.continente.pt/on/demandware.static/-/Sites-col-master-catalog/default/dw30813d0f/images/col/747/7477484-frente.jpg" alt="" loading="lazy"></div><b>Pudim +Proteína Caramelo</b><span class="dc-l">Continente</span><span class="dc-pr">0,89 €</span></div><div class="dc-p"><div class="dc-i"><img src="https://www.continente.pt/on/demandware.static/-/Sites-col-master-catalog/default/dw492654f4/images/col/869/8691659-frente.jpg" alt="" loading="lazy"></div><b>Barra Optimum Brownie</b><span class="dc-l">Continente</span><span class="dc-pr">2,39 €</span></div></div>
+    <p class="dc-s"><b>São só algumas sugestões.</b> Há mais barras e pudins. Vê no rótulo: <b>mais de 15 g de proteína</b> e <b>menos de 5 g de açúcar</b>. Na dúvida, manda mensagem à Rafaela antes de comprar.</p>
+    <p class="dc-h">O doce da semana <span>· a partir de 14/12</span></p>
+    <div class="dc-chips"><span>Bolo de pastelaria</span><span>Gelado pequeno</span><span>Fatia de bolo</span><span>3 quadrados de chocolate</span><span>Lata de refrigerante</span></div>
+    <p class="dc-s">Só 1 por semana, depois do almoço ou do jantar.</p>
   </details>
 </section>
 
