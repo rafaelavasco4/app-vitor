@@ -292,6 +292,7 @@ textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid var(--l
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .qq{display:block;margin:12px 0}.qq textarea{min-height:64px;margin-top:6px}.qd{border-top:1px solid var(--line);padding:8px 0}.qd summary{font-weight:700;cursor:pointer;padding:4px 0}
 .dc-two{display:flex;gap:8px;margin:10px 0}.dc-two .dz{flex:1;margin:0}.dc-h{font-weight:700;margin:14px 0 4px}.dc-h span{font-weight:400;color:var(--mut,#777);font-size:13px}.dc-s{font-size:13.5px;margin:8px 0 0;opacity:.85}.dc-row{display:flex;gap:8px}.dc-p{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}.dc-i{height:70px;width:100%;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:8px}.dc-i img{max-height:66px;max-width:90%}.dc-p b{font-size:13px;line-height:1.2}.dc-l{font-size:11.5px;opacity:.7}.dc-pr{font-weight:700;color:#2F7A4C;font-size:15px}.dc-chips{display:flex;flex-wrap:wrap;gap:6px}.dc-chips span{background:var(--soft);border-radius:20px;padding:4px 9px;font-size:12.5px;white-space:nowrap}
+.bottles.x2{grid-template-columns:1fr 1fr;gap:10px}.bopt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:104px;padding:12px 6px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:inherit;font:inherit;cursor:pointer}.bopt .bics{display:flex;gap:4px;align-items:flex-end;height:44px}.bopt .bsv{width:20px;height:40px}.bopt .bw{fill:#4A8FE7}.bopt b{font-size:18px}.bopt small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;font-weight:600}.bopt .ck{display:none;position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:#2F7A4C;color:#fff;font-size:13px;line-height:22px;text-align:center}.bopt.sel{border-color:#2F7A4C;background:light-dark(#E3F2E7,#1D3626)}.bopt.sel .ck{display:block}
 </style>
 </head>
 <body>
@@ -315,7 +316,7 @@ textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid var(--l
   <div id="hojeTreino"></div>
   <div class="card">
     <h3>Água de hoje</h3>
-    <p class="muted small" id="aguaTxt">Toca numa garrafa quando a acabares.</p>
+    <p class="muted small" id="aguaTxt">Mínimo 2 L por dia. Meta: 3 L.</p>
     <div class="bottles" id="bottles"></div>
   </div>
   <div class="card next" id="hojeMeal"></div>
@@ -964,11 +965,12 @@ function renderHoje() {
   const b = Number(S.agua[TODAY]) || 0;
   const at = $('#aguaTxt');
   if (b >= 2) { at.className = 'party' + (justDone ? ' pop' : ''); at.innerHTML = '<span class="em">🎉</span><span>Parabéns! Bebeste os 3 litros de água hoje.</span>'; }
-  else { at.className = 'muted small'; at.textContent = b === 1 ? '1,5 L de 3 L. Falta 1 garrafa.' : 'Toca numa garrafa quando a acabares.'; }
+  else { at.className = 'muted small'; at.textContent = b >= 1 ? '2 L: mínimo cumprido ✓ Se conseguires, chega aos 3 L.' : 'Mínimo 2 L por dia. Meta: 3 L.'; }
   justDone = false;
-  $('#bottles').innerHTML = [1, 2].map(n => `<button type="button" class="bottle ${b >= n ? 'full' : ''}" data-b="${n}" aria-pressed="${b >= n}">
-    <svg viewBox="0 0 28 56"><path d="M10 2h8v6l3 4v40a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V12l3-4z" fill="none" stroke="currentColor" stroke-width="2"/><path class="w" d="M11 4h6v5l3 4v38.5a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V13l3-4z"/></svg>
-    <span><b>Garrafa ${n}</b><span class="muted small">1,5 L + 1 saqueta</span></span></button>`).join('');
+  const bsvg = (f) => '<svg viewBox="0 0 28 56" class="bsv"><path class="bw" d="M11 4h6v5l3 4v38.5a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V13l3-4z" style="clip-path:inset(' + (f === 'h' ? '52%' : '0') + ' 0 0 0)"/><path d="M10 2h8v6l3 4v40a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V12l3-4z" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  const OPTS = [[4 / 3, '2 L', 'Mínimo', ['f', 'h']], [2, '3 L', 'Meta', ['f', 'f']]];
+  $('#bottles').classList.add('x2');
+  $('#bottles').innerHTML = OPTS.map(([v, l, s, ic]) => { const on = Math.abs(b - v) < 0.01; return `<button type="button" class="bopt ${on ? 'sel' : ''}" data-b="${v}" aria-pressed="${on}"><span class="ck">✓</span><span class="bics">${ic.map(bsvg).join('')}</span><b>${l}</b><small>${s}</small></button>`; }).join('');
   const hr = now.getHours() + now.getMinutes() / 60;
   let m = MEALS.find(x => x.h + 1 > hr), tomorrow = false;
   if (!m) { m = MEALS[0]; tomorrow = true; }
@@ -980,7 +982,7 @@ function renderHoje() {
 $('#bottles').addEventListener('click', ev => {
   const bt = ev.target.closest('[data-b]'); if (!bt) return;
   const n = +bt.dataset.b, b = Number(S.agua[TODAY]) || 0;
-  const nv = b >= n ? n - 1 : n; justDone = nv >= 2 && b < 2;
+  const nv = Math.abs(b - n) < 0.01 ? 0 : n; justDone = nv >= 2 && b < 2;
   put('agua', TODAY, nv); renderHoje();
 });
 
@@ -1050,7 +1052,7 @@ function dayTextWA(k) {
 function weekTextWA() {
   const days = weekDays(), L = ['*Semana do Vitor · ' + ddmm(days[0]) + ' a ' + ddmm(days[6]) + '*'];
   const ps = pesos(); if (ps.length) L.push('', '*Peso*', ...ps.map(p => ddmm(p.d) + ': ' + kg2(p.kg) + ' kg'));
-  L.push('', '*Água*', ...days.filter(d => d <= TODAY).map(d => cap(WD[parseIso(d).getDay()]) + ': ' + ((Number(S.agua[d]) || 0) * 1.5).toString().replace('.', ',') + ' L'));
+  L.push('', '*Água*', ...days.filter(d => d <= TODAY).map(d => cap(WD[parseIso(d).getDay()]) + ': ' + (Math.round((Number(S.agua[d]) || 0) * 15) / 10).toString().replace('.', ',') + ' L'));
   weekKeys().filter(k => daySummary(k)).forEach(k => L.push('', '────────', dayTextWA(k)));
   return L.join('\n');
 }
@@ -1113,9 +1115,9 @@ function paint(c, kind, W) {
     sec('Água (meta: 3 L por dia)');
     const cw = (IW - 6 * 10) / 7;
     days.forEach((dd, n) => { const past = dd <= TODAY, b = Number(S.agua[dd]) || 0, x0 = P + n * (cw + 10);
-      rect(x0, y, cw, 120, 14, !past ? '#F2F5F3' : b >= 2 ? '#DCEBFB' : b === 1 ? '#FFF1D6' : '#FBE3E0');
+      rect(x0, y, cw, 120, 14, !past ? '#F2F5F3' : b >= 2 ? '#DCEBFB' : b >= 1 ? '#FFF1D6' : '#FBE3E0');
       text(cap(WD[parseIso(dd).getDay()]).slice(0, 3), x0 + cw / 2, y + 42, '700 26px ' + FB, '#14201A', 'center');
-      text(past ? (b * 1.5).toString().replace('.', ',') + ' L' : '—', x0 + cw / 2, y + 90, '700 30px ' + FB, past && b < 2 ? '#A0352B' : '#14201A', 'center'); });
+      text(past ? (Math.round(b * 15) / 10).toString().replace('.', ',') + ' L' : '—', x0 + cw / 2, y + 90, '700 30px ' + FB, past && b < 2 ? '#A0352B' : '#14201A', 'center'); });
     y += 140;
     const ks = weekKeys().filter(kk => daySummary(kk));
     sec('Treinos');
