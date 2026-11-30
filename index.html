@@ -995,7 +995,7 @@ const euro = v => v.toFixed(2).replace('.', ',') + ' €';
 const pl = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 /* quanto falta comprar: devolve [texto curto, descrição, preço] */
 const NEED = {
-  'pd-ovos': { n: 30, u: ['ovo', 'ovos'], f: k => { let best = null; for (let g = 0; g <= Math.ceil(k / 24); g++) { const s = Math.max(0, Math.ceil((k - 24 * g) / 6)), p = g * 7.31 + s * 1.79; if (!best || p < best.p - 1e-9) best = { g, s, p }; }
+  'pd-ovos': { n: 30, u: ['ovo', 'ovos'], f: k => { let best = null; for (let g = Math.floor(k / 24); g <= Math.floor(k / 24); g++) { const s = Math.max(0, Math.ceil((k - 24 * g) / 6)), p = g * 7.31 + s * 1.79; if (!best || p < best.p - 1e-9) best = { g, s, p }; }
       const parts = []; if (best.g) parts.push(pl(best.g, 'caixa de 24 (7,31 €)', 'caixas de 24 (7,31 € cada)')); if (best.s) parts.push(pl(best.s, 'caixa de 6 (1,79 €)', 'caixas de 6 (1,79 € cada)'));
       return [pl(k, 'ovo', 'ovos'), 'Ovos de Solo Classe M: ' + parts.join(' + '), best.p]; } },
   'pd-pao': { n: 1, u: ['pacote', 'pacotes'], f: k => [pl(k, 'pacote', 'pacotes'), 'Pão de Forma Branco com Côdea Pingo Doce 600 g', k * 1.09] },
