@@ -1004,20 +1004,25 @@ const NEED = {
   'pd-macas': { n: 28, u: ['maçã', 'maçãs'], f: k => { const s = Math.floor(k / 9), l = k % 9, parts = [];
       if (s) parts.push(pl(s, 'saco de 1,5 kg', 'sacos de 1,5 kg')); if (l) parts.push(pl(l, 'solta', 'soltas'));
       return [pl(k, 'maçã', 'maçãs'), 'Maçã Gala (cada saco de 1,5 kg tem cerca de 9): ' + parts.join(' + '), s * 2.49 + l * 0.29]; } },
-  'pd-leite': { n: 3, u: ['litro', 'litros'], f: k => [pl(k, 'litro', 'litros'), 'Leite UHT Meio Gordo Pingo Doce, 0,85 € cada', k * 0.85] },
+  'pd-leite': { n: 2.1, u: ['litro', 'litros'], f: k => [pl(k, 'litro', 'litros'), 'Leite UHT Meio Gordo Pingo Doce, 0,85 € cada', k * 0.85] },
   'ct-iog': { n: 7, u: ['iogurte', 'iogurtes'], f: k => [String(k), '+Proteína Stracciatella Continente, 1,09 € cada', k * 1.09] },
   'ct-saq': { n: 2, u: ['caixa', 'caixas'], f: k => [pl(k, 'caixa', 'caixas'), 'Prozis H2O Infusion, 2,99 € cada (vê em baixo)', k * 2.99] }
 };
 const kB = id => WK + '|' + id, kH = id => WK + '|h|' + id;
 const bought = id => S.compras[kB(id)] === 'c';
-const atHome = id => Math.max(0, Math.min(NEED[id].n, +S.compras[kH(id)] || 0));
+/* em casa: se ele não mexeu, conta sozinho o que sobrou da semana passada */
+const USE = { 'pd-leite': 2.1 };
+const wkShift = (wk, d) => { const x = parseIso(wk); x.setDate(x.getDate() + d); return iso(x); };
+const packQty = (id, k) => id === 'pd-wraps' ? Math.ceil(k / 8) * 8 : id === 'pd-ovos' ? (() => { const g = Math.floor(k / 24); return 24 * g + 6 * Math.max(0, Math.ceil((k - 24 * g) / 6)); })() : Math.ceil(k - 1e-9);
+const homeRaw = (wk, id, d = 8) => { const v = S.compras[wk + '|h|' + id]; if (v !== undefined && v !== null && v !== '') return Math.max(0, +v || 0); if (d <= 0) return 0; const p = wkShift(wk, -7), hp = homeRaw(p, id, d - 1), kp = Math.max(0, NEED[id].n - Math.min(NEED[id].n, hp)); const b = S.compras[p + '|' + id] === 'c' && kp > 1e-9 ? packQty(id, kp) : 0; return Math.max(0, Math.round((hp + b - (USE[id] ?? NEED[id].n)) * 10) / 10); };
+const atHome = id => Math.max(0, homeRaw(WK, id));
 function renderCompras() {
   const e = parseIso(WK); e.setDate(e.getDate() + 7);
   $('#cWeek').textContent = '– ' + ddmm(WK) + ' a ' + ddmm(iso(e));
   let done = 0, need = 0; const tot = { pd: 0, ct: 0 };
   ITEMS.forEach(it => {
-    const id = it.dataset.id, cfg = NEED[id], h = atHome(id), k = cfg.n - h, cb = it.querySelector('input');
-    it.querySelector('.hn').textContent = h; it.querySelector('.hu').textContent = h === 1 ? cfg.u[0] : cfg.u[1];
+    const id = it.dataset.id, cfg = NEED[id], h = atHome(id), k = Math.ceil(cfg.n - h - 1e-9), cb = it.querySelector('input');
+    it.querySelector('.hn').textContent = String(Math.round(h * 10) / 10).replace('.', ','); it.querySelector('.hu').textContent = h === 1 ? cfg.u[0] : cfg.u[1];
     it.querySelector('[data-m="-1"]').disabled = h <= 0; it.querySelector('[data-m="1"]').disabled = h >= cfg.n;
     const none = k <= 0; it.classList.toggle('have', none);
     if (none) { it.querySelector('.q').textContent = 'tens tudo'; it.querySelector('.d').textContent = 'Já tens em casa o que precisas esta semana.'; it.querySelector('.p').textContent = '0,00 €'; cb.checked = false; cb.disabled = true; return; }
@@ -1033,7 +1038,7 @@ ITEMS.forEach(it => {
   const id = it.dataset.id;
   it.querySelector('input').addEventListener('change', ev => { put('compras', kB(id), ev.target.checked ? 'c' : null); renderCompras(); });
   it.querySelectorAll('.stp').forEach(bt => bt.addEventListener('click', () => {
-    const v = Math.max(0, Math.min(NEED[id].n, atHome(id) + +bt.dataset.m)); put('compras', kH(id), v || null); renderCompras();
+    const v = Math.max(0, Math.min(NEED[id].n, atHome(id) + +bt.dataset.m)); put('compras', kH(id), Math.round(v * 10) / 10); renderCompras();
   }));
 });
 
