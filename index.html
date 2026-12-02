@@ -540,6 +540,18 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 .ch-bar textarea{height:44px;min-height:0;box-sizing:border-box;line-height:1.35;margin:0;width:auto}
 
 /* v5: doces, água, compras */
+.dc2w .dc2{margin:0;border:0;border-radius:0;background:none;padding:0;overflow:visible}
+.dc2w .dc2>*:not(.dc2-row){margin-left:0;margin-right:0}
+.dc2w .dc2-row{margin:0 -16px;padding:10px 16px 4px}
+.dc2-cd{margin:4px 0 0;font-weight:700;color:#C04A85}
+#hojeTreino .card.today{margin-bottom:12px}
+#hx .hx-next{margin-bottom:12px}
+.hx-acts.sm{margin-bottom:12px}
+.hx-acts.sm .hx-a{min-height:0;flex-direction:row;align-items:center;gap:10px;padding:10px 12px;border-radius:16px}
+.hx-acts.sm .hx-ic{width:34px;height:34px;border-radius:10px;flex:none}
+.hx-acts.sm .hx-tx{display:flex;flex-direction:column;min-width:0}
+.hx-acts.sm .hx-a b{margin-top:0;font-size:14.5px;line-height:1.15}
+.hx-acts.sm .hx-a small{font-size:11.5px}
 .cm-casa .row input:checked~.x .n{text-decoration:none;color:inherit}
 .dc2{margin-top:26px;border-radius:22px;overflow:hidden;background:var(--card);border:1px solid var(--line);padding-bottom:14px}
 .dc2-hd{display:flex;align-items:center;gap:12px;padding:16px;background:linear-gradient(135deg,#B83E7A,#E36A8C);color:#fff}
@@ -624,14 +636,15 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 
 <!-- HOJE -->
 <section class="view" id="v-hoje">
-  <div id="hx"></div>
-  <div id="hojeBanner"></div>
   <div id="hojeTreino"></div>
+  <div id="hojeBanner"></div>
+  <div id="hx"></div>
   <div class="card wcard">
     <h3>💧 Água de hoje</h3>
     <p class="muted small" id="aguaTxt">Mínimo 2 L por dia. Meta: 3 L.</p>
     <div class="bottles" id="bottles"></div>
   </div>
+  <div id="hxActs"></div>
   <div class="card next" id="hojeMeal"></div>
   <div id="avisos"></div>
 </section>
@@ -651,8 +664,10 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
     </table>
   </div>
 
+  <details class="card dc2w" style="margin-top:26px">
+    <summary>Doces</summary>
   <div class="dc2" id="doces">
-    <div class="dc2-hd"><span class="dc2-em">🍫</span><div><b>Doces</b><small id="dcCount">Até 13/12, nada de doces</small></div></div>
+    <p class="dc2-cd" id="dcCount">Até 13/12, nada de doces</p>
     <div class="dc2-two"><div class="dc2-z no"><span>🚫</span><b>Até 13/12</b><small>Nada de doces</small></div><div class="dc2-z yes"><span>✅</span><b>A partir de 14/12</b><small>1 doce por semana</small></div></div>
     <div class="dc2-sec"><b>Apetece-te doce? Come um destes</b><small>Sabem a doce, mas têm muita proteína e quase nenhum açúcar. Podes comer sempre: não contam como doce.</small></div>
     <div class="dc2-row"><div class="dc2-p"><div class="dc2-i"><img src="https://www.continente.pt/on/demandware.static/-/Sites-col-master-catalog/default/dw4319e3ff/images/col/747/7477480-frente.jpg" alt="" loading="lazy"></div><span class="dc2-tag">Pode sempre</span><b>Pudim +Proteína Chocolate</b><span class="dc2-l">Continente · <i>0,89 €</i></span></div><div class="dc2-p"><div class="dc2-i"><img src="https://www.continente.pt/on/demandware.static/-/Sites-col-master-catalog/default/dw30813d0f/images/col/747/7477484-frente.jpg" alt="" loading="lazy"></div><span class="dc2-tag">Pode sempre</span><b>Pudim +Proteína Caramelo</b><span class="dc2-l">Continente · <i>0,89 €</i></span></div><div class="dc2-p"><div class="dc2-i"><img src="https://www.continente.pt/on/demandware.static/-/Sites-col-master-catalog/default/dw492654f4/images/col/869/8691659-frente.jpg" alt="" loading="lazy"></div><span class="dc2-tag">Pode sempre</span><b>Barra Optimum Brownie</b><span class="dc2-l">Continente · <i>2,39 €</i></span></div></div>
@@ -662,6 +677,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
     <div class="dc2-help"><b>Na dúvida se podes comer?</b><p>Aponta a câmara ao código de barras ou tira uma foto ao rótulo, e a app diz-te logo se serve. Também podes perguntar ao Tiago.</p>
       <div class="dc2-btns"><button type="button" data-hx="scan">📷 Ler o rótulo</button><button type="button" data-hx="chat">💬 Perguntar ao Tiago</button></div></div>
   </div>
+  </details>
 </section>
 
 <!-- TREINO -->
@@ -746,7 +762,6 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
     <p class="muted small">Resumo da semana: pesagens, água e todos os treinos, com pesos, repetições e notas.</p>
     <button class="btn full" type="button" data-send="week">Enviar à Rafaela por WhatsApp</button>
   </div>
-  <p class="note2">Tudo o que apontas fica guardado online. A Rafaela vê o mesmo na app dela.</p>
 </section>
 </main>
 
@@ -870,13 +885,16 @@ async function flush() {
   try {
     while (Q.length) {
       const op = Q[0];
-      const res = op.fn === 'limpar' ? await rpc('app_limpar_compras', { p_pin: PIN })
-        : await rpc('app_guardar', { p_pin: PIN, p_parte: op.p, p_chave: op.k, p_valor: op.v ?? null });
+      let res;
+      try {
+        res = op.fn === 'limpar' ? await rpc('app_limpar_compras', { p_pin: PIN })
+          : await rpc('app_guardar', { p_pin: PIN, p_parte: op.p, p_chave: op.k, p_valor: op.v ?? null });
+      } catch (er) { if (/^http 4/.test(er && er.message)) { Q.shift(); lsSet(LQ, JSON.stringify(Q)); continue; } throw er; }
       if (res === 'codigo') { flushing = false; showGate('O código mudou. Escreve o código novo.'); return; }
       Q.shift(); lsSet(LQ, JSON.stringify(Q));
     }
     setSync('ok');
-  } catch (e) { setSync('off'); scheduleFlush(15000); }
+  } catch (e) { setSync(navigator.onLine === false ? 'off' : 'busy'); scheduleFlush(15000); }
   flushing = false;
 }
 async function pull(redraw) {
@@ -1478,7 +1496,7 @@ function renderQuest() {
       QQ.map((q, i) => `<label class="qq"><b>${i + 1}. ${q[1]}</b><textarea name="${q[0]}" rows="2" maxlength="1000" placeholder="${esc(q[2])}">${esc(QDRAFT[q[0]] || '')}</textarea></label>`).join('') +
       '<button class="btn full" type="submit">Enviar</button><p class="muted small" style="text-align:center;margin-top:6px">Depois de enviar, não dá para mudar. A Rafaela vê as tuas respostas.</p><p class="err" id="qErr"></p></form>';
   }
-  const ds = Object.keys(QS).sort().reverse();
+  const ds = QS[TODAY] ? [TODAY] : [];
   if (ds.length) {
     h += '<h3' + (h ? ' style="margin-top:16px"' : '') + '>Como correu a semana</h3>' + ds.map((d, k) =>
       `<details class="qd"${k === 0 ? ' open' : ''}><summary>Sábado ${ddmm(d)}</summary>` +
@@ -1707,16 +1725,11 @@ function renderHx() {
   try { mode = fdMode(); M = FD[mode]; done = fdDone(); const now = new Date(); hr = now.getHours() + now.getMinutes() / 60; nd = M.filter(m => done.includes(m.h)).length; next = M.find(m => !done.includes(m.h) && hr <= m.h + 1.5); } catch (e) { return; }
   const b = Number((S.agua || {})[TODAY]) || 0, litros = Math.round(b * 15) / 10;
   const wd = new Date().getDay(), tr = HX_TREINO[wd];
-  let h = `<div class="hx-stats">
-    <div class="hx-s">${hxRing(nd, 6, '#3EBD6B')}<b>${nd}/6</b><span>Refeições</span></div>
-    <div class="hx-s">${hxRing(litros, 3, '#4A8FE7')}<b>${String(litros).replace('.', ',')} L</b><span>Água</span></div>
-  </div>
-  <div class="hx-acts">
-    <button type="button" class="hx-a scan" data-hx="scan"><span class="hx-ic">${HX_IC.scan}</span><b>Ler produto</b><small>No supermercado</small></button>
-    <button type="button" class="hx-a chat" data-hx="chat"><span class="hx-ic">${HX_IC.chat}</span><b>Falar com o Tiago</b><small>O teu treinador</small></button>
-  </div>`;
+  let h = '';
   if (next) h += `<div class="hx-next" data-hx="comida"><div class="hx-np">${fdBig(next, 600)}</div><div class="hx-nt"><small>${next.h - hr > 0 ? fdWhen(next.h, hr) : 'Agora'} · ${next.t}</small><b>${esc(next.n)}</b><span>${fdItems(mode, next).map(x => esc(x.n)).join(' · ')}</span></div><button type="button" class="hx-eat" data-eat2="${next.h}">✓ Comi</button></div>`;
   box.innerHTML = h;
+  const ac = document.getElementById('hxActs');
+  if (ac) ac.innerHTML = `<div class="hx-acts sm"><button type="button" class="hx-a scan" data-hx="scan"><span class="hx-ic">${HX_IC.scan}</span><span class="hx-tx"><b>Ler produto</b><small>No supermercado</small></span></button><button type="button" class="hx-a chat" data-hx="chat"><span class="hx-ic">${HX_IC.chat}</span><span class="hx-tx"><b>Falar com o Tiago</b><small>O teu treinador</small></span></button></div>`;
 }
 document.addEventListener('click', ev => {
   const e2 = ev.target.closest('[data-eat2]');
