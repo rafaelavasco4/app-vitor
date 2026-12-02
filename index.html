@@ -850,9 +850,9 @@ const VAPID = 'BLxkHvT3yD5sqaPH-pBSEoWT9LuIJMx2H8kDAYjYGlvi9FWb7-pvx__PtlPtESKIA
 const LS = 'vitor-v3', LQ = 'vitor-fila', LP = 'vitor-codigo';
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-const PARTS = ['treinos', 'agua', 'compras', 'peso'];
+const PARTS = ['treinos', 'agua', 'compras', 'peso', 'refeicoes'];
 function load() {
-  const d = { treinos: {}, agua: {}, compras: {}, peso: { '2026-11-14': 68.05, '2026-11-21': 68.8 } };
+  const d = { treinos: {}, agua: {}, compras: {}, refeicoes: {}, peso: { '2026-11-14': 68.05, '2026-11-21': 68.8 } };
   try { const o = JSON.parse(lsGet(LS) || 'null'); if (o) for (const p of PARTS) if (isObj(o[p])) d[p] = o[p]; } catch (e) {}
   return d;
 }
@@ -903,7 +903,7 @@ async function pull(redraw) {
     const d = await rpc('app_ler', { p_pin: PIN });
     if (d && d.erro === 'codigo') { showGate('O código mudou. Escreve o código novo.'); return false; }
     const est = isObj(d.estado) ? d.estado : {};
-    for (const p of ['treinos', 'agua', 'compras']) {
+    for (const p of ['treinos', 'agua', 'compras', 'refeicoes']) {
       const merged = isObj(est[p]) ? { ...est[p] } : {};
       if (p === 'compras' && Q.some(o => o.fn === 'limpar')) for (const k in merged) delete merged[k];
       for (const o of Q) if (o.fn === 'guardar' && o.p === p) { if (S[p][o.k] !== undefined) merged[o.k] = S[p][o.k]; else delete merged[o.k]; }
