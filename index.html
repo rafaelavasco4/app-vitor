@@ -330,7 +330,8 @@ textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid var(--l
 .fd-it{list-style:none;margin:0;padding:0}
 .fd-it li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}
 .fd-it li:last-child{border-bottom:0}
-.fd-ic{width:44px;height:44px;flex:none;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:26px}
+.fd-ic{width:48px;height:48px;flex:none;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:26px;overflow:hidden}
+.fd-ic img,.fd-stack img,.fd-big img{width:100%;height:100%;object-fit:cover;display:block}
 .fd-now .fd-ic{background:rgba(255,255,255,.1)}
 .fd-nm{flex:1;display:flex;flex-direction:column;font-weight:600;line-height:1.2}
 .fd-nm small{font-weight:500;color:var(--mute);font-size:14px;margin-top:2px}
@@ -350,7 +351,7 @@ textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid var(--l
 .fd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fd-tile{border:2px solid var(--line);background:var(--card);border-radius:18px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;color:var(--ink);cursor:pointer}
 .fd-tile.on{border-color:var(--fdacc);background:var(--okbg)}
-.fd-big{font-size:44px;line-height:1.1}
+.fd-big{width:84px;height:84px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:44px;background:var(--soft);margin-bottom:4px}
 .fd-tile b{font-size:16px;text-align:center}
 .fd-tile small{font-size:13px;color:var(--mute);text-align:center}
 .fd-x{width:100%;margin-top:12px;border:0;border-radius:14px;background:var(--soft);font:inherit;font-weight:700;padding:13px;color:var(--ink);cursor:pointer}
@@ -387,6 +388,16 @@ textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid var(--l
 .fd-tips summary span{font-size:22px}
 .fd-tips ul{margin:8px 0 0;padding-left:20px}
 .fd-tips li{margin:5px 0;font-size:16px}
+
+.fd-stack{display:inline-flex;align-items:center}
+.fd-stack i{width:30px;height:30px;border-radius:50%;overflow:hidden;border:2px solid var(--card);margin-left:-6px;background:var(--soft);display:grid;place-items:center;font-style:normal;font-size:14px}
+.fd-stack i:first-child{margin-left:0}
+.fd-stack.big i{width:56px;height:56px;border:3px solid var(--band);margin-left:-18px;font-size:28px}
+.fd-stack.big i:first-child{margin-left:0}
+.fd-m.done .fd-stack i{border-color:var(--okbg)}
+.fd-now-t{gap:14px}
+
+.it2[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -485,6 +496,15 @@ textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid var(--l
     <div class="it2" data-s="pd" data-id="pd-wraps" data-p="1.09"><label class="row"><input type="checkbox" data-c="pd-wraps"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="x"><span class="n">Wraps<span class="q">1 pacote de 8</span></span><span class="d" style="display:block">Tortilhas Wrap Pingo Doce</span></span><span class="p">1,09 €</span></label><div class="home"><span class="hl">Em casa</span><button type="button" class="stp" data-m="-1" aria-label="Menos 1 em casa">−</button><b class="hn">0</b><button type="button" class="stp" data-m="1" aria-label="Mais 1 em casa">+</button><span class="hu"></span></div></div>
     <div class="it2" data-s="pd" data-id="pd-atum" data-p="6.58"><label class="row"><input type="checkbox" data-c="pd-atum"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="x"><span class="n">Atum<span class="q">7 latas</span></span><span class="d" style="display:block">Atum Posta ao Natural Pingo Doce, 0,94 € cada</span></span><span class="p">6,58 €</span></label><div class="home"><span class="hl">Em casa</span><button type="button" class="stp" data-m="-1" aria-label="Menos 1 em casa">−</button><b class="hn">0</b><button type="button" class="stp" data-m="1" aria-label="Mais 1 em casa">+</button><span class="hu"></span></div></div>
     <div class="it2" data-s="pd" data-id="pd-macas" data-p="7.76"><label class="row"><input type="checkbox" data-c="pd-macas"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="x"><span class="n">Maçãs<span class="q">28</span></span><span class="d" style="display:block">Maçã Gala Embalada 1,5 kg: 3 sacos + 1 solta</span></span><span class="p">7,76 €</span></label><div class="home"><span class="hl">Em casa</span><button type="button" class="stp" data-m="-1" aria-label="Menos 1 em casa">−</button><b class="hn">0</b><button type="button" class="stp" data-m="1" aria-label="Mais 1 em casa">+</button><span class="hu"></span></div></div>
+    <div class="it2" data-s="pd" data-id="pd-peras" data-p="0"><label class="row"><input type="checkbox" data-c="pd-peras"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="x"><span class="n">Peras<span class="q"></span></span><span class="d" style="display:block">Atum Posta ao Natural Pingo Doce, 0,94 € cada</span></span><span class="p">6,58 €</span></label><div class="home"><span class="hl">Em casa</span><button type="button" class="stp" data-m="-1" aria-label="Menos 1 em casa">−</button><b class="hn">0</b><button type="button" class="stp" data-m="1" aria-label="Mais 1 em casa">+</button><span class="hu"></span></div></div>
+    <div class="it2" data-s="pd" data-id="pd-laranjas" data-p="0"><label class="row"><input type="checkbox" data-c="pd-laranjas"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="x"><span class="n">Laranjas<span class="q"></span></span><span class="d" style="display:block">Atum Posta ao Natural Pingo Doce, 0,94 € cada</span></span><span class="p">6,58 €</span></label><div class="home"><span class="hl">Em casa</span><button type="button" class="stp" data-m="-1" aria-label="Menos 1 em casa">−</button><b class="hn">0</b><button type="button" class="stp" data-m="1" aria-label="Mais 1 em casa">+</button><span class="hu"></span></div></div>
+    <div class="it2" data-s="pd" data-id="pd-tang" data-p="0"><label class="row"><input type="checkbox" data-c="pd-tang"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="x"><span class="n">Tangerinas<span class="q"></span></span><span class="d" style="display:block">Atum Posta ao Natural Pingo Doce, 0,94 € cada</span></span><span class="p">6,58 €</span></label><div class="home"><span class="hl">Em casa</span><button type="button" class="stp" data-m="-1" aria-label="Menos 1 em casa">−</button><b class="hn">0</b><button type="button" class="stp" data-m="1" aria-label="Mais 1 em casa">+</button><span class="hu"></span></div></div>
+    <div class="it2" data-s="pd" data-id="pd-melao" data-p="0"><label class="row"><input type="checkbox" data-c="pd-melao"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="x"><span class="n">Melão<span class="q"></span></span><span class="d" style="display:block">Atum Posta ao Natural Pingo Doce, 0,94 € cada</span></span><span class="p">6,58 €</span></label><div class="home"><span class="hl">Em casa</span><button type="button" class="stp" data-m="-1" aria-label="Menos 1 em casa">−</button><b class="hn">0</b><button type="button" class="stp" data-m="1" aria-label="Mais 1 em casa">+</button><span class="hu"></span></div></div>
+    <div class="it2" data-s="pd" data-id="pd-uvas" data-p="0"><label class="row"><input type="checkbox" data-c="pd-uvas"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="x"><span class="n">Uvas<span class="q"></span></span><span class="d" style="display:block">Atum Posta ao Natural Pingo Doce, 0,94 € cada</span></span><span class="p">6,58 €</span></label><div class="home"><span class="hl">Em casa</span><button type="button" class="stp" data-m="-1" aria-label="Menos 1 em casa">−</button><b class="hn">0</b><button type="button" class="stp" data-m="1" aria-label="Mais 1 em casa">+</button><span class="hu"></span></div></div>
+    <div class="it2" data-s="pd" data-id="pd-aveia" data-p="0"><label class="row"><input type="checkbox" data-c="pd-aveia"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="x"><span class="n">Aveia<span class="q"></span></span><span class="d" style="display:block">Atum Posta ao Natural Pingo Doce, 0,94 € cada</span></span><span class="p">6,58 €</span></label><div class="home"><span class="hl">Em casa</span><button type="button" class="stp" data-m="-1" aria-label="Menos 1 em casa">−</button><b class="hn">0</b><button type="button" class="stp" data-m="1" aria-label="Mais 1 em casa">+</button><span class="hu"></span></div></div>
+    <div class="it2" data-s="pd" data-id="pd-paomist" data-p="0"><label class="row"><input type="checkbox" data-c="pd-paomist"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="x"><span class="n">Pão de mistura<span class="q"></span></span><span class="d" style="display:block">Atum Posta ao Natural Pingo Doce, 0,94 € cada</span></span><span class="p">6,58 €</span></label><div class="home"><span class="hl">Em casa</span><button type="button" class="stp" data-m="-1" aria-label="Menos 1 em casa">−</button><b class="hn">0</b><button type="button" class="stp" data-m="1" aria-label="Mais 1 em casa">+</button><span class="hu"></span></div></div>
+    <div class="it2" data-s="pd" data-id="pd-fiambre" data-p="0"><label class="row"><input type="checkbox" data-c="pd-fiambre"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="x"><span class="n">Fiambre de peru<span class="q"></span></span><span class="d" style="display:block">Atum Posta ao Natural Pingo Doce, 0,94 € cada</span></span><span class="p">6,58 €</span></label><div class="home"><span class="hl">Em casa</span><button type="button" class="stp" data-m="-1" aria-label="Menos 1 em casa">−</button><b class="hn">0</b><button type="button" class="stp" data-m="1" aria-label="Mais 1 em casa">+</button><span class="hu"></span></div></div>
+    <div class="it2" data-s="pd" data-id="pd-skyr" data-p="0"><label class="row"><input type="checkbox" data-c="pd-skyr"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="x"><span class="n">Skyr<span class="q"></span></span><span class="d" style="display:block">Atum Posta ao Natural Pingo Doce, 0,94 € cada</span></span><span class="p">6,58 €</span></label><div class="home"><span class="hl">Em casa</span><button type="button" class="stp" data-m="-1" aria-label="Menos 1 em casa">−</button><b class="hn">0</b><button type="button" class="stp" data-m="1" aria-label="Mais 1 em casa">+</button><span class="hu"></span></div></div>
     <div class="it2" data-s="pd" data-id="pd-leite" data-p="2.55"><label class="row"><input type="checkbox" data-c="pd-leite"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="x"><span class="n">Leite<span class="q">3 litros</span></span><span class="d" style="display:block">Leite UHT Meio Gordo Pingo Doce, 0,85 € cada</span></span><span class="p">2,55 €</span></label><div class="home"><span class="hl">Em casa</span><button type="button" class="stp" data-m="-1" aria-label="Menos 1 em casa">−</button><b class="hn">0</b><button type="button" class="stp" data-m="1" aria-label="Mais 1 em casa">+</button><span class="hu"></span></div></div>
   </div>
 
@@ -1049,6 +1069,15 @@ const NEED = {
       if (s) parts.push(pl(s, 'saco de 1,5 kg', 'sacos de 1,5 kg')); if (l) parts.push(pl(l, 'solta', 'soltas'));
       return [pl(k, 'maçã', 'maçãs'), 'Maçã Gala (cada saco de 1,5 kg tem cerca de 9): ' + parts.join(' + '), s * 2.49 + l * 0.29]; } },
   'pd-leite': { n: 2.1, u: ['litro', 'litros'], f: k => [pl(k, 'litro', 'litros'), 'Leite UHT Meio Gordo Pingo Doce, 0,85 € cada', k * 0.85] },
+  'pd-peras': { n: 0, u: ['pera', 'peras'], f: k => { const s = Math.ceil(k / 6); return [pl(k, 'pera', 'peras'), 'Pera Rocha embalada 1 kg (cerca de 6), 1,89 € o saco: ' + pl(s, 'saco', 'sacos'), s * 1.89]; } },
+  'pd-laranjas': { n: 0, u: ['laranja', 'laranjas'], f: k => [pl(k, 'laranja', 'laranjas'), 'Laranja a granel, cerca de 0,47 € cada', k * 0.47] },
+  'pd-tang': { n: 0, u: ['tangerina', 'tangerinas'], f: k => { const s = Math.ceil(k / 7); return [pl(k, 'tangerina', 'tangerinas'), 'Mandarina embalada 1 kg (cerca de 7), 2,29 € o saco: ' + pl(s, 'saco', 'sacos'), s * 2.29]; } },
+  'pd-melao': { n: 0, u: ['fatia', 'fatias'], f: k => { const s = Math.ceil(k / 10); return [pl(s, 'melão', 'melões'), 'Melão Amarelo, dá cerca de 10 fatias, cerca de 7,30 € cada', s * 7.3]; } },
+  'pd-uvas': { n: 0, u: ['dose', 'doses'], f: k => { const s = Math.ceil(k / 4); return [pl(s, 'caixa', 'caixas'), 'Uva Branca 700 g (dá 4 doses), 4,49 € a caixa', s * 4.49]; } },
+  'pd-aveia': { n: 0, u: ['dose', 'doses'], f: k => { const s = Math.ceil(k / 10); return [pl(s, 'pacote', 'pacotes'), 'Flocos de Aveia Jerónimos 400 g (10 doses de 40 g), 1,29 €', s * 1.29]; } },
+  'pd-paomist': { n: 0, u: ['pão', 'pães'], f: k => [pl(k, 'pão', 'pães'), 'Pão de Mistura Trigo e Centeio 100 g, 0,25 € cada', k * 0.25] },
+  'pd-fiambre': { n: 0, u: ['fatia', 'fatias'], f: k => { const s = Math.ceil(k / 8); return [pl(s, 'pacote', 'pacotes'), 'Fiambre Peito de Peru Campofrio 120 g (cerca de 8 fatias), 2,99 €', s * 2.99]; } },
+  'pd-skyr': { n: 0, u: ['iogurte', 'iogurtes'], f: k => [pl(k, 'iogurte', 'iogurtes'), 'Iogurte Skyr Natural Go Active, 0,65 € cada', k * 0.65] },
   'ct-iog': { n: 7, u: ['iogurte', 'iogurtes'], f: k => [String(k), '+Proteína Stracciatella Continente, 1,09 € cada', k * 1.09] },
   'ct-saq': { n: 2, u: ['caixa', 'caixas'], f: k => [pl(k, 'caixa', 'caixas'), 'Prozis H2O Infusion, 2,99 € cada (vê em baixo)', k * 2.99] }
 };
@@ -1057,14 +1086,16 @@ const bought = id => S.compras[kB(id)] === 'c';
 /* em casa: se ele não mexeu, conta sozinho o que sobrou da semana passada */
 const USE = { 'pd-leite': 2.1 };
 const wkShift = (wk, d) => { const x = parseIso(wk); x.setDate(x.getDate() + d); return iso(x); };
-const packQty = (id, k) => id === 'pd-wraps' ? Math.ceil(k / 8) * 8 : id === 'pd-ovos' ? (() => { const g = Math.floor(k / 24); return 24 * g + 6 * Math.max(0, Math.ceil((k - 24 * g) / 6)); })() : Math.ceil(k - 1e-9);
+const packQty = (id, k) => (typeof FD_PACK !== 'undefined' && FD_PACK && FD_PACK[id]) ? Math.ceil(k / FD_PACK[id] - 1e-9) * FD_PACK[id] : id === 'pd-ovos' ? (() => { const g = Math.floor(k / 24); return 24 * g + 6 * Math.max(0, Math.ceil((k - 24 * g) / 6)); })() : Math.ceil(k - 1e-9);
 const homeRaw = (wk, id, d = 8) => { const v = S.compras[wk + '|h|' + id]; if (v !== undefined && v !== null && v !== '') return Math.max(0, +v || 0); if (d <= 0) return 0; const p = wkShift(wk, -7), hp = homeRaw(p, id, d - 1), kp = Math.max(0, NEED[id].n - Math.min(NEED[id].n, hp)); const b = S.compras[p + '|' + id] === 'c' && kp > 1e-9 ? packQty(id, kp) : 0; return Math.max(0, Math.round((hp + b - (USE[id] ?? NEED[id].n)) * 10) / 10); };
 const atHome = id => Math.max(0, homeRaw(WK, id));
 function renderCompras() {
+  fdSyncNeed();
   const e = parseIso(WK); e.setDate(e.getDate() + 7);
   $('#cWeek').textContent = '– ' + ddmm(WK) + ' a ' + ddmm(iso(e));
   let done = 0, need = 0; const tot = { pd: 0, ct: 0 };
   ITEMS.forEach(it => {
+    it.hidden = !(NEED[it.dataset.id] && NEED[it.dataset.id].n > 0); if (it.hidden) return;
     const id = it.dataset.id, cfg = NEED[id], h = atHome(id), k = Math.ceil(cfg.n - h - 1e-9), cb = it.querySelector('input');
     it.querySelector('.hn').textContent = String(Math.round(h * 10) / 10).replace('.', ','); it.querySelector('.hu').textContent = h === 1 ? cfg.u[0] : cfg.u[1];
     it.querySelector('[data-m="-1"]').disabled = h <= 0; it.querySelector('[data-m="1"]').disabled = h >= cfg.n;
@@ -1296,39 +1327,40 @@ const FD_START = '2026-12-07', FD_DAYS = 15;
 const FDG = {
   carb: [['Arroz cozido', '🍚', 'g'], ['Massa cozida', '🍝', 'g'], ['Batata cozida', '🥔', 'g'], ['Batata-doce cozida', '🍠', 'g'], ['Puré de batata', '🥣', 'g']],
   carbS: [['Arroz bem cozido', '🍚', 'g'], ['Massa bem cozida', '🍝', 'g'], ['Puré de batata', '🥣', 'g'], ['Batata-doce esmagada', '🍠', 'g']],
-  prot: [['Frango', '🍗', ''], ['Peru', '🦃', ''], ['Peixe', '🐟', ''], ['Atum', '🥫', '1 lata grande'], ['Ovos', '🥚', '4'], ['Carne de vaca magra', '🥩', 'até 2× por semana'], ['Lombo de porco', '🍖', 'até 2× por semana']],
-  protS: [['Frango desfiado', '🍗', ''], ['Peixe', '🐟', ''], ['Carne picada', '🥩', ''], ['Atum desfeito', '🥫', '1 lata grande'], ['Ovos mexidos', '🍳', '4']],
-  box: [['Atum', '🥫', '1 lata'], ['Ovos mexidos', '🍳', '2'], ['Frango', '🍗', 'o que sobrou do almoço']],
+  prot: [['Frango', '🍗', ''], ['Peru', '🦃', ''], ['Peixe', '🐟', ''], ['Atum', '🥫', '2 latas', [['pd-atum', 2]]], ['Ovos', '🥚', '4', [['pd-ovos', 4]]], ['Carne de vaca magra', '🥩', 'até 2× por semana'], ['Lombo de porco', '🍖', 'até 2× por semana']],
+  protS: [['Frango desfiado', '🍗', ''], ['Peixe', '🐟', ''], ['Carne picada', '🥩', ''], ['Atum desfeito', '🥫', '2 latas', [['pd-atum', 2]]], ['Ovos mexidos', '🍳', '4', [['pd-ovos', 4]]]],
+  box: [['Atum', '🥫', '1 lata', [['pd-atum', 1]]], ['Ovos mexidos', '🍳', '2', [['pd-ovos', 2]]], ['Frango', '🍗', 'o que sobrou do almoço']],
   leg: [['Feijão', '🫘', '1 concha'], ['Grão-de-bico', '🧆', '1 concha'], ['Lentilhas', '🍲', '1 concha'], ['Ervilhas', '🫛', '1 concha']],
   legS: [['Feijão esmagado', '🫘', '1 concha'], ['Lentilhas bem cozidas', '🍲', '1 concha'], ['Ervilhas esmagadas', '🫛', '1 concha']],
   veg: [['Salada', '🥗', 'à vontade'], ['Brócolos', '🥦', 'à vontade'], ['Cenoura', '🥕', 'à vontade'], ['Feijão-verde', '🫛', 'à vontade'], ['Espinafres ou couve', '🥬', 'à vontade']],
   vegS: [['Legumes bem cozidos', '🥕', 'à vontade'], ['Sopa passada', '🥣', '1 prato'], ['Brócolos bem cozidos', '🥦', 'à vontade'], ['Espinafres', '🥬', 'à vontade']],
-  fruit: [['Maçã', '🍎', '1'], ['Pera', '🍐', '1'], ['Laranja', '🍊', '1'], ['Tangerinas', '🍊', '2'], ['Melão', '🍈', '1 fatia grande'], ['Uvas', '🍇', '1 mão cheia']],
-  fruitS: [['Maçã ralada', '🍎', '1'], ['Pera madura', '🍐', '1'], ['Melão', '🍈', '1 fatia grande'], ['Maçã cozida ou assada', '🍏', '1']],
-  eggs: [['Ovos mexidos', '🍳', '3'], ['Omelete', '🍳', '3 ovos'], ['Ovos + fiambre de peru', '🥚', '2 ovos + 2 fatias']],
-  eggsS: [['Ovos mexidos bem moles', '🍳', '3'], ['Omelete mole', '🍳', '3 ovos']],
-  bread: [['Pão de forma', '🍞', '2 fatias'], ['Papas de aveia', '🥣', '40 g de aveia'], ['Wrap', '🌯', '1'], ['Pão de mistura', '🥖', '1 pequeno']],
-  breadS: [['Pão de forma sem côdea', '🍞', '2 fatias'], ['Papas de aveia', '🥣', '40 g de aveia']],
-  fill: [['Atum + ovo mexido', '🥫', 'recheio'], ['Frango desfiado', '🍗', 'recheio'], ['Fiambre de peru', '🥓', '3 fatias'], ['Ovos mexidos', '🍳', '2']],
-  yog: [['Iogurte proteico', '🥛', '1'], ['Skyr natural', '🥄', '1'], ['Batido: leite + whey', '🥤', '300 ml + 1 dose']]
+  fruit: [['Maçã', '🍎', '1', [['pd-macas', 1]]], ['Pera', '🍐', '1', [['pd-peras', 1]]], ['Laranja', '🍊', '1', [['pd-laranjas', 1]]], ['Tangerinas', '🍊', '2', [['pd-tang', 2]]], ['Melão', '🍈', '1 fatia grande', [['pd-melao', 1]]], ['Uvas', '🍇', '1 mão cheia', [['pd-uvas', 1]]]],
+  fruitS: [['Maçã ralada', '🍎', '1', [['pd-macas', 1]]], ['Pera madura', '🍐', '1', [['pd-peras', 1]]], ['Melão', '🍈', '1 fatia grande', [['pd-melao', 1]]], ['Maçã cozida ou assada', '🍏', '1', [['pd-macas', 1]]]],
+  eggs: [['Ovos mexidos', '🍳', '3', [['pd-ovos', 3]]], ['Omelete', '🍳', '3 ovos', [['pd-ovos', 3]]], ['Ovos + fiambre de peru', '🥚', '2 ovos + 2 fatias', [['pd-ovos', 2], ['pd-fiambre', 2]]]],
+  eggsS: [['Ovos mexidos bem moles', '🍳', '3', [['pd-ovos', 3]]], ['Omelete mole', '🍳', '3 ovos', [['pd-ovos', 3]]]],
+  bread: [['Pão de forma', '🍞', '2 fatias', [['pd-pao', 2]]], ['Papas de aveia', '🥣', '40 g de aveia', [['pd-aveia', 1]]], ['Wrap', '🌯', '1', [['pd-wraps', 1]]], ['Pão de mistura', '🥖', '1 pequeno', [['pd-paomist', 1]]]],
+  breadS: [['Pão de forma sem côdea', '🍞', '2 fatias', [['pd-pao', 2]]], ['Papas de aveia', '🥣', '40 g de aveia', [['pd-aveia', 1]]]],
+  fill: [['Atum + ovo mexido', '🥫', 'recheio', [['pd-atum', 0.5], ['pd-ovos', 0.5]]], ['Frango desfiado', '🍗', 'recheio'], ['Fiambre de peru', '🥓', '3 fatias', [['pd-fiambre', 3]]], ['Ovos mexidos', '🍳', '2', [['pd-ovos', 2]]]],
+  yog: [['Iogurte proteico', '🥛', '1', [['ct-iog', 1]]], ['Skyr natural', '🥄', '1', [['pd-skyr', 1]]], ['Batido: leite + whey', '🥤', '300 ml + 1 dose', [['pd-leite', 0.3]]]]
 };
-const I = (g, b) => ({ g, b }), F = (n, e, q) => ({ n, e, q });
-const OIL = F('Azeite por cima, no prato', '🫒', '1 colher'), SHAKE = F('Batido: leite + whey', '🥤', '300 ml + 1 dose');
+const I = (g, b) => ({ g, b }), F = (n, e, q, c) => ({ n, e, q, c });
+const OIL = F('Azeite por cima, no prato', '🫒', '1 colher'), SHAKE = F('Batido: leite + whey', '🥤', '300 ml + 1 dose', [['pd-leite', 0.3]]);
+const WRAP = F('Wrap', '🌯', '1', [['pd-wraps', 1]]), TUNA = F('Atum desfeito + 1 ovo mexido', '🥫', '½ lata', [['pd-atum', 0.5], ['pd-ovos', 1]]), XSHAKE = F('Batido extra: leite + whey', '🥤', '300 ml + 1 dose', [['pd-leite', 0.3]]);
 const FD = {
   normal: [
     { h: 6, t: '6h', n: 'Pequeno-almoço', e: '🍳', it: [I('eggs'), I('bread'), SHAKE] },
     { h: 10, t: '10h', n: 'Lanche da manhã', e: '🍎', it: [I('fruit')] },
     { h: 12, t: '12h', n: 'Almoço', e: '🍛', it: [I('carb', 300), I('leg'), I('prot'), I('veg'), OIL, I('fruit')] },
-    { h: 14.5, t: '14h30', n: 'Lanche', e: '🌯', op: [['Wrap', [F('Wrap', '🌯', '1'), I('fill')]], ['Caixa', [I('carb', 150), I('box')]]] },
-    { h: 16.5, t: '16h30', n: 'Lanche da tarde', e: '🥪', op: [['Wrap', [F('Wrap', '🌯', '1'), I('fill'), I('yog'), I('fruit')]], ['Caixa', [F('O resto da caixa', '📦', ''), I('yog')]]] },
+    { h: 14.5, t: '14h30', n: 'Lanche', e: '🌯', op: [['Wrap', [WRAP, I('fill')]], ['Caixa', [I('carb', 150), I('box')]]] },
+    { h: 16.5, t: '16h30', n: 'Lanche da tarde', e: '🥪', op: [['Wrap', [WRAP, I('fill'), I('yog'), I('fruit')]], ['Caixa', [F('O resto da caixa', '📦', ''), I('yog')]]] },
     { h: 21, t: '21h', n: 'Jantar', e: '🍽️', it: [I('carb', 450), I('prot'), I('veg'), OIL, I('fruit')] }
   ],
   aparelho: [
     { h: 6, t: '6h', n: 'Pequeno-almoço', e: '🍳', it: [I('eggsS'), I('breadS'), SHAKE] },
     { h: 10, t: '10h', n: 'Lanche da manhã', e: '🍐', it: [I('fruitS')] },
     { h: 12, t: '12h', n: 'Almoço', e: '🍛', it: [I('carbS', 300), I('legS'), I('protS'), I('vegS'), OIL, I('fruitS')] },
-    { h: 14.5, t: '14h30', n: 'Lanche', e: '🥣', op: [['Prato', [I('carbS', 150), F('Atum desfeito + 1 ovo mexido', '🥫', '½ lata')]], ['Batido', [F('Batido extra: leite + whey', '🥤', '300 ml + 1 dose')]]] },
-    { h: 16.5, t: '16h30', n: 'Lanche da tarde', e: '🥤', op: [['Prato', [I('carbS', 150), F('Atum desfeito + 1 ovo mexido', '🥫', '½ lata'), I('yog')]], ['Batido', [F('Batido extra: leite + whey', '🥤', '300 ml + 1 dose'), I('yog')]]] },
+    { h: 14.5, t: '14h30', n: 'Lanche', e: '🥣', op: [['Prato', [I('carbS', 150), TUNA]], ['Batido', [XSHAKE]]] },
+    { h: 16.5, t: '16h30', n: 'Lanche da tarde', e: '🥤', op: [['Prato', [I('carbS', 150), TUNA, I('yog')]], ['Batido', [XSHAKE, I('yog')]]] },
     { h: 21, t: '21h', n: 'Jantar', e: '🍲', it: [I('carbS', 450), I('protS'), I('vegS'), OIL, I('fruitS')] }
   ]
 };
@@ -1343,6 +1375,10 @@ const FD_TIPS = [
   ['📞', 'Liga ao dentista se', ['O aparelho se soltar ou partir.', 'A dor não passar ao fim de 1 semana.']],
   ['⚖️', 'Peso', ['Pesa-te ao sábado na mesma. Perder 0,5 a 1 kg nos primeiros dias é normal: é água, não é músculo.']]
 ];
+const FD_PH = {"arroz": "1536304993881-ff6e9eefa2a6", "atum": "1622756144420-6877b1b7476e", "aveia": "1779805903328-d64e57f3f8b4", "azeite": "1474979266404-7eaacbcd87c5", "batata": "1623194911764-41740bbfec08", "batido": "1624781748172-7151704a42b5", "bdoce": "1585443835125-d85820a16e89", "brocolos": "1685504445355-0e7bdf90d415", "caixa": "1543352632-5a4b24e4d2a6", "cenoura": "1598170845058-32b9d6a5da37", "ervilhas": "1592394533824-9440e5d68530", "espinafres": "1764306398393-089b505b8913", "feijao": "1647545401750-6dd5539879ac", "fiambre": "1609518317991-10acee259279", "frango": "1598515214211-89d3c73ae83b", "fverde": "1574963835594-61eede2070dc", "grao": "1644432757699-bb5a01e8fb0e", "iogurte": "1571212515416-fef01fc43637", "laranja": "1611080626919-7cf5a9dbab5b", "lentilhas": "1763368392508-3d4bddfdd20a", "maca": "1694614826204-0b7dd87603d6", "macaassada": "1695834917465-513b31b8171d", "massa": "1598720290281-9f26ae6d6f81", "melao": "1773487742962-987ec2f20bad", "mexidos": "1687630433653-e6c9faec95b3", "omelete": "1766146431872-a4472ccd3889", "ovos": "1498654077810-12c21d4d6dc3", "pao": "1534620808146-d33bb39128b2", "paomistura": "1596662894155-8196e1599aec", "peixe": "1666437469803-c6d5ba853a50", "pera": "1615484477778-ca3b77940c25", "peru": "1697862446317-9f7d37ff0d21", "picada": "1609183556292-f208be1a9644", "porco": "1628268909376-e8c44bb3153f", "pure": "1707616954324-99c89a78a20d", "salada": "1572357176061-7c96fd2af22f", "sopa": "1594756202469-9ff9799b2e4e", "tangerina": "1631148601579-9e20bf28ab59", "uvas": "1596363505729-4190a9506133", "vaca": "1588168333986-5078d3ae3976", "wrap": "1626700051175-6818013e1d4f"};
+const FD_PHR = [[/^Batido/, 'batido'], [/^Atum/, 'atum'], [/fiambre/i, 'fiambre'], [/^Omelete/, 'omelete'], [/^Ovos mexidos/, 'mexidos'], [/^Ovos/, 'ovos'], [/^Arroz/, 'arroz'], [/^Massa/, 'massa'], [/^Batata-doce/, 'bdoce'], [/^Batata/, 'batata'], [/^Puré/, 'pure'], [/^Frango/, 'frango'], [/^Peru/, 'peru'], [/^Peixe/, 'peixe'], [/^Carne de vaca/, 'vaca'], [/^Lombo/, 'porco'], [/^Carne picada/, 'picada'], [/^Feijão-verde/, 'fverde'], [/^Feijão/, 'feijao'], [/^Grão/, 'grao'], [/^Lentilhas/, 'lentilhas'], [/^Ervilhas/, 'ervilhas'], [/^Salada/, 'salada'], [/^Brócolos/, 'brocolos'], [/^(Cenoura|Legumes)/, 'cenoura'], [/^Espinafres/, 'espinafres'], [/^Sopa/, 'sopa'], [/^Maçã cozida/, 'macaassada'], [/^Maçã/, 'maca'], [/^Pera/, 'pera'], [/^Laranja/, 'laranja'], [/^Tangerina/, 'tangerina'], [/^Melão/, 'melao'], [/^Uvas/, 'uvas'], [/^Pão de mistura/, 'paomistura'], [/^Pão/, 'pao'], [/^Papas/, 'aveia'], [/^Wrap/, 'wrap'], [/^(Iogurte|Skyr)/, 'iogurte'], [/^Azeite/, 'azeite'], [/caixa/, 'caixa']];
+const fdPh = (n, w) => { const r = FD_PHR.find(([re]) => re.test(n)); return r ? 'https://images.unsplash.com/photo-' + FD_PH[r[1]] + '?w=' + w + '&h=' + w + '&fit=crop&q=70&auto=format' : ''; };
+const fdImg = (n, e, w) => { const u = fdPh(n, w * 2); return u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : e; };
 let fdOpen = null, fdSheet = null;
 const fdR = () => { S.refeicoes = S.refeicoes || {}; return S.refeicoes; };
 const fdTr = () => { const t = fdR().trocas; return t && typeof t === 'object' ? t : {}; };
@@ -1364,17 +1400,32 @@ function fdItems(mode, m) {
     if (!it.g) return it;
     const key = mode + '|' + m.h + '|' + (m.op ? oi : 0) + '|' + i, G = FDG[it.g];
     let k = +fdTr()[key] || 0; if (k >= G.length) k = 0;
-    const [n, e, q] = G[k];
-    return { n, e, q: q === 'g' ? it.b + ' g' : q, key, g: it.g, b: it.b, k };
+    const [n, e, q, c] = G[k];
+    return { n, e, q: q === 'g' ? it.b + ' g' : q, c, key, g: it.g, b: it.b, k };
   });
 }
-const fdRow = it => `<li><span class="fd-ic">${it.e}</span><span class="fd-nm">${esc(it.n)}${it.q ? `<small>${esc(it.q)}</small>` : ''}</span>${it.g ? `<button type="button" class="fd-sw" data-sw="${esc(it.key)}" data-g="${it.g}" data-b="${it.b || ''}" aria-label="Trocar ${esc(it.n)}">⇄</button>` : ''}</li>`;
+const fdRow = it => `<li><span class="fd-ic">${fdImg(it.n, it.e, 44)}</span><span class="fd-nm">${esc(it.n)}${it.q ? `<small>${esc(it.q)}</small>` : ''}</span>${it.g ? `<button type="button" class="fd-sw" data-sw="${esc(it.key)}" data-g="${it.g}" data-b="${it.b || ''}" aria-label="Trocar ${esc(it.n)}">⇄</button>` : ''}</li>`;
 const fdList = its => '<ul class="fd-it">' + its.map(fdRow).join('') + '</ul>';
 const fdOps = (mode, m) => m.op ? `<div class="fd-op" data-h="${m.h}">${m.op.map((o, i) => `<button type="button" data-i="${i}" class="${fdOptI(mode, m) === i ? 'on' : ''}">${esc(o[0])}</button>`).join('')}</div>` : '';
 function fdWhen(h, hr) {
   const d = Math.round((h - hr) * 60); if (d <= 0) return 'Agora';
   const hh = Math.floor(d / 60), mm = d % 60; return 'Daqui a ' + (hh ? hh + 'h' + (mm ? String(mm).padStart(2, '0') : '') : mm + ' min');
 }
+
+/* lista de compras segue o plano e as trocas */
+var FD_PACK = { 'pd-wraps': 8, 'pd-peras': 6, 'pd-tang': 7, 'pd-melao': 10, 'pd-uvas': 4, 'pd-aveia': 10, 'pd-fiambre': 8 };
+function fdSyncNeed() {
+  try {
+    const mode = fdMode(), tot = {};
+    FD[mode].forEach(m => fdItems(mode, m).forEach(it => (it.c || []).forEach(([id, q]) => { tot[id] = (tot[id] || 0) + q; })));
+    Object.keys(NEED).forEach(id => {
+      if (id === 'ct-saq') return;
+      const w = (tot[id] || 0) * 7;
+      NEED[id].n = id === 'pd-pao' ? Math.ceil(w / 20 - 1e-9) : id === 'pd-leite' ? Math.round(w * 10) / 10 : Math.ceil(w - 1e-9);
+    });
+  } catch (e) {}
+}
+const fdRefresh = () => { fdSyncNeed(); try { renderCompras(); } catch (e) {} };
 function renderFood() {
   const box = $('#food'); if (!box) return;
   const mode = fdMode(), M = FD[mode], done = fdDone(), now = new Date(), hr = now.getHours() + now.getMinutes() / 60;
@@ -1383,7 +1434,7 @@ function renderFood() {
   const C = 2 * Math.PI * 26, off = C * (1 - nd / M.length);
   let h = `<div class="fd-head"><h2>Comida</h2><div class="fd-seg">
     <button type="button" data-mode="normal" class="${mode === 'normal' ? 'on' : ''}">Normal</button>
-    <button type="button" data-mode="aparelho" class="${mode === 'aparelho' ? 'on' : ''}">🦷 Aparelho</button></div></div>
+    <button type="button" data-mode="aparelho" class="${mode === 'aparelho' ? 'on' : ''}">Aparelho</button></div></div>
   <div class="fd-prog"><svg viewBox="0 0 64 64" class="fd-ring"><circle cx="32" cy="32" r="26" class="bg"/><circle cx="32" cy="32" r="26" class="fg" style="stroke-dasharray:${C};stroke-dashoffset:${off}"/></svg>
     <div class="fd-pt"><b>${nd} de ${M.length}</b><span>refeições hoje</span></div>
     ${st ? `<div class="fd-st">🔥 ${st} ${st === 1 ? 'dia' : 'dias'}<small>com tudo</small></div>` : ''}</div>`;
@@ -1394,8 +1445,9 @@ function renderFood() {
     h += `<div class="fd-ph"><div class="fd-ph-t"><b>${d >= 1 && d <= FD_DAYS ? 'Dia ' + d + ' de ' + FD_DAYS : 'Aparelho'}</b><span>${esc(msg)}</span></div><div class="fd-bar"><i style="width:${pct}%"></i></div></div>`;
   }
   if (next) {
-    h += `<div class="fd-now"><div class="fd-now-t"><span class="fd-e">${next.e}</span><div><small>${fdWhen(next.h, hr)} · ${next.t}</small><h3>${esc(next.n)}</h3></div></div>
-      ${fdOps(mode, next)}${fdList(fdItems(mode, next))}<button type="button" class="fd-eat" data-eat="${next.h}">✓ Já comi</button></div>`;
+    const nits = fdItems(mode, next);
+    h += `<div class="fd-now"><div class="fd-now-t"><span class="fd-stack big">${nits.slice(0, 3).map(x => `<i>${fdImg(x.n, x.e, 52)}</i>`).join('')}</span><div><small>${fdWhen(next.h, hr)} · ${next.t}</small><h3>${esc(next.n)}</h3></div></div>
+      ${fdOps(mode, next)}${fdList(nits)}<button type="button" class="fd-eat" data-eat="${next.h}">✓ Já comi</button></div>`;
   } else {
     h += `<div class="fd-now fd-fin"><span class="fd-e">${nd === M.length ? '🎉' : '🌙'}</span><div><h3>${nd === M.length ? 'Comeste tudo hoje!' : 'Por hoje já está'}</h3><small>${nd === M.length ? 'É assim que se ganha músculo 💪' : 'Amanhã às 6h: pequeno-almoço.'}</small></div></div>`;
   }
@@ -1403,7 +1455,7 @@ function renderFood() {
     const ok = done.includes(m.h), late = !ok && hr > m.h + 1.5, cur = next && next.h === m.h, open = fdOpen === m.h, its = fdItems(mode, m);
     return `<div class="fd-m${ok ? ' done' : ''}${late ? ' late' : ''}${cur ? ' cur' : ''}${open ? ' open' : ''}">
       <div class="fd-t">${m.t}</div><div class="fd-c">
-      <div class="fd-mh" data-tog="${m.h}"><div class="fd-n"><b>${esc(m.n)}</b><span class="fd-strip">${ok ? '<em>Feito ✓</em>' : late ? '<em class="lt">Ainda não marcaste</em>' : its.map(x => x.e).join('')}</span></div>
+      <div class="fd-mh" data-tog="${m.h}"><div class="fd-n"><b>${esc(m.n)}</b><span class="fd-strip">${ok ? '<em>Feito ✓</em>' : late ? '<em class="lt">Ainda não marcaste</em>' : '<span class="fd-stack">' + its.slice(0, 6).map(x => `<i>${fdImg(x.n, x.e, 30)}</i>`).join('') + '</span>'}</span></div>
       <button type="button" class="fd-ck" data-eat="${m.h}" aria-label="Marcar ${esc(m.n)}">✓</button></div>
       <div class="fd-body">${fdOps(mode, m)}${fdList(its)}</div>
       </div></div>`;
@@ -1413,7 +1465,7 @@ function renderFood() {
   if (fdSheet) {
     const G = FDG[fdSheet.g], cur = +fdTr()[fdSheet.key] || 0;
     h += `<div class="fd-sheet-bg" data-close="1"><div class="fd-sheet" role="dialog"><div class="fd-grab"></div><h3>Trocar por</h3><p>Mesma quantidade, só muda o alimento.</p><div class="fd-grid">` +
-      G.map(([n, e, q], i) => `<button type="button" class="fd-tile${i === cur ? ' on' : ''}" data-pick="${i}"><span class="fd-big">${e}</span><b>${esc(n)}</b><small>${esc(q === 'g' ? fdSheet.b + ' g' : q || 'a mesma quantidade')}</small></button>`).join('') +
+      G.map(([n, e, q], i) => `<button type="button" class="fd-tile${i === cur ? ' on' : ''}" data-pick="${i}"><span class="fd-big">${fdImg(n, e, 84)}</span><b>${esc(n)}</b><small>${esc(q === 'g' ? fdSheet.b + ' g' : q || 'a mesma quantidade')}</small></button>`).join('') +
       `</div><button type="button" class="fd-x" data-close="1">Fechar</button></div></div>`;
   }
   box.innerHTML = h;
@@ -1421,16 +1473,16 @@ function renderFood() {
 $('#food') && $('#food').addEventListener('click', ev => {
   if (fdSheet) {
     const pk = ev.target.closest('[data-pick]');
-    if (pk) { fdSetTr(fdSheet.key, +pk.dataset.pick); fdSheet = null; renderFood(); return; }
+    if (pk) { fdSetTr(fdSheet.key, +pk.dataset.pick); fdSheet = null; renderFood(); fdRefresh(); return; }
     if (ev.target.closest('[data-close]') && !ev.target.closest('.fd-sheet') || ev.target.closest('.fd-x')) { fdSheet = null; renderFood(); }
     return;
   }
   const md = ev.target.closest('[data-mode]');
-  if (md) { fdR(); put('refeicoes', 'modo', md.dataset.mode); renderFood(); return; }
+  if (md) { fdR(); put('refeicoes', 'modo', md.dataset.mode); renderFood(); fdRefresh(); return; }
   const sw = ev.target.closest('[data-sw]');
   if (sw) { fdSheet = { key: sw.dataset.sw, g: sw.dataset.g, b: sw.dataset.b }; renderFood(); return; }
   const op = ev.target.closest('.fd-op button');
-  if (op) { const m = FD[fdMode()].find(x => x.h === +op.parentElement.dataset.h); fdSetTr(fdMode() + '|op|' + m.h, +op.dataset.i); renderFood(); return; }
+  if (op) { const m = FD[fdMode()].find(x => x.h === +op.parentElement.dataset.h); fdSetTr(fdMode() + '|op|' + m.h, +op.dataset.i); renderFood(); fdRefresh(); return; }
   const eat = ev.target.closest('[data-eat]');
   if (eat) {
     const hh = +eat.dataset.eat, d = fdDone(), was = d.includes(hh), nv = was ? d.filter(x => x !== hh) : d.concat(hh).sort((a, b) => a - b);
@@ -1441,7 +1493,7 @@ $('#food') && $('#food').addEventListener('click', ev => {
   const tg = ev.target.closest('[data-tog]');
   if (tg) { const hh = +tg.dataset.tog; fdOpen = fdOpen === hh ? null : hh; renderFood(); }
 });
-renderFood();
+renderFood(); fdRefresh();
 setInterval(() => { if (!fdSheet && (location.hash === '#comida' || location.hash === '')) renderFood(); }, 60000);
 window.addEventListener('hashchange', () => { if (location.hash === '#comida') renderFood(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !fdSheet) renderFood(); });
