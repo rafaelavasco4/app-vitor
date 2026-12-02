@@ -538,6 +538,72 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 .ch-kmsg{display:block;margin-top:8px;color:var(--mute)}
 .hx-s .hx-t{font-size:24px;color:inherit}
 .ch-bar textarea{height:44px;min-height:0;box-sizing:border-box;line-height:1.35;margin:0;width:auto}
+
+/* v5: doces, água, compras */
+.dc2{margin-top:26px;border-radius:22px;overflow:hidden;background:var(--card);border:1px solid var(--line);padding-bottom:14px}
+.dc2-hd{display:flex;align-items:center;gap:12px;padding:16px;background:linear-gradient(135deg,#B83E7A,#E36A8C);color:#fff}
+.dc2-em{font-size:30px;width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
+.dc2-hd b{display:block;font:700 28px/1 'Barlow Condensed',sans-serif}
+.dc2-hd small{display:block;font-size:14px;opacity:.95;font-weight:600;margin-top:3px}
+.dc2>*:not(.dc2-hd):not(.dc2-row){margin-left:14px;margin-right:14px}
+.dc2-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.dc2-z{border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.dc2-z span{font-size:20px}.dc2-z b{font-size:15px}.dc2-z small{font-size:13px;opacity:.8}
+.dc2-z.no{background:light-dark(#FBEDEC,#33201E)}.dc2-z.yes{background:light-dark(#E3F2E7,#1D3626)}
+.dc2-sec{margin-top:18px}.dc2-sec b{display:block;font-size:17px}.dc2-sec small{display:block;font-size:13.5px;color:var(--mute);margin-top:3px;line-height:1.4}
+.dc2-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 14px 4px;scrollbar-width:none}
+.dc2-row::-webkit-scrollbar{display:none}
+.dc2-p{flex:0 0 42%;scroll-snap-align:start;border:1px solid var(--line);border-radius:16px;padding:8px;background:var(--soft);display:flex;flex-direction:column;gap:3px}
+.dc2-i{aspect-ratio:1;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.dc2-i img{width:88%;height:88%;object-fit:contain}
+.dc2-tag{align-self:flex-start;font-size:11px;font-weight:700;color:#1E7A45;background:light-dark(#E3F2E7,#1D3626);padding:2px 8px;border-radius:99px;margin-top:4px}
+.dc2-p b{font-size:14px;line-height:1.2}
+.dc2-l{font-size:12.5px;color:var(--mute)}.dc2-l i{font-style:normal;font-weight:700;color:var(--ink)}
+.dc2-rule{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:14px;padding:10px 12px;margin-top:10px}
+.dc2-rule span{font-size:20px}.dc2-rule p{margin:0;font-size:14px;line-height:1.4}
+.dc2-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.dc2-chips span{font-size:13.5px;font-weight:600;padding:7px 11px;border-radius:99px;border:1px solid var(--line);background:var(--soft)}
+.dc2-help{margin-top:18px;border-radius:16px;padding:14px;background:light-dark(#EEF3FF,#18203A);border:1px solid light-dark(#D6E1FF,#28345A)}
+.dc2-help b{font-size:16px}.dc2-help p{margin:4px 0 10px;font-size:14px;line-height:1.4}
+.dc2-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dc2-btns button{border:0;border-radius:12px;padding:12px 8px;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer;color:#fff;background:#1F7A45}
+.dc2-btns button+button{background:#3F51D6}
+.wcard{background:linear-gradient(160deg,#1C4F91,#2F86D8)!important;color:#fff;border:0!important}
+.wcard h3{color:#fff}
+.wcard #aguaTxt.muted{color:rgba(255,255,255,.88)}
+.wcard .bopt{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#fff}
+.wcard .bopt .bw{fill:#9FD0FF}
+.wcard .bopt.sel{background:#fff;color:#1C4F91;border-color:#fff}
+.wcard .bopt.sel .bw{fill:#2F86D8}
+.hx-t.fire{background:light-dark(#FFF1E0,#3A2614)}
+.cm-hero{background:linear-gradient(150deg,#1F7A45,#2FA35E);color:#fff;border-radius:22px;padding:16px;margin:10px 0 14px;box-shadow:0 10px 24px rgba(31,122,69,.22)}
+.cm-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cm-l{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cm-chip{align-self:flex-start;font-size:12px;font-weight:700;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:99px;margin-bottom:8px}
+.cm-l small{opacity:.85;font-size:13px}
+.cm-l b{font:700 40px/1 'Barlow Condensed',sans-serif}
+.cm-ring{position:relative;width:84px;height:84px;flex:none}
+.cm-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.cm-ring circle{fill:none;stroke-width:6}
+.cm-ring .bg{stroke:rgba(255,255,255,.22)}.cm-ring .fg{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .5s}
+.cm-ring>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.cm-ring>span b{font:700 22px 'Barlow Condensed',sans-serif}.cm-ring>span small{font-size:10px;opacity:.85;margin-top:2px}
+.cm-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.18);padding:4px;border-radius:14px;margin-top:14px}
+.cm-seg button{border:0;border-radius:11px;padding:10px 6px;font-weight:700;font-size:14px;line-height:1.1;font-family:inherit;color:#fff;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.cm-seg button span{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.25);font-size:11px;display:grid;place-items:center;flex:none}
+.cm-seg button.on{background:#fff;color:#1F7A45}.cm-seg button.on span{background:#1F7A45;color:#fff}
+.cm-help{margin:10px 2px 0;font-size:14px;line-height:1.4}
+.cm-th{width:46px;height:46px;border-radius:12px;overflow:hidden;flex:none;background:var(--soft);display:grid;place-items:center;font-size:22px}
+.cm-th img{width:100%;height:100%;object-fit:cover;display:block}
+.cm .store{display:flex;flex-direction:column}
+.cm .store .sh{order:-1}
+.cm-casa .row{cursor:default;pointer-events:none}
+.cm-casa .cb{display:none}
+.cm-casa .home{margin-left:72px}
+.cm-loja .home{display:none}
+.cm-loja .it2.have{display:none}
+.cm-loja .it2.got{order:5;opacity:.55}
+.cm-loja .it2.got .cm-th{filter:grayscale(1)}
 </style>
 </head>
 <body>
@@ -560,8 +626,8 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
   <div id="hx"></div>
   <div id="hojeBanner"></div>
   <div id="hojeTreino"></div>
-  <div class="card">
-    <h3>Água de hoje</h3>
+  <div class="card wcard">
+    <h3>💧 Água de hoje</h3>
     <p class="muted small" id="aguaTxt">Mínimo 2 L por dia. Meta: 3 L.</p>
     <div class="bottles" id="bottles"></div>
   </div>
@@ -584,17 +650,17 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
     </table>
   </div>
 
-  <details class="card" style="margin-top:26px">
-    <summary>Doces</summary>
-    <div class="dc-two"><div class="dz no"><b>Até 13/12</b><br>Nada de doces</div><div class="dz yes"><b>A partir de 14/12</b><br>1 doce por semana</div></div>
-    <p class="dc-h">Quando te apetecer doce</p>
-    <p class="dc-s" style="margin:0 0 8px">Sugestões que não estragam o plano: sabem a doce, mas têm proteína e quase nenhum açúcar. Por isso não contam como doce.</p>
-    <div class="dc-row"><div class="dc-p"><div class="dc-i"><img src="https://www.continente.pt/on/demandware.static/-/Sites-col-master-catalog/default/dw4319e3ff/images/col/747/7477480-frente.jpg" alt="" loading="lazy"></div><b>Pudim +Proteína Chocolate</b><span class="dc-l">Continente</span><span class="dc-pr">0,89 €</span></div><div class="dc-p"><div class="dc-i"><img src="https://www.continente.pt/on/demandware.static/-/Sites-col-master-catalog/default/dw30813d0f/images/col/747/7477484-frente.jpg" alt="" loading="lazy"></div><b>Pudim +Proteína Caramelo</b><span class="dc-l">Continente</span><span class="dc-pr">0,89 €</span></div><div class="dc-p"><div class="dc-i"><img src="https://www.continente.pt/on/demandware.static/-/Sites-col-master-catalog/default/dw492654f4/images/col/869/8691659-frente.jpg" alt="" loading="lazy"></div><b>Barra Optimum Brownie</b><span class="dc-l">Continente</span><span class="dc-pr">2,39 €</span></div></div>
-    <p class="dc-s"><b>São só algumas sugestões.</b> Há mais barras e pudins. Vê no rótulo: <b>mais de 15 g de proteína</b> e <b>menos de 5 g de açúcar</b>. Na dúvida, manda mensagem à Rafaela antes de comprar.</p>
-    <p class="dc-h">O doce da semana <span>· a partir de 14/12</span></p>
-    <div class="dc-chips"><span>Bolo de pastelaria</span><span>Gelado pequeno</span><span>Fatia de bolo</span><span>3 quadrados de chocolate</span><span>Lata de refrigerante</span></div>
-    <p class="dc-s">Só 1 por semana, depois do almoço ou do jantar.</p>
-  </details>
+  <div class="dc2" id="doces">
+    <div class="dc2-hd"><span class="dc2-em">🍫</span><div><b>Doces</b><small id="dcCount">Até 13/12, nada de doces</small></div></div>
+    <div class="dc2-two"><div class="dc2-z no"><span>🚫</span><b>Até 13/12</b><small>Nada de doces</small></div><div class="dc2-z yes"><span>✅</span><b>A partir de 14/12</b><small>1 doce por semana</small></div></div>
+    <div class="dc2-sec"><b>Apetece-te doce? Come um destes</b><small>Sabem a doce, mas têm muita proteína e quase nenhum açúcar. Podes comer sempre: não contam como doce.</small></div>
+    <div class="dc2-row"><div class="dc2-p"><div class="dc2-i"><img src="https://www.continente.pt/on/demandware.static/-/Sites-col-master-catalog/default/dw4319e3ff/images/col/747/7477480-frente.jpg" alt="" loading="lazy"></div><span class="dc2-tag">Pode sempre</span><b>Pudim +Proteína Chocolate</b><span class="dc2-l">Continente · <i>0,89 €</i></span></div><div class="dc2-p"><div class="dc2-i"><img src="https://www.continente.pt/on/demandware.static/-/Sites-col-master-catalog/default/dw30813d0f/images/col/747/7477484-frente.jpg" alt="" loading="lazy"></div><span class="dc2-tag">Pode sempre</span><b>Pudim +Proteína Caramelo</b><span class="dc2-l">Continente · <i>0,89 €</i></span></div><div class="dc2-p"><div class="dc2-i"><img src="https://www.continente.pt/on/demandware.static/-/Sites-col-master-catalog/default/dw492654f4/images/col/869/8691659-frente.jpg" alt="" loading="lazy"></div><span class="dc2-tag">Pode sempre</span><b>Barra Optimum Brownie</b><span class="dc2-l">Continente · <i>2,39 €</i></span></div></div>
+    <div class="dc2-rule"><span>🔎</span><p>Para outros produtos, vê no rótulo: <b>mais de 15 g de proteína</b> e <b>menos de 5 g de açúcar</b>.</p></div>
+    <div class="dc2-sec"><b>O doce da semana</b><small>A partir de 14/12. Só 1 por semana, depois do almoço ou do jantar.</small></div>
+    <div class="dc2-chips"><span>🧁 Bolo de pastelaria</span><span>🍦 Gelado pequeno</span><span>🍰 Fatia de bolo</span><span>🍫 3 quadrados de chocolate</span><span>🥤 Lata de refrigerante</span></div>
+    <div class="dc2-help"><b>Na dúvida se podes comer?</b><p>Aponta a câmara ao código de barras ou tira uma foto ao rótulo, e a app diz-te logo se serve. Também podes perguntar ao Tiago.</p>
+      <div class="dc2-btns"><button type="button" data-hx="scan">📷 Ler o rótulo</button><button type="button" data-hx="chat">💬 Perguntar ao Tiago</button></div></div>
+  </div>
 </section>
 
 <!-- TREINO -->
@@ -617,9 +683,8 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 <!-- COMPRAS -->
 <section class="view" id="v-compras">
   <h2>Compras da semana <span id="cWeek" style="white-space:nowrap">– </span></h2>
-  <p class="lead" style="margin-top:10px"><b>As compras são ao domingo, depois do trabalho.</b></p>
-  <p class="lead" style="margin-top:6px">Antes de ires, marca no + e − o que já tens em casa. Na loja, marca cada coisa que pões no carrinho.</p>
-  <div class="prog" id="cProg"></div>
+  <div class="cm-hero" id="cmHero"></div>
+  <div class="prog" id="cProg" hidden></div>
 
   <div class="store" style="--sc:#2F8A4A;--qb:light-dark(#E3F2E7,#1D3626)">
     <div class="sh"><span>Pingo Doce</span><span id="tot-pd"></span></div>
@@ -1240,6 +1305,7 @@ function renderCompras() {
   $('#cFull').textContent = euro(ITEMS.reduce((a, it) => a + NEED[it.dataset.id].f(NEED[it.dataset.id].n)[2], 0));
   $('#tot-pd').textContent = euro(tot.pd); $('#tot-ct').textContent = euro(tot.ct); $('#cTot').textContent = euro(tot.pd + tot.ct);
   $('#cProg').textContent = need === 0 ? 'Tens tudo em casa esta semana!' : done === need ? 'Tudo no carrinho!' : done + ' de ' + need + ' no carrinho';
+  try { cmDecor(); } catch (e) {}
 }
 ITEMS.forEach(it => {
   const id = it.dataset.id;
@@ -1504,7 +1570,6 @@ const FD_TIPS = [
   ['🏋️', 'Ginásio', ['Se a dor é só na boca, faz o treino todo normal, com as mesmas cargas.', 'Se comeste pouco ou te sentes fraco, baixa um pouco as cargas nesse dia e não vás até à falha.', 'Se doer mesmo muito, falta só a esse treino e faz no dia seguinte.']],
   ['🍽️', 'Comer', ['Corta tudo aos bocadinhos e mastiga com os dentes de trás.', 'Nos dias piores, faz o batido extra do lanche. Assim não perdes peso.', 'Depois de comer, bebe água e escova os dentes e o aparelho.']],
   ['🦷', 'Dor', ['Os primeiros 3 dias são os piores. Depois vai passando.', 'Bochechar com água morna e sal ajuda.', 'Para a dor, toma só o que o dentista receitar.']],
-  ['📞', 'Liga ao dentista se', ['O aparelho se soltar ou partir.', 'A dor não passar ao fim de 1 semana.']],
   ['⚖️', 'Peso', ['Pesa-te ao sábado na mesma. Perder 0,5 a 1 kg nos primeiros dias é normal: é água, não é músculo.']]
 ];
 const FD_PH = {"arroz": "1536304993881-ff6e9eefa2a6", "atum": "1622756144420-6877b1b7476e", "aveia": "1779805903328-d64e57f3f8b4", "azeite": "1474979266404-7eaacbcd87c5", "batata": "1623194911764-41740bbfec08", "batido": "1517448931760-9bf4414148c5", "bdoce": "1585443835125-d85820a16e89", "brocolos": "1685504445355-0e7bdf90d415", "caixa": "1543352632-5a4b24e4d2a6", "cenoura": "1598170845058-32b9d6a5da37", "ervilhas": "1592394533824-9440e5d68530", "espinafres": "1764306398393-089b505b8913", "feijao": "1647545401750-6dd5539879ac", "fiambre": "1609518317991-10acee259279", "frango": "1598515214211-89d3c73ae83b", "fverde": "1574963835594-61eede2070dc", "grao": "1644432757699-bb5a01e8fb0e", "iogurte": "1571212515416-fef01fc43637", "laranja": "1611080626919-7cf5a9dbab5b", "lentilhas": "1763368392508-3d4bddfdd20a", "maca": "1694614826204-0b7dd87603d6", "macaassada": "1695834917465-513b31b8171d", "massa": "1598720290281-9f26ae6d6f81", "melao": "1773487742962-987ec2f20bad", "mexidos": "1687630433653-e6c9faec95b3", "omelete": "1766146431872-a4472ccd3889", "ovos": "1498654077810-12c21d4d6dc3", "pao": "1534620808146-d33bb39128b2", "paomistura": "1596662894155-8196e1599aec", "peixe": "1666437469803-c6d5ba853a50", "pera": "1615484477778-ca3b77940c25", "peru": "1697862446317-9f7d37ff0d21", "picada": "1609183556292-f208be1a9644", "porco": "1628268909376-e8c44bb3153f", "pure": "1707616954324-99c89a78a20d", "salada": "1572357176061-7c96fd2af22f", "sopa": "1594756202469-9ff9799b2e4e", "tangerina": "1631148601579-9e20bf28ab59", "uvas": "1596363505729-4190a9506133", "vaca": "1588168333986-5078d3ae3976", "wrap": "1626700051175-6818013e1d4f"};
@@ -1641,10 +1706,11 @@ function renderHx() {
   try { mode = fdMode(); M = FD[mode]; done = fdDone(); const now = new Date(); hr = now.getHours() + now.getMinutes() / 60; nd = M.filter(m => done.includes(m.h)).length; next = M.find(m => !done.includes(m.h) && hr <= m.h + 1.5); } catch (e) { return; }
   const b = Number((S.agua || {})[TODAY]) || 0, litros = Math.round(b * 15) / 10;
   const wd = new Date().getDay(), tr = HX_TREINO[wd];
+  let sk = 0; try { sk = fdStreak(); } catch (e) {}
   let h = `<div class="hx-stats">
     <div class="hx-s">${hxRing(nd, 6, '#3EBD6B')}<b>${nd}/6</b><span>Refeições</span></div>
     <div class="hx-s">${hxRing(litros, 3, '#4A8FE7')}<b>${String(litros).replace('.', ',')} L</b><span>Água</span></div>
-    <div class="hx-s"><span class="hx-t ${tr ? 'on' : ''}">${tr ? '💪' : '😌'}</span><b>${tr ? 'Treino' : 'Descanso'}</b><span>${tr ? esc(tr.split(',')[0].split(' e ')[0]) : 'Recupera'}</span></div>
+    <div class="hx-s"><span class="hx-t on fire">🔥</span><b>${sk}</b><span>${sk === 1 ? 'Dia seguido' : 'Dias seguidos'}</span></div>
   </div>
   <div class="hx-acts">
     <button type="button" class="hx-a scan" data-hx="scan"><span class="hx-ic">${HX_IC.scan}</span><b>Ler produto</b><small>No supermercado</small></button>
@@ -1760,7 +1826,7 @@ const chFmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^[-•
 function chRender() {
   const el = document.getElementById('coach'); if (!el) return;
   const list = el.querySelector('.ch-list');
-  const hi = { de: 'pt', texto: 'Olá Vitor! Sou o Tiago 👋 Pergunta-me o que quiseres sobre a comida, o treino ou o aparelho. Se estiveres no supermercado, manda-me uma foto do rótulo.' };
+  const hi = { de: 'pt', texto: 'Olá Vitor! Sou o Tiago, o teu treinador 👋\nPodes perguntar-me tudo: comida, treino, aparelho ou qualquer outra dúvida que te surja.\n\n📸 **Não sabes se um produto é bom para ti?** No supermercado, tira uma foto à tabela do rótulo (a parte de trás, com as calorias e a proteína) e eu digo-te se podes comer ou não.' };
   list.innerHTML = [hi, ...chMsgs].map(m => `<div class="ch-m ${m.de}">${m.img ? `<img src="data:image/jpeg;base64,${m.img}" alt="">` : m.foto ? '<span class="ch-ft">📷 Foto</span>' : ''}${m.texto ? `<p>${chFmt(m.texto)}</p>` : ''}</div>`).join('') + (chBusy ? '<div class="ch-m pt typing"><p><i></i><i></i><i></i></p></div>' : '');
   el.querySelector('.ch-sug').hidden = chMsgs.length > 0;
   list.scrollTop = list.scrollHeight;
@@ -1819,6 +1885,46 @@ window.addEventListener('hashchange', () => { if (location.hash === '#hoje' || l
 document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHx(); });
 const hxRest = () => { const t = document.querySelector('#hojeTreino .card.today'); if (t) t.classList.toggle('rest', /descanso/i.test(t.textContent)); };
 if ($('#hojeTreino')) { new MutationObserver(hxRest).observe($('#hojeTreino'), { childList: true, subtree: true }); hxRest(); }
+
+
+/* ---------- doces: contagem ---------- */
+function dcCount() {
+  const el = document.getElementById('dcCount'); if (!el) return;
+  const d = Math.round((parseIso('2026-12-14') - parseIso(TODAY)) / 864e5);
+  el.textContent = d > 1 ? 'Faltam ' + d + ' dias para o 1.º doce' : d === 1 ? 'Amanhã já podes comer 1 doce 🎉' : 'Esta semana tens direito a 1 doce 🎉';
+}
+dcCount();
+window.addEventListener('hashchange', () => { if (location.hash === '#comida') dcCount(); });
+
+/* ---------- compras: Em casa / No supermercado ---------- */
+const CM_PH = { 'pd-ovos': 'ovos', 'pd-pao': 'pao', 'pd-wraps': 'wrap', 'pd-atum': 'atum', 'pd-macas': 'maca', 'pd-peras': 'pera', 'pd-laranjas': 'laranja', 'pd-tang': 'tangerina', 'pd-melao': 'melao', 'pd-uvas': 'uvas', 'pd-aveia': 'aveia', 'pd-paomist': 'paomistura', 'pd-fiambre': 'fiambre', 'pd-skyr': 'iogurte', 'pd-leite': 'batido', 'ct-iog': 'iogurte' };
+const cmMode = () => { try { const v = JSON.parse(localStorage.getItem('pv-cmode') || 'null'); if (v && v.wk === WK && (v.m === 'casa' || v.m === 'loja')) return v.m; } catch (e) {} const n = new Date(); return n.getDay() === 0 && n.getHours() >= 15 ? 'loja' : 'casa'; };
+function cmThumbs() {
+  ITEMS.forEach(it => {
+    if (it.querySelector('.cm-th')) return; const cb = it.querySelector('.cb'); if (!cb) return;
+    const k = CM_PH[it.dataset.id], s = document.createElement('span'); s.className = 'cm-th';
+    s.innerHTML = k && FD_PH[k] ? '<img src="https://images.unsplash.com/photo-' + FD_PH[k] + '?w=120&h=120&fit=crop&q=70&auto=format" alt="" loading="lazy" decoding="async">' : (it.dataset.id === 'ct-saq' ? '💧' : '🛒');
+    cb.after(s);
+  });
+}
+function cmDecor() {
+  const v = document.getElementById('v-compras'), hero = document.getElementById('cmHero'); if (!v || !hero) return;
+  cmThumbs();
+  const m = cmMode(); v.classList.add('cm'); v.classList.toggle('cm-loja', m === 'loja'); v.classList.toggle('cm-casa', m !== 'loja');
+  let need = 0, done = 0;
+  ITEMS.forEach(it => { const cb = it.querySelector('input'), act = !it.hidden && !it.classList.contains('have'); it.classList.toggle('got', act && cb.checked); if (act) { need++; if (cb.checked) done++; } });
+  const tot = (document.getElementById('cTot') || {}).textContent || '', pct = need ? done / need : 1, C = 2 * Math.PI * 22, all = need > 0 && done === need;
+  hero.innerHTML = '<div class="cm-top"><div class="cm-l"><span class="cm-chip">🗓️ Domingo, depois do trabalho</span><small>A gastar esta semana</small><b>' + esc(tot) + '</b></div>' +
+    '<div class="cm-ring"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" class="bg"/><circle cx="26" cy="26" r="22" class="fg" style="stroke-dasharray:' + C + ';stroke-dashoffset:' + C * (1 - pct) + '"/></svg><span><b>' + done + '/' + need + '</b><small>no carrinho</small></span></div></div>' +
+    '<div class="cm-seg"><button type="button" data-cm="casa" class="' + (m !== 'loja' ? 'on' : '') + '"><span>1</span>🏠 Em casa</button><button type="button" data-cm="loja" class="' + (m === 'loja' ? 'on' : '') + '"><span>2</span>🛒 No supermercado</button></div>' +
+    '<p class="cm-help">' + (need === 0 ? '🎉 Já tens tudo em casa esta semana. Não precisas de ir às compras.' : m === 'loja' ? (all ? '🎉 Tudo no carrinho! Bom trabalho.' : 'Toca em cada coisa quando a puseres no carrinho. O que já está no carrinho passa para o fim.') : 'Antes de saíres, vê o que já tens em casa e acerta no − e +. A lista e o preço mudam sozinhos.') + '</p>';
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-cm]'); if (!b) return;
+  try { localStorage.setItem('pv-cmode', JSON.stringify({ wk: WK, m: b.dataset.cm })); } catch (e) {}
+  cmDecor(); try { document.getElementById('v-compras').scrollIntoView({ behavior: 'smooth' }); } catch (e) {}
+});
+cmDecor();
 
 {
   pull(true).then(() => flush());
