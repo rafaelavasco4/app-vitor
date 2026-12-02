@@ -293,6 +293,100 @@ textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid var(--l
 .qq{display:block;margin:12px 0}.qq textarea{min-height:64px;margin-top:6px}.qd{border-top:1px solid var(--line);padding:8px 0}.qd summary{font-weight:700;cursor:pointer;padding:4px 0}
 .dc-two{display:flex;gap:8px;margin:10px 0}.dc-two .dz{flex:1;margin:0}.dc-h{font-weight:700;margin:14px 0 4px}.dc-h span{font-weight:400;color:var(--mut,#777);font-size:13px}.dc-s{font-size:13.5px;margin:8px 0 0;opacity:.85}.dc-row{display:flex;gap:8px}.dc-p{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}.dc-i{height:70px;width:100%;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:8px}.dc-i img{max-height:66px;max-width:90%}.dc-p b{font-size:13px;line-height:1.2}.dc-l{font-size:11.5px;opacity:.7}.dc-pr{font-weight:700;color:#2F7A4C;font-size:15px}.dc-chips{display:flex;flex-wrap:wrap;gap:6px}.dc-chips span{background:var(--soft);border-radius:20px;padding:4px 9px;font-size:12.5px;white-space:nowrap}
 .bottles.x2{grid-template-columns:1fr 1fr;gap:10px}.bopt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:104px;padding:12px 6px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:inherit;font:inherit;cursor:pointer}.bopt .bics{display:flex;gap:4px;align-items:flex-end;height:44px}.bopt .bsv{width:20px;height:40px}.bopt .bw{fill:#4A8FE7}.bopt b{font-size:18px}.bopt small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;font-weight:600}.bopt .ck{display:none;position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:#2F7A4C;color:#fff;font-size:13px;line-height:22px;text-align:center}.bopt.sel{border-color:#2F7A4C;background:light-dark(#E3F2E7,#1D3626)}.bopt.sel .ck{display:block}
+#food{--fdacc:#3E9A55}
+.fd-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
+.fd-head h2{margin:0}
+.fd-seg{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px}
+.fd-seg button{border:0;background:none;font:inherit;font-weight:600;font-size:14px;color:var(--mute);padding:7px 12px;border-radius:999px;cursor:pointer}
+.fd-seg button.on{background:var(--band);color:#fff}
+.fd-prog{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:12px}
+.fd-ring{width:56px;height:56px;transform:rotate(-90deg);flex:none}
+.fd-ring circle{fill:none;stroke-width:7}
+.fd-ring .bg{stroke:var(--line)}
+.fd-ring .fg{stroke:var(--fdacc);stroke-linecap:round;transition:stroke-dashoffset .5s}
+.fd-pt{display:flex;flex-direction:column;flex:1}
+.fd-pt b{font-family:"Barlow Condensed",sans-serif;font-size:26px;line-height:1}
+.fd-pt span{color:var(--mute);font-size:14px}
+.fd-st{background:var(--warnbg);color:var(--warnink);border-radius:14px;padding:6px 10px;font-weight:700;text-align:center;line-height:1.1}
+.fd-st small{display:block;font-weight:500;font-size:11px}
+.fd-ph{background:light-dark(#EAF1FB,#16222F);border:1px solid light-dark(#CFDDF2,#24364A);border-radius:18px;padding:12px 14px;margin-bottom:12px}
+.fd-ph-t{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.fd-ph-t b{font-family:"Barlow Condensed",sans-serif;font-size:22px}
+.fd-ph-t span{font-size:15px}
+.fd-bar{height:8px;border-radius:9px;background:light-dark(#D6E2F3,#24364A);overflow:hidden}
+.fd-bar i{display:block;height:100%;background:#4A8FE7;border-radius:9px}
+.fd-now{background:var(--band);color:#fff;border-radius:22px;padding:16px;margin-bottom:16px}
+.fd-now-t{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.fd-now .fd-e{font-size:40px;line-height:1}
+.fd-now small{color:#9FD8AE;font-weight:600;font-size:14px}
+.fd-now h3{margin:2px 0 0;font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1}
+.fd-now .fd-it li{border-color:rgba(255,255,255,.14)}
+.fd-now .fd-op{background:rgba(255,255,255,.1)}
+.fd-now .fd-op button{color:#CFD8D2}
+.fd-now .fd-op button.on{background:#fff;color:#17201B}
+.fd-eat{width:100%;margin-top:12px;border:0;border-radius:14px;background:var(--fdacc);color:#fff;font:inherit;font-weight:700;font-size:18px;padding:13px;cursor:pointer}
+.fd-fin{display:flex;align-items:center;gap:12px}
+.fd-fin h3{font-size:26px}
+.fd-it{list-style:none;margin:0;padding:0}
+.fd-it li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}
+.fd-it li:last-child{border-bottom:0}
+.fd-ic{width:44px;height:44px;flex:none;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:26px}
+.fd-now .fd-ic{background:rgba(255,255,255,.1)}
+.fd-nm{flex:1;display:flex;flex-direction:column;font-weight:600;line-height:1.2}
+.fd-nm small{font-weight:500;color:var(--mute);font-size:14px;margin-top:2px}
+.fd-now .fd-nm small{color:#B8C4BC}
+.fd-sw{flex:none;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;font-weight:700;cursor:pointer}
+.fd-now .fd-sw{background:rgba(255,255,255,.12);border-color:transparent;color:#fff}
+.fd-hint{font-size:14px;color:var(--mute);text-align:center;margin:-6px 0 14px}
+.fd-strip{font-size:20px;letter-spacing:2px;margin-top:2px}
+.fd-strip em{font-style:normal;font-size:13px;letter-spacing:0;color:var(--mute)}
+.fd-strip em.lt{color:#C0563B}
+.fd-m.done .fd-strip em{color:var(--okink);font-weight:600}
+.fd-sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:flex;align-items:flex-end;justify-content:center;animation:fdfade .15s}
+.fd-sheet{background:var(--bg);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto;animation:fdup .22s ease-out}
+.fd-grab{width:44px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 10px}
+.fd-sheet h3{margin:0;font-family:"Barlow Condensed",sans-serif;font-size:28px}
+.fd-sheet p{margin:2px 0 12px;color:var(--mute)}
+.fd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fd-tile{border:2px solid var(--line);background:var(--card);border-radius:18px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;color:var(--ink);cursor:pointer}
+.fd-tile.on{border-color:var(--fdacc);background:var(--okbg)}
+.fd-big{font-size:44px;line-height:1.1}
+.fd-tile b{font-size:16px;text-align:center}
+.fd-tile small{font-size:13px;color:var(--mute);text-align:center}
+.fd-x{width:100%;margin-top:12px;border:0;border-radius:14px;background:var(--soft);font:inherit;font-weight:700;padding:13px;color:var(--ink);cursor:pointer}
+@keyframes fdup{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes fdfade{from{opacity:0}to{opacity:1}}
+.fd-op{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:3px;margin-bottom:6px}
+.fd-op button{flex:1;border:0;background:none;font:inherit;font-weight:600;font-size:14px;color:var(--mute);padding:7px;border-radius:9px;cursor:pointer}
+.fd-op button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.fd-sub{font-family:"Barlow Condensed",sans-serif;font-size:22px;margin:4px 0 10px}
+.fd-tl{position:relative;margin-bottom:16px}
+.fd-tl:before{content:"";position:absolute;left:23px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.fd-m{display:flex;gap:10px;margin-bottom:8px;position:relative}
+.fd-t{width:48px;flex:none;text-align:center;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:16px;padding-top:16px;position:relative;z-index:1}
+.fd-t:after{content:"";display:block;width:12px;height:12px;border-radius:50%;background:var(--line);border:3px solid var(--bg);margin:4px auto 0}
+.fd-m.done .fd-t:after{background:var(--fdacc)}
+.fd-m.cur .fd-t:after{background:#F2A33A}
+.fd-c{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.fd-m.cur .fd-c{border:2px solid #F2A33A}
+.fd-mh{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
+.fd-n{flex:1;display:flex;flex-direction:column}
+.fd-n b{font-size:17px}
+.fd-n small{color:var(--mute);font-size:13px}
+.fd-m.late .fd-n small{color:#C0563B}
+.fd-ck{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:none;color:transparent;font-weight:800;font-size:18px;cursor:pointer;flex:none}
+.fd-m.done .fd-ck{background:var(--fdacc);border-color:var(--fdacc);color:#fff}
+.fd-m.done .fd-c{background:var(--okbg);border-color:transparent}
+.fd-m.done .fd-n small{color:var(--okink);font-weight:600}
+.fd-body{display:none;padding:0 12px 10px}
+.fd-m.open .fd-body{display:block}
+.fd-tips{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.fd-tips details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.fd-tips summary{font-weight:700;font-size:17px;cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center}
+.fd-tips summary::-webkit-details-marker{display:none}
+.fd-tips summary span{font-size:22px}
+.fd-tips ul{margin:8px 0 0;padding-left:20px}
+.fd-tips li{margin:5px 0;font-size:16px}
 </style>
 </head>
 <body>
@@ -325,57 +419,7 @@ textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid var(--l
 
 <!-- COMIDA -->
 <section class="view" id="v-comida">
-  <h2>Comida do Vitor</h2>
-  <p class="lead">5 refeições · 3 L de água · meta: +2 a 3 kg em 30 dias</p>
-
-  <div class="meal" data-h="6" style="--mc:#C8901A"><div class="h">6h</div><div class="card">
-    <h3>Pequeno-almoço</h3>
-    <div class="it"><span>Ovos mexidos ou omelete</span><b>3</b></div>
-    <div class="it"><span>Pão de forma</span><b>2 fatias</b></div>
-    <div class="it"><span>Batido: leite + whey</span><b>300 ml + 1 dose</b></div>
-  </div></div>
-
-  <div class="meal" data-h="10" style="--mc:#7B5CD6"><div class="h">10h</div><div class="card">
-    <h3>Lanche da manhã</h3>
-    <div class="it"><span>Fruta</span><b>1 peça</b></div>
-  </div></div>
-
-  <div class="meal" data-h="12" style="--mc:var(--ink)"><div class="h">12h</div><div class="card">
-    <h3>Almoço</h3>
-    <div class="it"><span>Arroz, massa ou batata (cozidos)</span><b>300 g</b></div>
-    <div class="it"><span>Feijão</span><b>1 concha</b></div>
-    <div class="it"><span>Frango, peru ou peixe</span><b></b></div>
-    <div class="it"><span>Salada ou legumes</span><b>à vontade</b></div>
-    <div class="it"><span>Azeite <small class="muted">(por cima da comida, no prato)</small></span><b>1 colher</b></div>
-    <div class="it"><span>Fruta</span><b>1 peça</b></div>
-  </div></div>
-
-  <div class="meal" data-h="14.5" style="--mc:#2F7A4C"><div class="h" style="font-size:23px">14h30</div><div class="card">
-    <h3>Lanche <span class="tag">· escolhe 1</span></h3>
-    <div class="opts">
-      <div class="opt"><div class="t">Opção 1 · Wrap</div><div class="l"><b>1</b> wrap: atum + ovo mexido</div></div>
-      <div class="opt"><div class="t">Opção 2 · Caixa</div><div class="l">Metade da caixa: <b>150 g</b> arroz ou batata + <b>1</b> lata de atum ou <b>2</b> ovos mexidos</div></div>
-    </div>
-  </div></div>
-
-  <div class="meal" data-h="16.5" style="--mc:#2F7A4C"><div class="h" style="font-size:23px">16h30</div><div class="card">
-    <h3>Lanche da tarde</h3>
-    <div class="opts">
-      <div class="opt"><div class="t">Opção 1 · Wrap</div><div class="l"><b>1</b> wrap: atum + ovo mexido</div><div class="l"><b>1</b> iogurte proteico</div><div class="l"><b>1</b> peça de fruta</div></div>
-      <div class="opt"><div class="t">Opção 2 · Caixa</div><div class="l">O resto da caixa</div><div class="l"><b>1</b> iogurte proteico</div></div>
-    </div>
-  </div></div>
-
-  <div class="meal" data-h="21" style="--mc:#3B6FD8"><div class="h">21h</div><div class="card">
-    <h3>Jantar</h3>
-    <div class="it"><span>Arroz, massa ou batata (cozidos)</span><b>450 g</b></div>
-    <div class="it"><span>Frango, peru ou peixe</span><b></b></div>
-    <div class="it"><span>Salada ou legumes</span><b>à vontade</b></div>
-    <div class="it"><span>Azeite <small class="muted">(por cima da comida, no prato)</small></span><b>1 colher</b></div>
-    <div class="it"><span>Fruta</span><b>1 peça</b></div>
-  </div></div>
-
-  <div class="avoid"><b>Evitar:</b> bolachas, chocolate, batatas fritas, sumos, refrigerantes, comer do pacote, saltar refeições.</div>
+  <div id="food"></div>
 
   <h2>Como pesar: arroz, massa e batata</h2>
   <div class="box"><b>Se és tu a cozinhar</b>Pesa o arroz ou a massa <b style="display:inline;font-size:inherit">crus</b>, antes de os cozinhar.</div>
@@ -1038,7 +1082,7 @@ ITEMS.forEach(it => {
   const id = it.dataset.id;
   it.querySelector('input').addEventListener('change', ev => { put('compras', kB(id), ev.target.checked ? 'c' : null); renderCompras(); });
   it.querySelectorAll('.stp').forEach(bt => bt.addEventListener('click', () => {
-    const v = Math.max(0, Math.min(NEED[id].n, atHome(id) + +bt.dataset.m)); put('compras', kH(id), Math.round(v * 10) / 10); renderCompras();
+    const v = Math.max(0, Math.min(NEED[id].n, atHome(id) + +bt.dataset.m)); put('compras', kH(id), v > 0 ? Math.round(v * 10) / 10 : '0'); renderCompras();
   }));
 });
 
@@ -1246,6 +1290,162 @@ function comprasBanner() {
   } catch (e) { return ''; }
 }
 window.addEventListener('hashchange', () => { if (location.hash === '#hoje') { try { renderHoje(); } catch (e) {} } });
+/* ---------- comida dinâmica (normal / aparelho) ---------- */
+const FD_START = '2026-12-07', FD_DAYS = 15;
+/* grupos de troca: [nome, emoji, porção]; porção 'g' = usa o peso da refeição */
+const FDG = {
+  carb: [['Arroz cozido', '🍚', 'g'], ['Massa cozida', '🍝', 'g'], ['Batata cozida', '🥔', 'g'], ['Batata-doce cozida', '🍠', 'g'], ['Puré de batata', '🥣', 'g']],
+  carbS: [['Arroz bem cozido', '🍚', 'g'], ['Massa bem cozida', '🍝', 'g'], ['Puré de batata', '🥣', 'g'], ['Batata-doce esmagada', '🍠', 'g']],
+  prot: [['Frango', '🍗', ''], ['Peru', '🦃', ''], ['Peixe', '🐟', ''], ['Atum', '🥫', '1 lata grande'], ['Ovos', '🥚', '4'], ['Carne de vaca magra', '🥩', 'até 2× por semana'], ['Lombo de porco', '🍖', 'até 2× por semana']],
+  protS: [['Frango desfiado', '🍗', ''], ['Peixe', '🐟', ''], ['Carne picada', '🥩', ''], ['Atum desfeito', '🥫', '1 lata grande'], ['Ovos mexidos', '🍳', '4']],
+  box: [['Atum', '🥫', '1 lata'], ['Ovos mexidos', '🍳', '2'], ['Frango', '🍗', 'o que sobrou do almoço']],
+  leg: [['Feijão', '🫘', '1 concha'], ['Grão-de-bico', '🧆', '1 concha'], ['Lentilhas', '🍲', '1 concha'], ['Ervilhas', '🫛', '1 concha']],
+  legS: [['Feijão esmagado', '🫘', '1 concha'], ['Lentilhas bem cozidas', '🍲', '1 concha'], ['Ervilhas esmagadas', '🫛', '1 concha']],
+  veg: [['Salada', '🥗', 'à vontade'], ['Brócolos', '🥦', 'à vontade'], ['Cenoura', '🥕', 'à vontade'], ['Feijão-verde', '🫛', 'à vontade'], ['Espinafres ou couve', '🥬', 'à vontade']],
+  vegS: [['Legumes bem cozidos', '🥕', 'à vontade'], ['Sopa passada', '🥣', '1 prato'], ['Brócolos bem cozidos', '🥦', 'à vontade'], ['Espinafres', '🥬', 'à vontade']],
+  fruit: [['Maçã', '🍎', '1'], ['Pera', '🍐', '1'], ['Laranja', '🍊', '1'], ['Tangerinas', '🍊', '2'], ['Kiwis', '🥝', '2'], ['Uvas', '🍇', '1 mão cheia']],
+  fruitS: [['Maçã ralada', '🍎', '1'], ['Pera madura', '🍐', '1'], ['Kiwis', '🥝', '2'], ['Maçã cozida ou assada', '🍏', '1']],
+  eggs: [['Ovos mexidos', '🍳', '3'], ['Omelete', '🍳', '3 ovos'], ['Ovos + fiambre de peru', '🥚', '2 ovos + 2 fatias']],
+  eggsS: [['Ovos mexidos bem moles', '🍳', '3'], ['Omelete mole', '🍳', '3 ovos']],
+  bread: [['Pão de forma', '🍞', '2 fatias'], ['Papas de aveia', '🥣', '40 g de aveia'], ['Wrap', '🌯', '1'], ['Pão de mistura', '🥖', '1 pequeno']],
+  breadS: [['Pão de forma sem côdea', '🍞', '2 fatias'], ['Papas de aveia', '🥣', '40 g de aveia']],
+  fill: [['Atum + ovo mexido', '🥫', 'recheio'], ['Frango desfiado', '🍗', 'recheio'], ['Fiambre de peru', '🥓', '3 fatias'], ['Ovos mexidos', '🍳', '2']],
+  yog: [['Iogurte proteico', '🥛', '1'], ['Skyr natural', '🥄', '1'], ['Batido: leite + whey', '🥤', '300 ml + 1 dose']]
+};
+const I = (g, b) => ({ g, b }), F = (n, e, q) => ({ n, e, q });
+const OIL = F('Azeite por cima, no prato', '🫒', '1 colher'), SHAKE = F('Batido: leite + whey', '🥤', '300 ml + 1 dose');
+const FD = {
+  normal: [
+    { h: 6, t: '6h', n: 'Pequeno-almoço', e: '🍳', it: [I('eggs'), I('bread'), SHAKE] },
+    { h: 10, t: '10h', n: 'Lanche da manhã', e: '🍎', it: [I('fruit')] },
+    { h: 12, t: '12h', n: 'Almoço', e: '🍛', it: [I('carb', 300), I('leg'), I('prot'), I('veg'), OIL, I('fruit')] },
+    { h: 14.5, t: '14h30', n: 'Lanche', e: '🌯', op: [['Wrap', [F('Wrap', '🌯', '1'), I('fill')]], ['Caixa', [I('carb', 150), I('box')]]] },
+    { h: 16.5, t: '16h30', n: 'Lanche da tarde', e: '🥪', op: [['Wrap', [F('Wrap', '🌯', '1'), I('fill'), I('yog'), I('fruit')]], ['Caixa', [F('O resto da caixa', '📦', ''), I('yog')]]] },
+    { h: 21, t: '21h', n: 'Jantar', e: '🍽️', it: [I('carb', 450), I('prot'), I('veg'), OIL, I('fruit')] }
+  ],
+  aparelho: [
+    { h: 6, t: '6h', n: 'Pequeno-almoço', e: '🍳', it: [I('eggsS'), I('breadS'), SHAKE] },
+    { h: 10, t: '10h', n: 'Lanche da manhã', e: '🍐', it: [I('fruitS')] },
+    { h: 12, t: '12h', n: 'Almoço', e: '🍛', it: [I('carbS', 300), I('legS'), I('protS'), I('vegS'), OIL, I('fruitS')] },
+    { h: 14.5, t: '14h30', n: 'Lanche', e: '🥣', op: [['Prato', [I('carbS', 150), F('Atum desfeito + 1 ovo mexido', '🥫', '½ lata')]], ['Batido', [F('Batido extra: leite + whey', '🥤', '300 ml + 1 dose')]]] },
+    { h: 16.5, t: '16h30', n: 'Lanche da tarde', e: '🥤', op: [['Prato', [I('carbS', 150), F('Atum desfeito + 1 ovo mexido', '🥫', '½ lata'), I('yog')]], ['Batido', [F('Batido extra: leite + whey', '🥤', '300 ml + 1 dose'), I('yog')]]] },
+    { h: 21, t: '21h', n: 'Jantar', e: '🍲', it: [I('carbS', 450), I('protS'), I('vegS'), OIL, I('fruitS')] }
+  ]
+};
+const FD_AVOID = {
+  normal: 'bolachas, chocolate, batatas fritas, sumos, refrigerantes, comer do pacote, saltar refeições.',
+  aparelho: 'pastilha elástica, gomas, caramelos, pipocas, frutos secos, batatas fritas, tostas, carne rija e gelo. Podem soltar ou partir o aparelho.'
+};
+const FD_TIPS = [
+  ['🏋️', 'Ginásio', ['Se a dor é só na boca, faz o treino todo normal, com as mesmas cargas.', 'Se comeste pouco ou te sentes fraco, baixa um pouco as cargas nesse dia e não vás até à falha.', 'Se doer mesmo muito, falta só a esse treino e faz no dia seguinte.']],
+  ['🍽️', 'Comer', ['Corta tudo aos bocadinhos e mastiga com os dentes de trás.', 'Nos dias piores, faz o batido extra do lanche. Assim não perdes peso.', 'Depois de comer, bebe água e escova os dentes e o aparelho.']],
+  ['🦷', 'Dor', ['Os primeiros 3 dias são os piores. Depois vai passando.', 'Bochechar com água morna e sal ajuda.', 'Para a dor, toma só o que o dentista receitar.']],
+  ['📞', 'Liga ao dentista se', ['O aparelho se soltar ou partir.', 'A dor não passar ao fim de 1 semana.']],
+  ['⚖️', 'Peso', ['Pesa-te ao sábado na mesma. Perder 0,5 a 1 kg nos primeiros dias é normal: é água, não é músculo.']]
+];
+let fdOpen = null, fdSheet = null;
+const fdR = () => { S.refeicoes = S.refeicoes || {}; return S.refeicoes; };
+const fdTr = () => { const t = fdR().trocas; return t && typeof t === 'object' ? t : {}; };
+const fdSetTr = (k, v) => { const t = Object.assign({}, fdTr()); if (v) t[k] = v; else delete t[k]; put('refeicoes', 'trocas', Object.keys(t).length ? t : null); };
+const fdDone = () => { const v = fdR()[TODAY]; return Array.isArray(v) ? v.map(Number) : []; };
+const fdDay = () => Math.floor((parseIso(TODAY) - parseIso(FD_START)) / 864e5) + 1;
+const fdMode = () => { const m = fdR().modo; if (m === 'normal' || m === 'aparelho') return m; const d = fdDay(); return d >= 1 && d <= FD_DAYS ? 'aparelho' : 'normal'; };
+const fdOptI = (mode, m) => { const v = +fdTr()[mode + '|op|' + m.h] || 0; return m.op && v < m.op.length ? v : 0; };
+function fdStreak() {
+  const R = fdR(); let n = 0; const full = d => Array.isArray(R[d]) && R[d].length >= 6;
+  if (full(TODAY)) n++;
+  const x = parseIso(TODAY); for (let i = 0; i < 60; i++) { x.setDate(x.getDate() - 1); if (full(iso(x))) n++; else break; }
+  return n;
+}
+/* devolve a lista de alimentos já com as trocas: {n,e,q,key,g,b} */
+function fdItems(mode, m) {
+  const oi = fdOptI(mode, m), list = m.op ? m.op[oi][1] : m.it;
+  return list.map((it, i) => {
+    if (!it.g) return it;
+    const key = mode + '|' + m.h + '|' + (m.op ? oi : 0) + '|' + i, G = FDG[it.g];
+    let k = +fdTr()[key] || 0; if (k >= G.length) k = 0;
+    const [n, e, q] = G[k];
+    return { n, e, q: q === 'g' ? it.b + ' g' : q, key, g: it.g, b: it.b, k };
+  });
+}
+const fdRow = it => `<li><span class="fd-ic">${it.e}</span><span class="fd-nm">${esc(it.n)}${it.q ? `<small>${esc(it.q)}</small>` : ''}</span>${it.g ? `<button type="button" class="fd-sw" data-sw="${esc(it.key)}" data-g="${it.g}" data-b="${it.b || ''}" aria-label="Trocar ${esc(it.n)}">⇄</button>` : ''}</li>`;
+const fdList = its => '<ul class="fd-it">' + its.map(fdRow).join('') + '</ul>';
+const fdOps = (mode, m) => m.op ? `<div class="fd-op" data-h="${m.h}">${m.op.map((o, i) => `<button type="button" data-i="${i}" class="${fdOptI(mode, m) === i ? 'on' : ''}">${esc(o[0])}</button>`).join('')}</div>` : '';
+function fdWhen(h, hr) {
+  const d = Math.round((h - hr) * 60); if (d <= 0) return 'Agora';
+  const hh = Math.floor(d / 60), mm = d % 60; return 'Daqui a ' + (hh ? hh + 'h' + (mm ? String(mm).padStart(2, '0') : '') : mm + ' min');
+}
+function renderFood() {
+  const box = $('#food'); if (!box) return;
+  const mode = fdMode(), M = FD[mode], done = fdDone(), now = new Date(), hr = now.getHours() + now.getMinutes() / 60;
+  const nd = M.filter(m => done.includes(m.h)).length, st = fdStreak();
+  const next = M.find(m => !done.includes(m.h) && hr <= m.h + 1.5);
+  const C = 2 * Math.PI * 26, off = C * (1 - nd / M.length);
+  let h = `<div class="fd-head"><h2>Comida</h2><div class="fd-seg">
+    <button type="button" data-mode="normal" class="${mode === 'normal' ? 'on' : ''}">Normal</button>
+    <button type="button" data-mode="aparelho" class="${mode === 'aparelho' ? 'on' : ''}">🦷 Aparelho</button></div></div>
+  <div class="fd-prog"><svg viewBox="0 0 64 64" class="fd-ring"><circle cx="32" cy="32" r="26" class="bg"/><circle cx="32" cy="32" r="26" class="fg" style="stroke-dasharray:${C};stroke-dashoffset:${off}"/></svg>
+    <div class="fd-pt"><b>${nd} de ${M.length}</b><span>refeições hoje</span></div>
+    ${st ? `<div class="fd-st">🔥 ${st} ${st === 1 ? 'dia' : 'dias'}<small>com tudo</small></div>` : ''}</div>`;
+  if (mode === 'aparelho') {
+    const d = fdDay();
+    const msg = d < 1 ? 'Começa a 7/12. Já podes ver o que vais comer.' : d <= 3 ? 'Os dias mais difíceis. Tudo mole, devagar e aos bocadinhos.' : d <= 7 ? 'Já deve doer menos. Vai voltando aos poucos ao normal.' : d <= FD_DAYS ? 'Quase lá. Se já não dói, podes voltar ao plano Normal.' : 'Já passaram 15 dias. Se já não dói, volta ao plano Normal.';
+    const pct = Math.max(0, Math.min(100, (d / FD_DAYS) * 100));
+    h += `<div class="fd-ph"><div class="fd-ph-t"><b>${d >= 1 && d <= FD_DAYS ? 'Dia ' + d + ' de ' + FD_DAYS : 'Aparelho'}</b><span>${esc(msg)}</span></div><div class="fd-bar"><i style="width:${pct}%"></i></div></div>`;
+  }
+  if (next) {
+    h += `<div class="fd-now"><div class="fd-now-t"><span class="fd-e">${next.e}</span><div><small>${fdWhen(next.h, hr)} · ${next.t}</small><h3>${esc(next.n)}</h3></div></div>
+      ${fdOps(mode, next)}${fdList(fdItems(mode, next))}<button type="button" class="fd-eat" data-eat="${next.h}">✓ Já comi</button></div>`;
+  } else {
+    h += `<div class="fd-now fd-fin"><span class="fd-e">${nd === M.length ? '🎉' : '🌙'}</span><div><h3>${nd === M.length ? 'Comeste tudo hoje!' : 'Por hoje já está'}</h3><small>${nd === M.length ? 'É assim que se ganha músculo 💪' : 'Amanhã às 6h: pequeno-almoço.'}</small></div></div>`;
+  }
+  h += '<div class="fd-hint">Toca em ⇄ para trocar um alimento por outro.</div><h3 class="fd-sub">O dia todo</h3><div class="fd-tl">' + M.map(m => {
+    const ok = done.includes(m.h), late = !ok && hr > m.h + 1.5, cur = next && next.h === m.h, open = fdOpen === m.h, its = fdItems(mode, m);
+    return `<div class="fd-m${ok ? ' done' : ''}${late ? ' late' : ''}${cur ? ' cur' : ''}${open ? ' open' : ''}">
+      <div class="fd-t">${m.t}</div><div class="fd-c">
+      <div class="fd-mh" data-tog="${m.h}"><div class="fd-n"><b>${esc(m.n)}</b><span class="fd-strip">${ok ? '<em>Feito ✓</em>' : late ? '<em class="lt">Ainda não marcaste</em>' : its.map(x => x.e).join('')}</span></div>
+      <button type="button" class="fd-ck" data-eat="${m.h}" aria-label="Marcar ${esc(m.n)}">✓</button></div>
+      <div class="fd-body">${fdOps(mode, m)}${fdList(its)}</div>
+      </div></div>`;
+  }).join('') + '</div>';
+  if (mode === 'aparelho') h += '<h3 class="fd-sub">Dicas para o aparelho</h3><div class="fd-tips">' + FD_TIPS.map(([e, t, l], i) => `<details${i === 0 ? ' open' : ''}><summary><span>${e}</span>${esc(t)}</summary><ul>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`).join('') + '</div>';
+  h += `<div class="avoid"><b>Evitar:</b> ${esc(FD_AVOID[mode])}</div>`;
+  if (fdSheet) {
+    const G = FDG[fdSheet.g], cur = +fdTr()[fdSheet.key] || 0;
+    h += `<div class="fd-sheet-bg" data-close="1"><div class="fd-sheet" role="dialog"><div class="fd-grab"></div><h3>Trocar por</h3><p>Mesma quantidade, só muda o alimento.</p><div class="fd-grid">` +
+      G.map(([n, e, q], i) => `<button type="button" class="fd-tile${i === cur ? ' on' : ''}" data-pick="${i}"><span class="fd-big">${e}</span><b>${esc(n)}</b><small>${esc(q === 'g' ? fdSheet.b + ' g' : q || 'a mesma quantidade')}</small></button>`).join('') +
+      `</div><button type="button" class="fd-x" data-close="1">Fechar</button></div></div>`;
+  }
+  box.innerHTML = h;
+}
+$('#food') && $('#food').addEventListener('click', ev => {
+  if (fdSheet) {
+    const pk = ev.target.closest('[data-pick]');
+    if (pk) { fdSetTr(fdSheet.key, +pk.dataset.pick); fdSheet = null; renderFood(); return; }
+    if (ev.target.closest('[data-close]') && !ev.target.closest('.fd-sheet') || ev.target.closest('.fd-x')) { fdSheet = null; renderFood(); }
+    return;
+  }
+  const md = ev.target.closest('[data-mode]');
+  if (md) { fdR(); put('refeicoes', 'modo', md.dataset.mode); renderFood(); return; }
+  const sw = ev.target.closest('[data-sw]');
+  if (sw) { fdSheet = { key: sw.dataset.sw, g: sw.dataset.g, b: sw.dataset.b }; renderFood(); return; }
+  const op = ev.target.closest('.fd-op button');
+  if (op) { const m = FD[fdMode()].find(x => x.h === +op.parentElement.dataset.h); fdSetTr(fdMode() + '|op|' + m.h, +op.dataset.i); renderFood(); return; }
+  const eat = ev.target.closest('[data-eat]');
+  if (eat) {
+    const hh = +eat.dataset.eat, d = fdDone(), was = d.includes(hh), nv = was ? d.filter(x => x !== hh) : d.concat(hh).sort((a, b) => a - b);
+    put('refeicoes', TODAY, nv.length ? nv : null); fdOpen = null; renderFood();
+    if (!was && navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
+    return;
+  }
+  const tg = ev.target.closest('[data-tog]');
+  if (tg) { const hh = +tg.dataset.tog; fdOpen = fdOpen === hh ? null : hh; renderFood(); }
+});
+renderFood();
+setInterval(() => { if (!fdSheet && (location.hash === '#comida' || location.hash === '')) renderFood(); }, 60000);
+window.addEventListener('hashchange', () => { if (location.hash === '#comida') renderFood(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !fdSheet) renderFood(); });
+
 {
   pull(true).then(() => flush());
   if (pushOK() && Notification.permission === 'granted') subscribePush(false).catch(() => {});
