@@ -1823,9 +1823,29 @@ document.addEventListener('change', async ev => {
 });
 
 /* ---------- Tiago, o treinador ---------- */
-const CH_K = 'pv-chat';
+const CH_K = 'pv-chat2';
 const chLoad = () => { try { const a = JSON.parse(localStorage.getItem(CH_K) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
-const chSave = a => { try { localStorage.setItem(CH_K, JSON.stringify(a.slice(-40).map(m => ({ de: m.de, texto: m.texto, foto: !!(m.img || m.foto) })))); } catch (e) {} };
+const chSave = a => { try { localStorage.setItem(CH_K, JSON.stringify(a.filter(m => m.id).map(m => ({ id: m.id, de: m.de, texto: m.texto, foto: !!m.foto })))); } catch (e) {} };
+const CH_PH = {};
+/* histórico guardado online: todas as mensagens e fotos, igual em todos os telemóveis */
+async function chSync() {
+  try {
+    const old = JSON.parse(localStorage.getItem('pv-chat') || 'null');
+    if (Array.isArray(old) && old.length) { const r = await rpc('app_chat_importar', { p_pin: PIN, p_msgs: old.map(m => ({ de: m.de, texto: m.texto || (m.foto ? '📷 Foto' : '') })) }); if (r === 'ok' || r === 'ja') localStorage.removeItem('pv-chat'); }
+    else if (old) localStorage.removeItem('pv-chat');
+  } catch (e) {}
+  try {
+    const d = await rpc('app_chat_ler', { p_pin: PIN }); if (!d || !Array.isArray(d.msgs) || chBusy) return;
+    chMsgs = d.msgs.map(m => ({ id: m.id, de: m.de, texto: m.texto, foto: m.foto })); chSave(chMsgs); chRender();
+  } catch (e) {}
+}
+function chPhotos() {
+  document.querySelectorAll('#coach img[data-fid]').forEach(async im => {
+    if (im.getAttribute('src')) return; const id = im.dataset.fid, l = im.closest('.ch-list');
+    if (!CH_PH[id]) { try { CH_PH[id] = await rpc('app_chat_foto', { p_pin: PIN, p_id: +id }); } catch (e) { return; } }
+    if (CH_PH[id]) { im.onload = () => { if (l) l.scrollTop = l.scrollHeight; }; im.src = 'data:image/jpeg;base64,' + CH_PH[id]; }
+  });
+}
 let chMsgs = [], chBusy = false;
 function chImg(file) {
   return new Promise(res => { const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1100 / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.82).split(',')[1]); }; im.onerror = () => res(null); im.src = fr.result; }; fr.readAsDataURL(file); });
@@ -1839,9 +1859,10 @@ function chRender() {
   const el = document.getElementById('coach'); if (!el) return;
   const list = el.querySelector('.ch-list');
   const hi = { de: 'pt', texto: 'Olá Vitor! Sou o Tiago, o teu treinador 👋\nPodes perguntar-me tudo: comida, treino, aparelho ou qualquer outra dúvida que te surja.\n\n📸 **Não sabes se um produto é bom para ti?** No supermercado, tira uma foto à tabela do rótulo (a parte de trás, com as calorias e a proteína) e eu digo-te se podes comer ou não.' };
-  list.innerHTML = [hi, ...chMsgs].map(m => `<div class="ch-m ${m.de}">${m.img ? `<img src="data:image/jpeg;base64,${m.img}" alt="">` : m.foto ? '<span class="ch-ft">📷 Foto</span>' : ''}${m.texto ? `<p>${chFmt(m.texto)}</p>` : ''}</div>`).join('') + (chBusy ? '<div class="ch-m pt typing"><p><i></i><i></i><i></i></p></div>' : '');
+  list.innerHTML = [hi, ...chMsgs].map(m => `<div class="ch-m ${m.de}">${m.img ? `<img src="data:image/jpeg;base64,${m.img}" alt="">` : m.foto ? (m.id ? `<img data-fid="${m.id}" alt="">` : '<span class="ch-ft">📷 Foto</span>') : ''}${m.texto ? `<p>${chFmt(m.texto)}</p>` : ''}</div>`).join('') + (chBusy ? '<div class="ch-m pt typing"><p><i></i><i></i><i></i></p></div>' : '');
   el.querySelector('.ch-sug').hidden = chMsgs.length > 0;
   list.scrollTop = list.scrollHeight;
+  chPhotos();
 }
 function chContext() {
   try { const mode = fdMode(), d = fdDone(), M = FD[mode]; return `Modo de comida: ${mode}. Refeições já marcadas hoje: ${M.filter(m => d.includes(m.h)).map(m => m.n).join(', ') || 'nenhuma'}. Água hoje: ${Math.round((Number((S.agua || {})[TODAY]) || 0) * 15) / 10} L. Plano de hoje com as trocas dele: ${M.map(m => m.t + ' ' + fdItems(mode, m).map(x => x.n + (x.q ? ' (' + x.q + ')' : '')).join(', ')).join(' | ')}.`; } catch (e) { return ''; }
@@ -1849,14 +1870,15 @@ function chContext() {
 async function chSend(text, img) {
   text = (text || '').trim(); if ((!text && !img) || chBusy) return;
   chMsgs.push({ de: 'eu', texto: text, img }); chBusy = true; chRender();
+  let saved = false;
   try {
-    const j = await chCall({ mensagens: chMsgs.map(m => ({ de: m.de, texto: m.texto, img: m.img })), contexto: chContext() });
+    const j = await chCall({ mensagens: chMsgs.slice(-12).map(m => ({ de: m.de, texto: m.texto, img: m.img })), contexto: chContext() });
+    saved = !!j.texto;
     if (j.erro === 'sem_chave') { chMsgs.pop(); chBusy = false; chSetup(); return; }
     chMsgs.push({ de: 'pt', texto: j.texto || (j.erro === 'limite' ? 'Hoje já falámos muito 😅 Volta a perguntar daqui a um bocado.' : 'Não consegui responder agora. Tenta outra vez daqui a pouco.') });
   } catch (e) { chMsgs.push({ de: 'pt', texto: 'Parece que estás sem internet. Tenta outra vez daqui a pouco.' }); }
-  chMsgs.forEach(m => { if (m.img) { m.foto = true; } });
-  chBusy = false; chSave(chMsgs); chRender();
-  chMsgs.forEach(m => { delete m.img; });
+  chBusy = false; chRender();
+  if (saved) chSync();
 }
 function chSetup() {
   const el = document.getElementById('coach'); if (!el) return;
@@ -1869,6 +1891,7 @@ function chOpen(pre, img) {
     <div class="ch-sug">${['O que como hoje ao almoço?', 'Dói-me a boca, o que posso comer?', 'Faltei ao treino, e agora?', 'Posso comer um doce?'].map(s => `<button type="button" data-chs="${esc(s)}">${esc(s)}</button>`).join('')}</div>
     <form class="ch-bar"><button type="button" class="ch-cam" data-ch="cam" aria-label="Enviar foto">${HX_IC.cam}</button><textarea rows="1" placeholder="Escreve aqui…"></textarea><button type="submit" class="ch-go" aria-label="Enviar">${HX_IC.send}</button></form><input type="file" accept="image/*" capture="environment" hidden class="ch-file">`);
   chRender();
+  chSync();
   if (pre || img) chSend(pre, img);
 }
 document.addEventListener('click', async ev => {
