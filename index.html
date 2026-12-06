@@ -724,7 +724,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 
   <div class="store" style="--sc:#C8372D;--qb:light-dark(#FCE7E5,#3A1F1C)">
     <div class="sh"><span>Continente</span><span id="tot-ct"></span></div>
-    <div class="it2" data-s="ct" data-id="ct-iog" data-p="7.63"><label class="row"><input type="checkbox" data-c="ct-iog"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="x"><span class="n">Iogurtes proteicos<span class="q">7</span></span><span class="d" style="display:block">+Proteína Stracciatella Continente, 1,09 € cada</span></span><span class="p">7,63 €</span></label><div class="home"><span class="hl">Em casa</span><button type="button" class="stp" data-m="-1" aria-label="Menos 1 em casa">−</button><b class="hn">0</b><button type="button" class="stp" data-m="1" aria-label="Mais 1 em casa">+</button><span class="hu"></span></div></div>
+    <div class="it2" data-s="ct" data-id="ct-iog" data-p="9.73"><label class="row"><input type="checkbox" data-c="ct-iog"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="x"><span class="n">Iogurtes proteicos<span class="q">7</span></span><span class="d" style="display:block">+Proteína Stracciatella Continente, 1,39 € cada</span></span><span class="p">9,73 €</span></label><div class="home"><span class="hl">Em casa</span><button type="button" class="stp" data-m="-1" aria-label="Menos 1 em casa">−</button><b class="hn">0</b><button type="button" class="stp" data-m="1" aria-label="Mais 1 em casa">+</button><span class="hu"></span></div></div>
     <div class="it2" data-s="ct" data-id="ct-saq" data-p="5.98"><label class="row"><input type="checkbox" data-c="ct-saq"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="x"><span class="n">Saquetas para a água<span class="q">2 caixas</span></span><span class="d" style="display:block">Prozis H2O Infusion (vê em baixo)</span></span><span class="p">5,98 €</span></label><div class="home"><span class="hl">Em casa</span><button type="button" class="stp" data-m="-1" aria-label="Menos 1 em casa">−</button><b class="hn">0</b><button type="button" class="stp" data-m="1" aria-label="Mais 1 em casa">+</button><span class="hu"></span></div></div>
   </div>
 
@@ -1295,7 +1295,7 @@ const NEED = {
   'pd-paomist': { n: 0, u: ['pão', 'pães'], f: k => [pl(k, 'pão', 'pães'), 'Pão de Mistura Trigo e Centeio 100 g, 0,25 € cada', k * 0.25] },
   'pd-fiambre': { n: 0, u: ['fatia', 'fatias'], f: k => { const s = Math.ceil(k / 8); return [pl(s, 'pacote', 'pacotes'), 'Fiambre Peito de Peru Campofrio 120 g (cerca de 8 fatias), 2,99 €', s * 2.99]; } },
   'pd-skyr': { n: 0, u: ['iogurte', 'iogurtes'], f: k => [pl(k, 'iogurte', 'iogurtes'), 'Iogurte Skyr Natural Go Active, 0,65 € cada', k * 0.65] },
-  'ct-iog': { n: 7, u: ['iogurte', 'iogurtes'], f: k => [String(k), '+Proteína Stracciatella Continente, 1,09 € cada', k * 1.09] },
+  'ct-iog': { n: 7, u: ['iogurte', 'iogurtes'], f: k => [String(k), '+Proteína Stracciatella Continente, 1,39 € cada', k * 1.39] },
   'ct-saq': { n: 2, u: ['caixa', 'caixas'], f: k => [pl(k, 'caixa', 'caixas'), 'Prozis H2O Infusion, 2,99 € cada (vê em baixo)', k * 2.99] }
 };
 const kB = id => WK + '|' + id, kH = id => WK + '|h|' + id;
