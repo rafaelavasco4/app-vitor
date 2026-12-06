@@ -798,40 +798,41 @@ const clone = v => JSON.parse(JSON.stringify(v));
 
 /* ---------- plano de treino (pesos de referência do PT, atualizados todas as semanas; ele escolhe o peso que usa) ----------
    [nome, nome no Brasil, vídeo do YouTube, séries, descanso, segundos, dica, peso de referência (kg), 1 = peso de cada halter]
-   Os pesos em DAYS valem a partir de 30/11; semanas anteriores têm os pesos que o PT deu nessa semana (REF_WK). */
+   Os pesos em DAYS valem a partir de 7/12; semanas anteriores têm os pesos que o PT deu nessa semana (REF_WK). */
 const yt = id => 'https://www.youtube.com/watch?v=' + id;
 const REF_WK = {
-  '2026-11-23': { seg: [35, 10, 30, 25, 7.5, 30, 15], ter: [45, 25, 35, 15, 30, 7.5], qui: [45, 25, 55, 30], sex: [50, 35, 45, 25, 25, 30, 30] }
+  '2026-11-23': { seg: [35, 10, 30, 25, 7.5, 30, 15], ter: [45, 25, 35, 15, 30, 7.5], qui: [45, 25, 55, 30], sex: [50, 35, 45, 25, 25, 30, 30] },
+  '2026-11-30': { seg: [35, 10, 30, 20, 6, 27, 9], ter: [45, 25, 40, 25, 30, 10], qui: [45, 15, 50, 30], sex: [50, 35, 50, 25, 25, 30, 30] }
 };
 const DAYS = {
   seg: { n: 'Segunda', t: 'Peito, tríceps e ombros', c: '#E8743B', aq: 'Aquecer 6 a 8 minutos na passadeira ou na elíptica.', ex: [
     ['Chest press em máquina', 'supino máquina', 'rfbmQ1os7E8', '3 × 8–12', '1 min e meio a 2 min', 120, 'Costas apoiadas; descer devagar', 35],
-    ['Press inclinado com halteres', 'supino inclinado com halteres', 'Ky_JXqloq0w', '3 × 8–12', '1 min e meio', 90, 'Banco pouco inclinado; pés firmes', 10, 1],
-    ['Pec deck', 'voador', 'zEcIgGm7fxU', '2 × 10–15', '1 min e 15 s', 75, 'Sem perder o controlo', 30],
-    ['Press de ombros em máquina', 'desenvolvimento máquina', 'Q7K6DI9R-A8', '3 × 8–12', '1 min e meio', 90, 'Costas apoiadas; não encolher os ombros', 20],
-    ['Elevação lateral', 'elevação lateral', 'gURBTU9VSJg', '3 × 12–15', '1 min', 60, 'Sem balançar o corpo', 6, 1],
-    ['Tríceps com corda', 'tríceps corda', '7le1JRUUagM', '3 × 10–15', '1 min', 60, 'Cotovelos junto ao corpo', 27],
-    ['Extensão de tríceps acima da cabeça no cabo', 'tríceps francês na polia', 'lkEoFfNyzkk', '2 × 10–15', '1 min', 60, 'Cotovelos parados', 9]]},
+    ['Press inclinado com halteres', 'supino inclinado com halteres', 'Ky_JXqloq0w', '3 × 8–12', '1 min e meio', 90, 'Banco pouco inclinado; pés firmes', 12.5, 1],
+    ['Pec deck', 'voador', 'zEcIgGm7fxU', '2 × 10–15', '1 min e 15 s', 75, 'Sem perder o controlo', 35],
+    ['Press de ombros em máquina', 'desenvolvimento máquina', 'Q7K6DI9R-A8', '3 × 8–12', '1 min e meio', 90, 'Costas apoiadas; não encolher os ombros', 25],
+    ['Elevação lateral', 'elevação lateral', 'gURBTU9VSJg', '3 × 12–15', '1 min', 60, 'Sem balançar o corpo', 5, 1],
+    ['Tríceps com corda', 'tríceps corda', '7le1JRUUagM', '3 × 10–15', '1 min', 60, 'Braço parado e colado ao corpo; só o antebraço mexe', 30],
+    ['Extensão de tríceps acima da cabeça no cabo', 'tríceps francês na polia', 'lkEoFfNyzkk', '2 × 10–15', '1 min', 60, 'Cotovelos parados', 10]]},
   ter: { n: 'Terça', t: 'Costas, bíceps e ombros', c: '#3B7DD8', aq: 'Aquecer 6 a 8 minutos no remo ou na elíptica.', ex: [
-    ['Lat pulldown com pega neutra', 'puxada frontal com pegada neutra', 'uAnrJBnxrZ0', '3 × 8–12', '1 min e meio a 2 min', 120, 'Puxar com os cotovelos; sem balanço', 45],
+    ['Lat pulldown com pega neutra', 'puxada frontal com pegada neutra', 'uAnrJBnxrZ0', '3 × 8–12', '1 min e meio a 2 min', 120, 'Puxar com os cotovelos; sem balanço', 50],
     ['Remada em T com apoio no peito', 'remada cavalinho com apoio', '1irSxCGkkpY', '3 × 8–12', '1 min e meio a 2 min', 120, 'Peito apoiado', 25],
-    ['Remada baixa sentada', 'remada baixa', '2YebbYuuBJQ', '3 × 10–12', '1 min e meio', 90, 'Tronco parado; voltar devagar', 40],
+    ['Remada baixa sentada', 'remada baixa', '2YebbYuuBJQ', '3 × 10–12', '1 min e meio', 90, 'Tronco parado; voltar devagar', 45],
     ['Pec deck invertida', 'crucifixo inverso na máquina', 'fxg1QRcuPzc', '3 × 12–15', '1 min', 60, 'Sem impulso', 25],
     ['Curl de bíceps no cabo', 'rosca direta na polia', 'zqklqTcOsbo', '3 × 10–15', '1 min', 60, 'Cotovelos parados', 30],
-    ['Curl inclinado com halteres', 'rosca inclinada com halteres', 'KH_bjsWEVI8', '2 × 10–15', '1 min', 60, 'Ombros parados', 10, 1]]},
+    ['Curl inclinado com halteres', 'rosca inclinada com halteres', 'KH_bjsWEVI8', '2 × 10–15', '1 min', 60, 'Ombros parados', 12.5, 1]]},
   qui: { n: 'Quinta', t: 'Pernas', c: '#3E9A55', aq: 'Aquecer 6 a 8 minutos na bicicleta.', ex: [
     ['Cadeira extensora', 'cadeira extensora', 'WKqCZh9hdCc', '3 × 12–15', '1 min e 15 s', 75, 'Parar 1 segundo lá em cima', 45],
     ['Flexão de pernas sentada', 'cadeira flexora', '41c1QR9GizQ', '3 × 10–15', '1 min e 15 s', 75, 'Voltar devagar', 15],
-    ['Prensa de pernas', 'leg press', 'EAibOhu4lAI', '3 × 10–12', '2 min', 120, 'Joelhos na direção dos pés; costas apoiadas', 50],
+    ['Prensa de pernas', 'leg press', 'EAibOhu4lAI', '3 × 10–12', '2 min', 120, 'Joelhos na direção dos pés; costas apoiadas', 60],
     ['Gémeos na máquina', 'panturrilha na máquina', 'qWHH0We_9r0', '3 × 12–15', '1 min', 60, 'Subir e descer tudo', 30]]},
   sex: { n: 'Sexta', t: 'Corpo inteiro', c: '#7B5CD6', aq: 'Aquecer 6 a 8 minutos na passadeira ou na bicicleta.', ex: [
-    ['Prensa de pernas', 'leg press', 'EAibOhu4lAI', '3 × 10–12', '1 min e meio a 2 min', 120, 'Joelhos na direção dos pés; costas apoiadas', 50],
+    ['Prensa de pernas', 'leg press', 'EAibOhu4lAI', '3 × 10–12', '1 min e meio a 2 min', 120, 'Joelhos na direção dos pés; costas apoiadas', 60],
     ['Chest press em máquina', 'supino máquina', 'rfbmQ1os7E8', '3 × 8–12', '1 min e meio', 90, 'Costas apoiadas', 35],
     ['Lat pulldown', 'puxada frontal', 'VvkmsDP-seQ', '3 × 8–12', '1 min e meio', 90, 'Puxar com os cotovelos', 50],
-    ['Remada em T com apoio no peito', 'remada cavalinho com apoio', '1irSxCGkkpY', '2 × 10–12', '1 min e meio', 90, 'Peito apoiado', 25],
-    ['Press de ombros em máquina', 'desenvolvimento máquina', 'Q7K6DI9R-A8', '2 × 10–12', '1 min e 15 s', 75, 'Costas apoiadas', 25],
+    ['Remada em T com apoio no peito', 'remada cavalinho com apoio', '1irSxCGkkpY', '2 × 10–12', '1 min e meio', 90, 'Peito apoiado', 30],
+    ['Press de ombros em máquina', 'desenvolvimento máquina', 'Q7K6DI9R-A8', '2 × 10–12', '1 min e 15 s', 75, 'Costas apoiadas', 30],
     ['Curl de bíceps no cabo', 'rosca direta na polia', 'zqklqTcOsbo', '2 × 10–15', '1 min', 60, 'Sem balanço', 30],
-    ['Tríceps com corda', 'tríceps corda', '7le1JRUUagM', '2 × 10–15', '1 min', 60, 'Braços junto ao corpo', 30]]}
+    ['Tríceps com corda', 'tríceps corda', '7le1JRUUagM', '2 × 10–15', '1 min', 60, 'Braço parado e colado ao corpo; só o antebraço mexe', 30]]}
 };
 const WEEK = [
   { k: 'dom', s: 'Dom', rest: 'Se quiseres, caminhada de 30 a 40 minutos.' },
@@ -1173,7 +1174,7 @@ const ro = new ResizeObserver(drawChart); ro.observe(chart);
 
 /* ---------- hoje ---------- */
 const MEALS = [
-  { h: 6, n: 'Pequeno-almoço', it: '3 ovos mexidos ou omelete · 2 fatias de pão · batido (300 ml de leite + 1 dose de whey)' },
+  { h: 6, n: 'Pequeno-almoço', it: '3 ovos mexidos ou omelete · 2 fatias de pão · batido (300 ml de leite + 1 dose de whey + creatina)' },
   { h: 10, n: 'Lanche da manhã', it: '1 peça de fruta' },
   { h: 12, n: 'Almoço', it: '300 g de arroz, massa ou batata · 1 concha de feijão · frango, peru ou peixe · salada · 1 colher de azeite por cima · 1 fruta' },
   { h: 14.5, l: '14h30', n: 'Lanche', it: '1 wrap de atum + ovo mexido' },
@@ -1561,7 +1562,7 @@ const FDG = {
   yog: [['Iogurte proteico', '🥛', '1', [['ct-iog', 1]]], ['Skyr natural', '🥄', '1', [['pd-skyr', 1]]], ['Batido: leite + whey', '🥤', '300 ml + 1 dose', [['pd-leite', 0.3]]]]
 };
 const I = (g, b) => ({ g, b }), F = (n, e, q, c) => ({ n, e, q, c });
-const OIL = F('Azeite por cima, no prato', '🫒', '1 colher'), SHAKE = F('Batido: leite + whey', '🥤', '300 ml + 1 dose', [['pd-leite', 0.3]]);
+const OIL = F('Azeite por cima, no prato', '🫒', '1 colher'), SHAKE = F('Batido: leite + whey + creatina', '🥤', '300 ml + 1 dose', [['pd-leite', 0.3]]);
 const WRAP = F('Wrap', '🌯', '1', [['pd-wraps', 1]]), TUNA = F('Atum desfeito + 1 ovo mexido', '🥫', '½ lata', [['pd-atum', 0.5], ['pd-ovos', 1]]), XSHAKE = F('Batido extra: leite + whey', '🥤', '300 ml + 1 dose', [['pd-leite', 0.3]]);
 const FD = {
   normal: [
