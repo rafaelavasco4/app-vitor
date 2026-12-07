@@ -793,6 +793,12 @@ const WD = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábad
 const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const now = new Date();
 const TODAY = iso(now);
+/* se a app ficou aberta de um dia para o outro, recarrega para mostrar o dia certo */
+const dayCheck = () => { if (iso(new Date()) !== TODAY) location.reload(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) dayCheck(); });
+window.addEventListener('focus', dayCheck);
+window.addEventListener('pageshow', dayCheck);
+setInterval(dayCheck, 60000);
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
 const clone = v => JSON.parse(JSON.stringify(v));
 
