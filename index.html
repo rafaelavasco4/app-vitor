@@ -1608,7 +1608,8 @@ const fdTr = () => { const t = fdR().trocas; return t && typeof t === 'object' ?
 const fdSetTr = (k, v) => { const t = Object.assign({}, fdTr()); if (v) t[k] = v; else delete t[k]; put('refeicoes', 'trocas', Object.keys(t).length ? t : null); };
 const fdDone = () => { const v = fdR()[TODAY]; return Array.isArray(v) ? v.map(Number) : []; };
 const fdDay = () => Math.floor((parseIso(TODAY) - parseIso(FD_START)) / 864e5) + 1;
-const fdMode = () => { const m = fdR().modo; if (m === 'normal' || m === 'aparelho') return m; const d = fdDay(); return d >= 1 && d <= FD_DAYS ? 'aparelho' : 'normal'; };
+/* a escolha à mão (Normal/Aparelho) só conta se foi feita depois de o aparelho ser posto; antes disso, a app muda sozinha */
+const fdMode = () => { const v = fdR().modo; if (v && typeof v === 'object' && (v.m === 'normal' || v.m === 'aparelho') && !(String(v.d) < FD_START && TODAY >= FD_START)) return v.m; const d = fdDay(); return d >= 1 && d <= FD_DAYS ? 'aparelho' : 'normal'; };
 const fdOptI = (mode, m) => { const v = +fdTr()[mode + '|op|' + m.h] || 0; return m.op && v < m.op.length ? v : 0; };
 function fdStreak() {
   const R = fdR(); let n = 0; const full = d => Array.isArray(R[d]) && R[d].length >= 6;
@@ -1708,7 +1709,7 @@ $('#food') && $('#food').addEventListener('click', ev => {
   if (eat) { fdEat(+eat.dataset.eat); fdOpen = null; renderFood(); try { renderHx(); } catch (e) {} return; }
   if (fdOpen !== null && ((ev.target.closest('[data-close]') && !ev.target.closest('.fd-sheet')) || ev.target.closest('.fd-x'))) { fdOpen = null; renderFood(); return; }
   const md = ev.target.closest('[data-mode]');
-  if (md) { fdR(); put('refeicoes', 'modo', md.dataset.mode); renderFood(); fdRefresh(); return; }
+  if (md) { fdR(); put('refeicoes', 'modo', { m: md.dataset.mode, d: TODAY }); renderFood(); fdRefresh(); return; }
   const ml = ev.target.closest('[data-meal]');
   if (ml) { fdOpen = +ml.dataset.meal; renderFood(); }
 });
