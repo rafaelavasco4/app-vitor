@@ -146,7 +146,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div class="stat"><span>Recebido</span><b class="tab" id="rec">0,00 €</b></div>
       <div class="stat g"><span>Máximo</span><b class="tab" id="max">0,00 €</b></div>
     </div>
-    <div class="conta"><span>Saldo na Spinbetter</span><b class="tab" id="conta">—</b></div>
   </section>
   <div class="seg"><button type="button" class="on" data-v="hoje">Hoje</button><button type="button" data-v="hist">Histórico</button></div>
   <div id="avisos"></div>
@@ -277,8 +276,8 @@ document.addEventListener('click', ev => {
 const GRP = { todas: 'Todas', curso: 'Ao vivo', espera: 'A seguir', ganha: 'Ganhas', perdida: 'Perdidas' };
 function render() {
   if (!D || !D.apostas) return;
-  const A = D.apostas, rec = Number(D.saldo) || 0;
-  const max = A.filter(a => a.e !== 'perdida').reduce((s, a) => s + a.g, 0), lucro = rec - 55;
+  const A = D.apostas, rec = D.saldo_conta != null ? Number(D.saldo_conta) : (Number(D.saldo) || 0);
+  const max = rec + A.filter(a => a.e === 'curso' || a.e === 'espera').reduce((s, a) => s + a.g, 0), lucro = rec - 55;
   const pnl = $('#pnl');
   pnl.innerHTML = (lucro >= 0 ? '+' : '−') + n2(Math.abs(lucro)) + '<small>€</small>';
   pnl.className = 'pnl tab ' + (lucro >= 0 ? 'up' : 'down');
@@ -296,7 +295,6 @@ function render() {
   const live = Object.values(D.jogos || {}).some(j => j.estado === 'ao vivo' || j.estado === 'intervalo');
   const t = D.atualizado ? new Date(D.atualizado) : null;
   $('#upd').innerHTML = `<i${live ? '' : ' style="background:#8e8e93;animation:none"'}></i><span>${live ? 'Ao vivo' : (t ? t.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) : '')}</span>`;
-  $('#conta').textContent = D.saldo_conta != null ? eur(D.saldo_conta) : '—';
   if (!document.querySelector('.dia[open]')) renderHist();
   mostrar();
   renderAvisos();
