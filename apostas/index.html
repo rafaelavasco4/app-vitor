@@ -356,7 +356,14 @@ document.addEventListener('click', async ev => {
   renderAvisos();
 });
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  let recarregou = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!recarregou) { recarregou = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    reg.update();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update(); });
+  }).catch(() => {});
+}
 ciclo(); setInterval(ciclo, 2000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) ciclo(); });
 }
