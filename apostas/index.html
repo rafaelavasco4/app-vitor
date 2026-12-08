@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d3b2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Apostas">
+<title>Apostas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07140e;--card:#0f2219;--ink:#eaf5ee;--mute:#93ab9c;--line:#1e3a2b;--pitch:#0d3b2a;--lime:#c8f03c;--win:#3fdc8a;--lose:#ff6b5b;--wait:#f2c94c}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+.num{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+h2{font-size:20px;margin:26px 0 12px}
+.top{background:var(--pitch);padding:calc(env(safe-area-inset-top) + 14px) 0 22px}
+.top h1{font:700 32px/1.05 "Barlow Condensed",sans-serif;margin:0 0 2px}
+.upd{color:#b9d4c4;font-size:13px}
+.upd .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--win);margin-right:6px;animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.25}}
+.saldo{margin-top:16px;background:#0a2f21;border-radius:18px;padding:16px;display:grid;gap:12px}
+.big{font-size:clamp(48px,15vw,70px);line-height:.95;color:var(--lime)}
+.lbl{font-size:13px;color:#b9d4c4}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row3 div{background:#0d3b2a;border-radius:12px;padding:10px}
+.row3 .num{font-size:22px;display:block;white-space:nowrap}
+.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#1b4a36}
+.bar i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:#d9eadf}
+.leg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.btn{display:block;width:100%;min-height:46px;border:0;border-radius:12px;background:var(--lime);color:#0b1f15;font-weight:700;margin-top:10px;cursor:pointer}
+.games{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.g{flex:none;width:180px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.g .t{display:flex;justify-content:space-between;gap:8px;font-weight:500}
+.g .t span:last-child{font:700 22px/1 "Barlow Condensed",sans-serif}
+.st{font-size:13px;margin-top:4px;color:var(--mute)}
+.st.live{color:var(--win);font-weight:600}
+.st.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px;animation:p 1.2s infinite}
+.bet{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;margin-bottom:12px;border-left:6px solid var(--line)}
+.bet.ganha{border-left-color:var(--win)}.bet.perdida{border-left-color:var(--lose);opacity:.75}.bet.curso{border-left-color:var(--lime)}.bet.espera{border-left-color:var(--wait)}
+.bh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.bh h3{margin:0;font-size:16px;line-height:1.3}
+.pill{flex:none;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pill.ganha{background:#3fdc8a2e;color:var(--win)}.pill.perdida{background:#ff6b5b2e;color:var(--lose)}.pill.curso{background:#c8f03c40;color:var(--ink)}.pill.espera{background:#f2c94c2e;color:var(--wait)}
+.money{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 4px;font-size:14px;color:var(--mute)}
+.money b{color:var(--ink);font-weight:600;white-space:nowrap}
+.legx{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+.lt{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.lt span:last-child{white-space:nowrap;color:var(--mute)}
+.need{font-size:15px;font-weight:600;margin-top:2px}
+.need.ganha{color:var(--win)}.need.perdida{color:var(--lose)}
+.pb{height:8px;background:var(--line);border-radius:5px;margin-top:6px;overflow:hidden}
+.pb i{display:block;height:100%;background:var(--lime);transition:width .6s}
+.pb.ganha i{background:var(--win)}.pb.perdida i{background:var(--lose)}
+.foot{font-size:13px;color:var(--mute);padding:14px 0 calc(40px + env(safe-area-inset-bottom))}
+.pin{max-width:360px;margin:18vh auto 0;padding:0 20px;text-align:center}
+.pin input{width:100%;font-size:28px;text-align:center;letter-spacing:.3em;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.err{color:var(--lose);font-size:14px;min-height:20px;margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="pinView" class="pin" hidden>
+  <h1 class="num" style="font-size:34px;margin:0 0 6px">As minhas apostas</h1>
+  <p style="color:var(--mute);margin:0 0 16px">Escreve o teu código</p>
+  <form id="pinForm"><input id="pinIn" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Código"><button class="btn" type="submit">Entrar</button></form>
+  <p class="err" id="pinErr"></p>
+</div>
+
+<div id="app" hidden>
+<header class="top"><div class="wrap">
+  <h1>As minhas apostas</h1>
+  <div class="upd" id="upd">A carregar…</div>
+  <div class="saldo">
+    <div><div class="lbl">Saldo atual</div><div class="big num" id="saldo">0,00 €</div></div>
+    <div class="row3">
+      <div><span class="lbl">Apostaste</span><span class="num">55,00 €</span></div>
+      <div><span class="lbl">Se ganhares tudo</span><span class="num" id="max">156,84 €</span></div>
+      <div><span class="lbl">Lucro agora</span><span class="num" id="lucro">-55,00 €</span></div>
+    </div>
+    <div class="bar" id="bar"></div>
+    <div class="leg" id="leg"></div>
+  </div>
+</div></header>
+<main class="wrap">
+  <div id="avisos"></div>
+  <h2>Jogos</h2>
+  <div class="games" id="games"></div>
+  <h2>Boletins</h2>
+  <div id="bets"></div>
+  <p class="foot">Os jogos atualizam sozinhos a cada 20 segundos. As estatísticas vêm da ESPN e a casa de apostas pode contar de forma um pouco diferente, sobretudo remates e defesas. É só para te organizares, não mexe em dinheiro real.</p>
+</main>
+</div>
+
+<script>
+{
+const SB = 'https://lkifaxjszpcqlsfayozr.supabase.co';
+const SBK = 'sb_publishable_2DRHTHVNTtty9Z9yMC1SEQ_3XA0Vrtq';
+const VAPID = 'BLxkHvT3yD5sqaPH-pBSEoWT9LuIJMx2H8kDAYjYGlvi9FWb7-pvx__PtlPtESKIAo6SQ-37PcEoinfEgx-pvP8';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = v => (Number(v) || 0).toFixed(2).replace('.', ',') + ' €';
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let PIN = lsGet('ap-pin') || '';
+let D = null;
+
+async function ler(pin) {
+  const r = await fetch(SB + '/rest/v1/rpc/ap_ler', { method: 'POST', headers: { apikey: SBK, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_pin: pin }) });
+  if (!r.ok) throw new Error('net');
+  return await r.json();
+}
+
+const PILL = { ganha: 'Ganha ✓', perdida: 'Perdida', curso: 'Em jogo', espera: 'Por começar' };
+function gst(k) {
+  const j = (D.jogos || {})[k] || {}, h = (D.nomes[k] || [])[2] || '';
+  const live = j.estado === 'ao vivo' || j.estado === 'intervalo';
+  const t = !j.estado || j.estado === 'agendado' ? 'Começa às ' + h : j.estado === 'terminado' ? 'Terminado · ' + j.gc + '-' + j.gf : j.estado === 'intervalo' ? 'Intervalo · ' + j.gc + '-' + j.gf : 'Ao vivo ' + j.min + ' · ' + j.gc + '-' + j.gf;
+  return { t, live };
+}
+function render() {
+  if (!D || !D.apostas) return;
+  const A = D.apostas, saldo = Number(D.saldo) || 0;
+  $('#saldo').textContent = eur(saldo);
+  $('#max').textContent = eur(A.filter(a => a.e !== 'perdida').reduce((s, a) => s + a.g, 0));
+  $('#lucro').textContent = (saldo - 55 >= 0 ? '+' : '') + eur(saldo - 55);
+  const c = { ganha: 0, curso: 0, espera: 0, perdida: 0 }; A.forEach(a => c[a.e]++);
+  const col = { ganha: 'var(--win)', curso: 'var(--lime)', espera: 'var(--wait)', perdida: 'var(--lose)' };
+  const nm = { ganha: 'ganhas', curso: 'em jogo', espera: 'por começar', perdida: 'perdidas' };
+  $('#bar').innerHTML = Object.keys(c).map(k => `<i style="width:${c[k] / A.length * 100}%;background:${col[k]}"></i>`).join('');
+  $('#leg').innerHTML = Object.keys(c).map(k => `<span><b style="background:${col[k]}"></b>${c[k]} ${nm[k]}</span>`).join('');
+  $('#games').innerHTML = Object.keys(D.nomes).map(k => {
+    const j = D.jogos[k] || {}, [a, h] = D.nomes[k], s = gst(k), on = j.estado && j.estado !== 'agendado';
+    return `<div class="g"><div class="t"><span>${esc(a)}</span><span>${on ? j.gc : '-'}</span></div><div class="t"><span>${esc(h)}</span><span>${on ? j.gf : '-'}</span></div><div class="st${s.live ? ' live' : ''}">${esc(s.t)}</div></div>`;
+  }).join('');
+  const ord = { curso: 0, espera: 1, ganha: 2, perdida: 3 };
+  $('#bets').innerHTML = A.slice().sort((x, y) => ord[x.e] - ord[y.e]).map(b => {
+    const multi = b.pernas.length > 1;
+    const titulo = multi ? 'Múltipla · ' + b.pernas.length + ' jogos' : D.nomes[b.pernas[0].jogo].slice(0, 2).join(' x ');
+    return `<article class="bet ${b.e}"><div class="bh"><h3>${esc(titulo)}</h3><span class="pill ${b.e}">${PILL[b.e]}</span></div>
+    <div class="money"><span>Apostaste <b>${eur(b.ap)}</b></span><span>Odd <b>${b.odd.toFixed(2).replace('.', ',')}</b></span><span>${b.e === 'ganha' ? 'Ganhaste' : 'Podes ganhar'} <b>${eur(b.g)}</b></span></div>
+    ${b.pernas.map(l => { const s = gst(l.jogo); return `<div class="legx"><div class="lt"><span>${multi ? esc(D.nomes[l.jogo].slice(0, 2).join(' x ')) + ': ' : ''}${esc(l.txt)}</span><span>${String(l.o).replace('.', ',')}</span></div>
+      <div class="st${s.live ? ' live' : ''}">${esc(s.t)}</div><div class="need ${l.e}">${esc(l.t)}</div><div class="pb ${l.e}"><i style="width:${Math.min(100, Math.round(l.p * 100))}%"></i></div></div>`; }).join('')}
+    <div class="st">Boletim nº ${esc(b.n)}${b.extra ? ' · aposta extra (não estava na Numeiro)' : ''}</div></article>`;
+  }).join('');
+  const t = D.atualizado ? new Date(D.atualizado) : null;
+  $('#upd').innerHTML = '<span class="dot"></span>' + (t ? 'Em direto · atualizado às ' + t.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : 'Em direto');
+  renderAvisos();
+}
+
+async function ciclo() {
+  try { const d = await ler(PIN); if (d) { D = d; render(); } } catch (e) { $('#upd').textContent = 'Sem internet, a tentar outra vez…'; }
+}
+function abrir() { $('#pinView').hidden = true; $('#app').hidden = false; ciclo(); setInterval(ciclo, 10000); document.addEventListener('visibilitychange', () => { if (!document.hidden) ciclo(); }); }
+
+$('#pinForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const p = $('#pinIn').value.trim();
+  try { const d = await ler(p); if (!d) { $('#pinErr').textContent = 'Código errado.'; return; } PIN = p; lsSet('ap-pin', p); D = d; abrir(); }
+  catch (e) { $('#pinErr').textContent = 'Sem internet. Tenta outra vez.'; }
+});
+
+/* ---------- avisos no telemóvel ---------- */
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+function renderAvisos() {
+  let h = '';
+  if (isIOS() && !isStandalone()) h = '<b>Instala a app no telemóvel</b><p style="margin:4px 0 0;font-size:14px">No Safari, toca em <b>Partilhar</b> (o quadrado com a seta para cima) e depois em <b>Adicionar ao ecrã principal</b>. Abre a app pelo ícone para ligares os avisos.</p>';
+  else if (!pushOK()) h = '';
+  else if (Notification.permission === 'granted' && lsGet('ap-avisos') === '1') h = '';
+  else if (Notification.permission === 'denied') h = '<b>Avisos desligados</b><p style="margin:4px 0 0;font-size:14px">Liga as notificações desta app nas Definições do telemóvel.</p>';
+  else h = '<b>Avisos no telemóvel</b><p style="margin:4px 0 0;font-size:14px">Recebe um aviso a cada golo, quando falta só 1 e quando ganhas ou perdes uma aposta.</p><button type="button" class="btn" id="ativar">Ativar avisos</button><p class="err" id="avErr"></p>';
+  $('#avisos').innerHTML = h ? '<div class="card">' + h + '</div>' : '';
+}
+const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...b].map(c => c.charCodeAt(0))); };
+document.addEventListener('click', async ev => {
+  if (ev.target.id !== 'ativar') return;
+  const b = ev.target; b.disabled = true; b.textContent = 'A ativar…';
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') {
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
+      const r = await fetch(SB + '/functions/v1/apostas', { method: 'POST', headers: { apikey: SBK, 'Content-Type': 'application/json' }, body: JSON.stringify({ subscrever: true, pin: PIN, sub: sub.toJSON() }) });
+      if (!r.ok) throw new Error('x');
+      lsSet('ap-avisos', '1');
+    }
+  } catch (e) { const er = $('#avErr'); if (er) er.textContent = 'Não deu para ativar. Tenta outra vez.'; b.disabled = false; b.textContent = 'Ativar avisos'; return; }
+  renderAvisos();
+});
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (PIN) abrir(); else $('#pinView').hidden = false;
+}
+</script>
+</body>
+</html>
