@@ -113,7 +113,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const eur = v => (Number(v) || 0).toFixed(2).replace('.', ',') + ' €';
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-let PIN = lsGet('ap-pin') || '';
+let PIN = '0612';
 let D = null;
 
 async function ler(pin) {
@@ -203,7 +203,7 @@ document.addEventListener('click', async ev => {
 });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-if (PIN) abrir(); else $('#pinView').hidden = false;
+abrir();
 }
 </script>
 </body>
