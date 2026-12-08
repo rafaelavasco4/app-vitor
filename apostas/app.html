@@ -44,6 +44,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .stat span{display:block;font-size:11px;color:#a8a08c;font-weight:600}
 .stat b{display:block;font-size:17px;font-weight:700;margin-top:2px;white-space:nowrap}
 .stat.g b{color:var(--gold)}
+.stats.dois{grid-template-columns:repeat(2,minmax(0,1fr))}
 .notif{display:flex;align-items:center;gap:12px;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
 .notif .ic{flex:none;width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:grid;place-items:center;color:#1a1408;font-size:18px}
 .notif p{margin:0;font-size:13px;color:var(--mute)}.notif b{font-size:14px}
@@ -141,10 +142,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <div class="pnl tab" id="pnl">−55,00<small>€</small></div>
     <div class="s" id="ps">de 55,00 € apostados</div>
     <div class="track"><i class="t0" id="t0"></i><i class="t1" id="t1"></i><span class="mark" id="mk"></span></div>
-    <div class="stats">
+    <div class="stats" id="stats">
       <div class="stat"><span>Apostado</span><b class="tab">55,00 €</b></div>
       <div class="stat"><span>Recebido</span><b class="tab" id="rec">0,00 €</b></div>
-      <div class="stat g"><span>Máximo</span><b class="tab" id="max">0,00 €</b></div>
+      <div class="stat g" id="maxBox"><span>Máximo</span><b class="tab" id="max">0,00 €</b></div>
     </div>
   </section>
   <div class="seg"><button type="button" class="on" data-v="hoje">Hoje</button><button type="button" data-v="hist">Histórico</button></div>
@@ -284,6 +285,8 @@ function render() {
   $('#pk').textContent = lucro >= 0 ? 'Estás a ganhar' : 'Estás a perder';
   $('#ps').textContent = lucro >= 0 ? 'de lucro sobre 55,00 €' : 'faltam ' + eur(-lucro) + ' para recuperar os 55 €';
   $('#rec').textContent = eur(rec); $('#max').textContent = eur(max);
+  const abertas = A.some(a => a.e === 'curso' || a.e === 'espera');
+  $('#maxBox').hidden = !abertas; $('#stats').classList.toggle('dois', !abertas);
   const top = Math.max(max, 55, 1);
   $('#t0').style.width = (max / top * 100) + '%'; $('#t1').style.width = (rec / top * 100) + '%'; $('#mk').style.left = (55 / top * 100) + '%';
   const c = { todas: A.length, curso: 0, espera: 0, ganha: 0, perdida: 0 }; A.forEach(a => c[a.e]++);
