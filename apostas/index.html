@@ -106,6 +106,30 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .toast{width:min(100%,520px);background:rgba(28,28,31,.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.5);animation:drop .35s cubic-bezier(.2,.8,.2,1)}
 .toast b{display:block;font-size:14px}.toast span{font-size:13px;color:var(--mute)}
 @keyframes drop{from{transform:translateY(-30px);opacity:0}}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:14px}
+.seg button{padding:9px 0;border-radius:10px;font-size:14px;font-weight:700;color:var(--mute)}
+.seg button.on{background:var(--ink);color:#000}
+.conta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);font-size:13px;color:#c8bfa8}
+.conta b{color:var(--ink);font-size:15px}
+.mes{border-radius:22px;padding:18px;margin:14px 0;background:radial-gradient(120% 90% at 100% 0%,rgba(52,199,89,.18),transparent 55%),linear-gradient(160deg,#141a15,#121213 60%);border:1px solid #23402c}
+.mes.neg{background:radial-gradient(120% 90% at 100% 0%,rgba(255,69,58,.16),transparent 55%),linear-gradient(160deg,#1c1414,#121213 60%);border-color:#40262a}
+.mes .k{font-size:13px;font-weight:700;color:var(--mute)}
+.mes .v{font-size:40px;font-weight:800;letter-spacing:-.03em;margin:2px 0}
+.mes .v.up{color:var(--win)}.mes .v.dn{color:var(--lose)}
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.grid4 div{background:rgba(255,255,255,.05);border-radius:12px;padding:9px 11px}
+.grid4 span{display:block;font-size:11px;color:var(--mute);font-weight:600}.grid4 b{font-size:15px}
+.dia{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-bottom:10px;overflow:hidden}
+.dia summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.dia summary::-webkit-details-marker{display:none}
+.dia .d{font-size:16px;font-weight:700}.dia .l{font-size:22px;font-weight:800;text-align:right}
+.dia .l.up{color:var(--win)}.dia .l.dn{color:var(--lose)}
+.dia .m{font-size:12px;color:var(--mute)}
+.dia .row{display:flex;justify-content:space-between;gap:8px;padding:9px 16px;border-top:1px solid var(--line);font-size:14px}
+.dia .row span:last-child{white-space:nowrap;font-weight:700}
+.dia .row .w{color:var(--win)}.dia .row .x{color:var(--lose)}
+.dia .ex{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 16px 12px}
+.dia .ex div{background:var(--card2);border-radius:10px;padding:7px 8px}.dia .ex span{display:block;font-size:10px;color:var(--mute);font-weight:600}.dia .ex b{font-size:13px;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -122,10 +146,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div class="stat"><span>Recebido</span><b class="tab" id="rec">0,00 €</b></div>
       <div class="stat g"><span>Máximo</span><b class="tab" id="max">0,00 €</b></div>
     </div>
+    <div class="conta"><span>Saldo na Spinbetter</span><b class="tab" id="conta">—</b></div>
   </section>
+  <div class="seg"><button type="button" class="on" data-v="hoje">Hoje</button><button type="button" data-v="hist">Histórico</button></div>
   <div id="avisos"></div>
-  <div class="chips" id="chips"></div>
-  <div id="list"></div>
+  <div id="vHoje"><div class="chips" id="chips"></div><div id="list"></div></div>
+  <div id="vHist" hidden></div>
   <p class="foot">Estatísticas ESPN · podem diferir ligeiramente da casa de apostas</p>
 </main>
 <div class="toasts" id="toasts"></div>
@@ -206,6 +232,47 @@ function card(b) {
     }).join('')}</div><span class="odd"><b class="tab">${n2(b.odd)}</b><span>Odd</span></span></div>
   </div>${ft}</article>`;
 }
+
+const MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const WD = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const sg = v => (v >= 0 ? '+' : '−') + eur(Math.abs(v));
+function renderHist() {
+  const H = (D.historico || []).map(x => ({ dia: x.dia, ...x.r }));
+  if (!H.length) { $('#vHist').innerHTML = '<p class="empty">Ainda não há dias fechados.</p>'; return; }
+  const meses = {};
+  H.forEach(d => { const k = d.dia.slice(0, 7); (meses[k] = meses[k] || []).push(d); });
+  let out = '';
+  for (const k of Object.keys(meses).sort().reverse()) {
+    const L = meses[k], [y, m] = k.split('-').map(Number);
+    const ap = L.reduce((s, d) => s + Number(d.apostado), 0), rec = L.reduce((s, d) => s + Number(d.recebido), 0), lu = rec - ap;
+    const g = L.reduce((s, d) => s + d.ganhas, 0), p = L.reduce((s, d) => s + d.perdidas, 0);
+    const best = L.slice().sort((a, b) => (b.recebido - b.apostado) - (a.recebido - a.apostado))[0];
+    const agora = new Date(), fechado = y < agora.getFullYear() || (y === agora.getFullYear() && m < agora.getMonth() + 1);
+    out += `<section class="mes${lu < 0 ? ' neg' : ''}"><div class="k">${fechado ? 'Resumo de' : 'Este mês ·'} ${MES[m - 1]} ${y}</div>
+      <div class="v tab ${lu >= 0 ? 'up' : 'dn'}">${sg(lu)}</div><div class="m" style="font-size:13px;color:var(--mute)">${fechado ? 'Lucro final do mês' : 'Lucro até agora'}</div>
+      <div class="grid4"><div><span>Apostado</span><b class="tab">${eur(ap)}</b></div><div><span>Recebido</span><b class="tab">${eur(rec)}</b></div>
+      <div><span>Apostas</span><b>${g} ✓ · ${p} ✕</b></div><div><span>Acerto</span><b>${g + p ? Math.round(g / (g + p) * 100) : 0}%</b></div>
+      <div><span>Dias</span><b>${L.length}</b></div><div><span>Melhor dia</span><b class="tab">${best.dia.slice(8)}/${best.dia.slice(5, 7)} · ${sg(best.recebido - best.apostado)}</b></div></div></section>`;
+    out += L.map(d => {
+      const dt = new Date(d.dia + 'T12:00:00'), lu2 = d.recebido - d.apostado, ini = d.saldo_final != null ? d.saldo_final - lu2 : null;
+      return `<details class="dia"><summary><span class="d">${WD[dt.getDay()]}, ${dt.getDate()} ${MES[dt.getMonth()].slice(0, 3)}</span><span class="l tab ${lu2 >= 0 ? 'up' : 'dn'}">${sg(lu2)}</span>
+        <span class="m">${d.ganhas} ganhas · ${d.perdidas} perdidas</span><span class="m" style="text-align:right">ver apostas ›</span></summary>
+        <div class="ex"><div><span>Começaste</span><b class="tab">${ini != null ? eur(ini) : '—'}</b></div><div><span>Apostado</span><b class="tab">${eur(d.apostado)}</b></div><div><span>Recebido</span><b class="tab">${eur(d.recebido)}</b></div><div><span>Acabaste</span><b class="tab">${d.saldo_final != null ? eur(d.saldo_final) : '—'}</b></div></div>
+        ${(d.apostas || []).map(a => `<div class="row"><span>${a.e === 'ganha' ? '✅' : '❌'} ${esc(a.nome)}</span><span class="${a.e === 'ganha' ? 'w' : 'x'} tab">${a.e === 'ganha' ? '+' + eur(a.g - a.ap) : '−' + eur(a.ap)}</span></div>`).join('')}
+      </details>`;
+    }).join('');
+  }
+  $('#vHist').innerHTML = out;
+}
+let vista = lsGet('ap-vista') || 'hoje';
+function mostrar() {
+  $('#vHoje').hidden = vista !== 'hoje'; $('#vHist').hidden = vista !== 'hist';
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.v === vista));
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('.seg button'); if (!b) return;
+  vista = b.dataset.v; lsSet('ap-vista', vista); mostrar();
+});
 const GRP = { todas: 'Todas', curso: 'Ao vivo', espera: 'A seguir', ganha: 'Ganhas', perdida: 'Perdidas' };
 function render() {
   if (!D || !D.apostas) return;
@@ -228,6 +295,9 @@ function render() {
   const live = Object.values(D.jogos || {}).some(j => j.estado === 'ao vivo' || j.estado === 'intervalo');
   const t = D.atualizado ? new Date(D.atualizado) : null;
   $('#upd').innerHTML = `<i${live ? '' : ' style="background:#8e8e93;animation:none"'}></i><span>${live ? 'Ao vivo' : (t ? t.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) : '')}</span>`;
+  $('#conta').textContent = D.saldo_conta != null ? eur(D.saldo_conta) : '—';
+  if (!document.querySelector('.dia[open]')) renderHist();
+  mostrar();
   renderAvisos();
 }
 function toast(t, s) {
