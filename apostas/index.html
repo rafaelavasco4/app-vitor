@@ -235,6 +235,7 @@ function card(b) {
 
 const MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const WD = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const luDia = d => d.saldo_inicial != null && d.saldo_final != null ? Number(d.saldo_final) - Number(d.saldo_inicial) : Number(d.recebido) - Number(d.apostado);
 const sg = v => (v >= 0 ? '+' : '−') + eur(Math.abs(v));
 function renderHist() {
   const H = (D.historico || []).map(x => ({ dia: x.dia, ...x.r }));
@@ -244,17 +245,17 @@ function renderHist() {
   let out = '';
   for (const k of Object.keys(meses).sort().reverse()) {
     const L = meses[k], [y, m] = k.split('-').map(Number);
-    const ap = L.reduce((s, d) => s + Number(d.apostado), 0), rec = L.reduce((s, d) => s + Number(d.recebido), 0), lu = rec - ap;
+    const ap = L.reduce((s, d) => s + Number(d.apostado), 0), rec = L.reduce((s, d) => s + Number(d.recebido), 0), lu = L.reduce((s, d) => s + luDia(d), 0);
     const g = L.reduce((s, d) => s + d.ganhas, 0), p = L.reduce((s, d) => s + d.perdidas, 0);
-    const best = L.slice().sort((a, b) => (b.recebido - b.apostado) - (a.recebido - a.apostado))[0];
+    const best = L.slice().sort((a, b) => luDia(b) - luDia(a))[0];
     const agora = new Date(), fechado = y < agora.getFullYear() || (y === agora.getFullYear() && m < agora.getMonth() + 1);
     out += `<section class="mes${lu < 0 ? ' neg' : ''}"><div class="k">${fechado ? 'Resumo de' : 'Este mês ·'} ${MES[m - 1]} ${y}</div>
       <div class="v tab ${lu >= 0 ? 'up' : 'dn'}">${sg(lu)}</div><div class="m" style="font-size:13px;color:var(--mute)">${fechado ? 'Lucro final do mês' : 'Lucro até agora'}</div>
       <div class="grid4"><div><span>Apostado</span><b class="tab">${eur(ap)}</b></div><div><span>Recebido</span><b class="tab">${eur(rec)}</b></div>
       <div><span>Apostas</span><b>${g} ✓ · ${p} ✕</b></div><div><span>Acerto</span><b>${g + p ? Math.round(g / (g + p) * 100) : 0}%</b></div>
-      <div><span>Dias</span><b>${L.length}</b></div><div><span>Melhor dia</span><b class="tab">${best.dia.slice(8)}/${best.dia.slice(5, 7)} · ${sg(best.recebido - best.apostado)}</b></div></div></section>`;
+      <div><span>Dias</span><b>${L.length}</b></div><div><span>Melhor dia</span><b class="tab">${best.dia.slice(8)}/${best.dia.slice(5, 7)} · ${sg(luDia(best))}</b></div></div></section>`;
     out += L.map(d => {
-      const dt = new Date(d.dia + 'T12:00:00'), lu2 = d.recebido - d.apostado, ini = d.saldo_final != null ? d.saldo_final - lu2 : null;
+      const dt = new Date(d.dia + 'T12:00:00'), lu2 = luDia(d), ini = d.saldo_inicial != null ? Number(d.saldo_inicial) : (d.saldo_final != null ? d.saldo_final - lu2 : null);
       return `<details class="dia"><summary><span class="d">${WD[dt.getDay()]}, ${dt.getDate()} ${MES[dt.getMonth()].slice(0, 3)}</span><span class="l tab ${lu2 >= 0 ? 'up' : 'dn'}">${sg(lu2)}</span>
         <span class="m">${d.ganhas} ganhas · ${d.perdidas} perdidas</span><span class="m" style="text-align:right">ver apostas ›</span></summary>
         <div class="ex"><div><span>Começaste</span><b class="tab">${ini != null ? eur(ini) : '—'}</b></div><div><span>Apostado</span><b class="tab">${eur(d.apostado)}</b></div><div><span>Recebido</span><b class="tab">${eur(d.recebido)}</b></div><div><span>Acabaste</span><b class="tab">${d.saldo_final != null ? eur(d.saldo_final) : '—'}</b></div></div>
