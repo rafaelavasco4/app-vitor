@@ -211,7 +211,7 @@ function prog(l) {
 const ST = { ganha: '✓ Ganha', perdida: '✕ Perdida', curso: 'Em jogo', espera: 'Por começar' };
 function card(b) {
   const multi = b.pernas.length > 1, lucro = b.g - b.ap;
-  const ft = `<div class="cut"></div><div class="ft"><span class="st ${b.e}">${ST[b.e]}</span><div class="rt">Stake <b class="tab">${eur(b.ap)}</b><br>${b.e === 'ganha' ? '<span class="w">Ganhaste +' + eur(lucro) + '</span>' : b.e === 'perdida' ? 'Perdeste ' + eur(b.ap) : 'Se ganhar: <b class="tab">+' + eur(lucro) + '</b>'}</div></div>`;
+  const ft = `<div class="cut"></div><div class="ft"><span class="st ${b.e}">${ST[b.e]}</span><div class="rt">Apostaste <b class="tab">${eur(b.ap)}</b><br>${b.e === 'ganha' ? '<span class="w">Ganhaste +' + eur(lucro) + '</span>' : b.e === 'perdida' ? 'Perdeste ' + eur(b.ap) : 'Se ganhar: <b class="tab">+' + eur(lucro) + '</b>'}</div></div>`;
   if (!multi) {
     const l = b.pernas[0], g = jogo(l.jogo), p = prog(l), mk = (MERC[b.n] || [l.txt])[0];
     return `<article class="tk ${b.e}"><div class="tb">
