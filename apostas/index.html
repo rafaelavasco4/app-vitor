@@ -250,7 +250,7 @@ function avisosNovos(a, b) {
   }
 }
 async function ciclo() {
-  try { const d = await ler(); if (d) { avisosNovos(D, d); D = d; render(); } } catch (e) {}
+  try { const d = await ler(); if (d) { D = d; render(); } } catch (e) {}
 }
 document.addEventListener('click', ev => {
   const c = ev.target.closest('[data-f]'); if (!c) return;
