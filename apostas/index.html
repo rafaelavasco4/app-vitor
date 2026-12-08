@@ -34,6 +34,7 @@ h2{font-size:20px;margin:26px 0 12px}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .row3 div{background:#0d3b2a;border-radius:12px;padding:10px}
 .row3 .num{font-size:22px;display:block;white-space:nowrap}
+.sub{font-size:15px;color:#d9eadf;margin-top:6px}.big.neg{color:#ff8a7d}.maxl{background:#0d3b2a;border-radius:12px;padding:10px 12px;font-size:15px}.maxl b{color:var(--lime)}
 .bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#1b4a36}
 .bar i{display:block;height:100%}
 .leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:#d9eadf}
@@ -83,12 +84,13 @@ h2{font-size:20px;margin:26px 0 12px}
   <h1>As minhas apostas</h1>
   <div class="upd" id="upd">A carregar…</div>
   <div class="saldo">
-    <div><div class="lbl">Saldo atual</div><div class="big num" id="saldo">0,00 €</div></div>
+    <div><div class="lbl" id="estadoLbl">Neste momento</div><div class="big num" id="lucroBig">0,00 €</div><div class="sub" id="lucroTxt"></div></div>
     <div class="row3">
       <div><span class="lbl">Apostaste</span><span class="num">55,00 €</span></div>
+      <div><span class="lbl">Já ganhaste</span><span class="num" id="saldo">0,00 €</span></div>
       <div><span class="lbl">Se ganhares tudo</span><span class="num" id="max">156,84 €</span></div>
-      <div><span class="lbl">Lucro agora</span><span class="num" id="lucro">-55,00 €</span></div>
     </div>
+    <div class="maxl" id="maxl"></div>
     <div class="bar" id="bar"></div>
     <div class="leg" id="leg"></div>
   </div>
@@ -99,7 +101,7 @@ h2{font-size:20px;margin:26px 0 12px}
   <div class="games" id="games"></div>
   <h2>Boletins</h2>
   <div id="bets"></div>
-  <p class="foot">Os jogos atualizam sozinhos a cada 20 segundos. As estatísticas vêm da ESPN e a casa de apostas pode contar de forma um pouco diferente, sobretudo remates e defesas. É só para te organizares, não mexe em dinheiro real.</p>
+  <p class="foot">Os jogos atualizam sozinhos a cada poucos segundos. As estatísticas vêm da ESPN e a casa de apostas pode contar de forma um pouco diferente, sobretudo remates e defesas. É só para te organizares, não mexe em dinheiro real.</p>
 </main>
 </div>
 
@@ -132,9 +134,16 @@ function gst(k) {
 function render() {
   if (!D || !D.apostas) return;
   const A = D.apostas, saldo = Number(D.saldo) || 0;
+  const max = A.filter(a => a.e !== 'perdida').reduce((s, a) => s + a.g, 0);
+  const lucro = saldo - 55, abertas = A.filter(a => a.e === 'curso' || a.e === 'espera');
   $('#saldo').textContent = eur(saldo);
-  $('#max').textContent = eur(A.filter(a => a.e !== 'perdida').reduce((s, a) => s + a.g, 0));
-  $('#lucro').textContent = (saldo - 55 >= 0 ? '+' : '') + eur(saldo - 55);
+  $('#max').textContent = eur(max);
+  const big = $('#lucroBig');
+  big.textContent = (lucro >= 0 ? '+' : '−') + eur(Math.abs(lucro));
+  big.classList.toggle('neg', lucro < 0);
+  $('#estadoLbl').textContent = lucro >= 0 ? 'Neste momento estás a ganhar' : 'Neste momento estás a perder';
+  $('#lucroTxt').textContent = lucro >= 0 ? 'Já tens lucro: recuperaste os 55 € e ainda ganhaste ' + eur(lucro) + '.' : 'Para chegares aos 55 € que apostaste faltam ' + eur(-lucro) + '.';
+  $('#maxl').innerHTML = abertas.length ? 'Ainda tens <b>' + abertas.length + ' apostas</b> por decidir, que valem até <b>' + eur(max - saldo) + '</b>. Se ganhares todas, ficas com <b>' + eur(max) + '</b>, ou seja, <b>' + (max - 55 >= 0 ? '+' : '−') + eur(Math.abs(max - 55)) + '</b> de lucro.' : 'Acabaram as apostas. Resultado final: <b>' + (lucro >= 0 ? '+' : '−') + eur(Math.abs(lucro)) + '</b>.';
   const c = { ganha: 0, curso: 0, espera: 0, perdida: 0 }; A.forEach(a => c[a.e]++);
   const col = { ganha: 'var(--win)', curso: 'var(--lime)', espera: 'var(--wait)', perdida: 'var(--lose)' };
   const nm = { ganha: 'ganhas', curso: 'em jogo', espera: 'por começar', perdida: 'perdidas' };
@@ -162,7 +171,7 @@ function render() {
 async function ciclo() {
   try { const d = await ler(PIN); if (d) { D = d; render(); } } catch (e) { $('#upd').textContent = 'Sem internet, a tentar outra vez…'; }
 }
-function abrir() { $('#pinView').hidden = true; $('#app').hidden = false; ciclo(); setInterval(ciclo, 10000); document.addEventListener('visibilitychange', () => { if (!document.hidden) ciclo(); }); }
+function abrir() { $('#pinView').hidden = true; $('#app').hidden = false; ciclo(); setInterval(ciclo, 2000); document.addEventListener('visibilitychange', () => { if (!document.hidden) ciclo(); }); }
 
 $('#pinForm').addEventListener('submit', async ev => {
   ev.preventDefault();
