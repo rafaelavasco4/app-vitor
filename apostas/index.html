@@ -72,14 +72,7 @@ h2{font-size:20px;margin:26px 0 12px}
 </style>
 </head>
 <body>
-<div id="pinView" class="pin" hidden>
-  <h1 class="num" style="font-size:34px;margin:0 0 6px">As minhas apostas</h1>
-  <p style="color:var(--mute);margin:0 0 16px">Escreve o teu código</p>
-  <form id="pinForm"><input id="pinIn" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Código"><button class="btn" type="submit">Entrar</button></form>
-  <p class="err" id="pinErr"></p>
-</div>
-
-<div id="app" hidden>
+<div id="app">
 <header class="top"><div class="wrap">
   <h1>As minhas apostas</h1>
   <div class="upd" id="upd">A carregar…</div>
@@ -171,14 +164,7 @@ function render() {
 async function ciclo() {
   try { const d = await ler(PIN); if (d) { D = d; render(); } } catch (e) { $('#upd').textContent = 'Sem internet, a tentar outra vez…'; }
 }
-function abrir() { $('#pinView').hidden = true; $('#app').hidden = false; ciclo(); setInterval(ciclo, 2000); document.addEventListener('visibilitychange', () => { if (!document.hidden) ciclo(); }); }
-
-$('#pinForm').addEventListener('submit', async ev => {
-  ev.preventDefault();
-  const p = $('#pinIn').value.trim();
-  try { const d = await ler(p); if (!d) { $('#pinErr').textContent = 'Código errado.'; return; } PIN = p; lsSet('ap-pin', p); D = d; abrir(); }
-  catch (e) { $('#pinErr').textContent = 'Sem internet. Tenta outra vez.'; }
-});
+function abrir() { ciclo(); setInterval(ciclo, 2000); document.addEventListener('visibilitychange', () => { if (!document.hidden) ciclo(); }); }
 
 /* ---------- avisos no telemóvel ---------- */
 const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
