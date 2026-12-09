@@ -143,7 +143,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <div class="s" id="ps">de 55,00 € apostados</div>
     <div class="track"><i class="t0" id="t0"></i><i class="t1" id="t1"></i><span class="mark" id="mk"></span></div>
     <div class="stats" id="stats">
-      <div class="stat"><span>Apostado</span><b class="tab">55,00 €</b></div>
+      <div class="stat"><span>Apostado</span><b class="tab" id="apo">0,00 €</b></div>
       <div class="stat"><span>Recebido</span><b class="tab" id="rec">0,00 €</b></div>
       <div class="stat g" id="maxBox"><span>Máximo</span><b class="tab" id="max">0,00 €</b></div>
     </div>
@@ -188,10 +188,10 @@ async function ler() {
   return await r.json();
 }
 function jogo(k) {
-  const j = (D.jogos || {})[k] || {}, [a, b, h] = D.nomes[k] || ['', '', ''];
+  const j = (D.jogos || {})[k] || {}, [a, b, h, lg] = D.nomes[k] || ['', '', ''];
   const on = !!j.estado && j.estado !== 'agendado';
   const badge = !on ? `<span class="badge">Hoje ${esc(h)}</span>` : j.estado === 'terminado' ? '<span class="badge ft">Final</span>' : j.estado === 'intervalo' ? '<span class="badge live">Intervalo</span>' : `<span class="badge live">${esc(j.min)}</span>`;
-  return { j, a, b, on, badge };
+  return { j, a, b, on, badge, lg: lg || 'Champions League' };
 }
 function prog(l) {
   const m = /vai em (\d+) de (\d+)/.exec(l.t) || /Acabou com (\d+) de (\d+)/.exec(l.t);
@@ -213,9 +213,9 @@ function card(b) {
   const multi = b.pernas.length > 1, lucro = b.g - b.ap;
   const ft = `<div class="cut"></div><div class="ft"><span class="st ${b.e}">${ST[b.e]}</span><div class="rt">Apostaste <b class="tab">${eur(b.ap)}</b><br>${b.e === 'ganha' ? '<span class="w">Ganhaste +' + eur(lucro) + '</span>' : b.e === 'perdida' ? 'Perdeste ' + eur(b.ap) : 'Se ganhar: <b class="tab">+' + eur(lucro) + '</b>'}</div></div>`;
   if (!multi) {
-    const l = b.pernas[0], g = jogo(l.jogo), p = prog(l), mk = (MERC[b.n] || [l.txt])[0];
+    const l = b.pernas[0], g = jogo(l.jogo), p = prog(l), mk = (MERC[b.n] || b.mercados || [])[0] || l.txt;
     return `<article class="tk ${b.e}"><div class="tb">
-      <div class="meta"><span class="cl"><span class="ball"></span>Champions League</span>${g.badge}</div>
+      <div class="meta"><span class="cl"><span class="ball"></span>${esc(g.lg)}</span>${g.badge}</div>
       <div class="teams"><div class="tm">${crest(g.a)}${esc(g.a)}${g.on ? `<span class="sc tab">${g.j.gc}</span>` : ''}</div><div class="tm">${crest(g.b)}${esc(g.b)}${g.on ? `<span class="sc tab">${g.j.gf}</span>` : ''}</div></div>
       <div class="mk"><span class="m">${esc(mk)}</span><span class="odd"><b class="tab">${n2(b.odd)}</b><span>Odd</span></span></div>
       <div class="prog ${l.e}"><div class="pb"><i style="width:${Math.round(Math.min(1, l.p) * 100)}%"></i></div>${p.n ? `<span class="n tab">${esc(p.n)}</span>` : ''}</div>
@@ -227,7 +227,7 @@ function card(b) {
     <div class="mk" style="margin-top:6px;align-items:flex-start"><div style="flex:1">${b.pernas.map((l, i) => {
       const g = jogo(l.jogo), p = prog(l), e = l.e === 'void' ? 'ganha' : l.e;
       return `<div class="leg ${e}"><div class="lh"><span>${esc(g.a)} x ${esc(g.b)}</span><span class="sc tab">${g.on ? g.j.gc + '-' + g.j.gf : ''}</span></div>
-        <div class="lm">${esc((MERC[b.n] || [])[i] || l.txt)} · <span class="tab">${n2(l.o)}</span></div>
+        <div class="lm">${esc((MERC[b.n] || b.mercados || [])[i] || l.txt)} · <span class="tab">${n2(l.o)}</span></div>
         <div class="ls"><span class="need ${e}">${esc(p.need)}${p.n ? ' · ' + esc(p.n) : ''}</span>${g.badge}</div></div>`;
     }).join('')}</div><span class="odd"><b class="tab">${n2(b.odd)}</b><span>Odd</span></span></div>
   </div>${ft}</article>`;
@@ -278,17 +278,17 @@ const GRP = { todas: 'Todas', curso: 'Ao vivo', espera: 'A seguir', ganha: 'Ganh
 function render() {
   if (!D || !D.apostas) return;
   const A = D.apostas, rec = D.saldo_conta != null ? Number(D.saldo_conta) : (Number(D.saldo) || 0);
-  const max = rec + A.filter(a => a.e === 'curso' || a.e === 'espera').reduce((s, a) => s + a.g, 0), lucro = rec - 55;
+  const max = rec + A.filter(a => a.e === 'curso' || a.e === 'espera').reduce((s, a) => s + a.g, 0), ini = D.saldo_inicio != null ? Number(D.saldo_inicio) : 55, lucro = rec - ini;
   const pnl = $('#pnl');
   pnl.innerHTML = (lucro >= 0 ? '+' : '−') + n2(Math.abs(lucro)) + '<small>€</small>';
   pnl.className = 'pnl tab ' + (lucro >= 0 ? 'up' : 'down');
   $('#pk').textContent = lucro >= 0 ? 'Estás a ganhar' : 'Estás a perder';
-  $('#ps').textContent = lucro >= 0 ? 'de lucro sobre 55,00 €' : 'faltam ' + eur(-lucro) + ' para recuperar os 55 €';
-  $('#rec').textContent = eur(rec); $('#max').textContent = eur(max);
+  $('#ps').textContent = lucro >= 0 ? 'desde os ' + eur(ini) + ' com que começaste hoje' : 'faltam ' + eur(-lucro) + ' para voltares aos ' + eur(ini);
+  $('#rec').textContent = eur(rec); $('#apo').textContent = eur(A.reduce((s, a) => s + Number(a.ap), 0)); $('#max').textContent = eur(max);
   const abertas = A.some(a => a.e === 'curso' || a.e === 'espera');
   $('#maxBox').hidden = !abertas; $('#stats').classList.toggle('dois', !abertas);
-  const top = Math.max(max, 55, 1);
-  $('#t0').style.width = (max / top * 100) + '%'; $('#t1').style.width = (rec / top * 100) + '%'; $('#mk').style.left = (55 / top * 100) + '%';
+  const top = Math.max(max, ini, 1);
+  $('#t0').style.width = (max / top * 100) + '%'; $('#t1').style.width = (rec / top * 100) + '%'; $('#mk').style.left = (ini / top * 100) + '%';
   const c = { todas: A.length, curso: 0, espera: 0, ganha: 0, perdida: 0 }; A.forEach(a => c[a.e]++);
   if (filtro !== 'todas' && !c[filtro]) filtro = 'todas';
   $('#chips').innerHTML = Object.keys(GRP).filter(k => k === 'todas' || c[k]).map(k => `<button type="button" class="chip${filtro === k ? ' on' : ''}" data-f="${k}">${GRP[k]}<em>${c[k]}</em></button>`).join('');
