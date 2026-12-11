@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Videoteca">
+<title>Videoteca</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0b0b0d;--card:#17171b;--line:#2a2a30;--txt:#f3f3f3;--mut:#9a9aa3;--acc:#e50914}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(env(safe-area-inset-top) + 12px) 16px 10px}
+.top{display:flex;align-items:center;gap:10px}
+.logo{font-weight:800;font-size:22px;color:var(--acc);flex:1;letter-spacing:-.5px}
+.add{background:var(--acc);padding:9px 15px;border-radius:999px;font-weight:600;font-size:14px}
+.search{margin-top:10px;display:flex;align-items:center;gap:6px;background:var(--card);border-radius:12px;padding:0 12px}
+.search input{flex:1;background:none;border:0;color:var(--txt);padding:11px 0;font-size:16px;outline:none}
+nav{display:flex;gap:6px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{padding:7px 13px;border-radius:999px;background:var(--card);color:var(--mut);font-size:14px;white-space:nowrap}
+nav button.on{background:#fff;color:#000;font-weight:600}
+main{padding:4px 16px 40px}
+.empty{text-align:center;color:var(--mut);line-height:1.6;margin:14vh 10px}
+.empty h1{color:var(--txt);font-size:24px;margin-bottom:8px}
+.empty .add{margin-top:18px;font-size:16px;padding:12px 22px}
+h2{font-size:18px;margin:20px 0 10px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.card{background:var(--card);border-radius:10px;overflow:hidden}
+.thumb{aspect-ratio:16/9;background:#222 center/cover;position:relative;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff8}
+.thumb .bar{position:absolute;left:0;bottom:0;height:4px;background:var(--acc)}
+.thumb .seen{position:absolute;top:6px;left:6px;background:#000c;font-size:11px;padding:3px 7px;border-radius:5px;color:#fff}
+.meta{padding:8px 9px 9px}
+.meta b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta small{color:var(--mut);font-size:12px}
+.acts{display:flex;gap:4px;margin-top:7px}
+.acts button{flex:1;padding:6px 0;border:1px solid var(--line);border-radius:7px;font-size:14px;opacity:.5}
+.acts button.on{opacity:1;border-color:#fff}
+#pl{position:fixed;inset:0;background:#000;z-index:50;display:none;flex-direction:column}
+#pl.show{display:flex}
+#pl video{flex:1;width:100%;min-height:0}
+.ptop{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}
+.ptop b{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptop button{padding:7px 11px;border:1px solid #333;border-radius:8px;font-size:14px}
+.sheet{position:fixed;inset:0;background:#000a;z-index:60;display:none;align-items:flex-end}
+.sheet.show{display:flex}
+.sheet>div{background:#1c1c21;width:100%;border-radius:16px 16px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px)}
+.sheet button{display:block;width:100%;padding:13px;border-radius:10px;background:#2a2a30;margin-top:8px;font-size:16px}
+.sheet button.red{color:#ff5a5a}
+.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 20px);left:50%;transform:translateX(-50%);background:#26262c;padding:11px 16px;border-radius:12px;font-size:14px;display:none;z-index:70;max-width:90vw;text-align:center}
+.busy{position:fixed;inset:0;background:#000c;z-index:80;display:none;align-items:center;justify-content:center;font-size:16px}
+.busy.show{display:flex}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="logo">VIDEOTECA</div><button class="add" onclick="pick.click()">+ Adicionar</button></div>
+  <label class="search">🔍<input id="q" placeholder="Pesquisar"></label>
+  <nav id="tabs">
+    <button data-t="all" class="on">Início</button>
+    <button data-t="cont">Continuar</button>
+    <button data-t="want">Quero ver</button>
+    <button data-t="like">Gostei</button>
+    <button data-t="seen">Já vi</button>
+  </nav>
+  <input id="pick" type="file" accept="video/*,.mkv,.mp4,.mov,.m4v,.webm" multiple hidden>
+</header>
+<main id="main"></main>
+
+<div id="pl">
+  <div class="ptop"><button onclick="closePl()">←</button><b id="ptitle"></b><button id="pnext">Próximo ▶</button></div>
+  <video id="vid" controls playsinline></video>
+</div>
+<div class="sheet" id="sheet" onclick="if(event.target===this)this.classList.remove('show')"><div id="sheetIn"></div></div>
+<div class="busy" id="busy">A guardar no telemóvel…</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// Os vídeos ficam guardados só neste telemóvel (IndexedDB). Nada é enviado para a internet.
+const VEXT=/\.(mp4|m4v|mkv|webm|mov)$/i;
+let items=[],tab='all',cur=null,url=null;
+const S=(()=>{try{return JSON.parse(localStorage.getItem('vt')||'{}')}catch(e){return{}}})();
+const save=()=>{try{localStorage.setItem('vt',JSON.stringify(S))}catch(e){}};
+const st=id=>S[id]||(S[id]={});
+
+// ---- base de dados local ----
+let dbp=new Promise((ok,ko)=>{const r=indexedDB.open('videoteca',1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore('v',{keyPath:'id'});r.result.createObjectStore('t',{keyPath:'id'})};
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+const tx=(s,m,f)=>dbp.then(db=>new Promise((ok,ko)=>{const t=db.transaction(s,m);const o=f(t.objectStore(s));t.oncomplete=()=>ok(o&&o.result);t.onerror=()=>ko(t.error)}));
+const dbAll=s=>dbp.then(db=>new Promise((ok,ko)=>{const r=db.transaction(s).objectStore(s).getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
+const dbGet=(s,k)=>dbp.then(db=>new Promise((ok,ko)=>{const r=db.transaction(s).objectStore(s).get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
+
+function parse(name,size){
+  const base=name.replace(VEXT,'');
+  const m=base.match(/S(\d{1,2})\s*E(\d{1,3})/i)||base.match(/\b(\d{1,2})x(\d{1,3})\b/);
+  let series=m?base.slice(0,m.index):base;
+  series=series.replace(/[._]/g,' ').replace(/\b(WEB|1080p|720p|2160p|x26[45]|HEVC|DL|NACIONAL|BluRay)\b.*$/i,'').replace(/[\s-]+$/,'').trim()||'Vídeos';
+  return {id:name+'|'+size,name,size,series,s:m?+m[1]:0,e:m?+m[2]:0,title:m?`T${+m[1]} · E${+m[2]}`:base.replace(/[._]/g,' ')};
+}
+const sortItems=()=>items.sort((a,b)=>a.series.localeCompare(b.series)||a.s-b.s||a.e-b.e||a.title.localeCompare(b.title));
+
+async function load(){
+  const keys=await dbp.then(db=>new Promise(ok=>{const r=db.transaction('v').objectStore('v').getAllKeys();r.onsuccess=()=>ok(r.result)}));
+  items=keys.map(k=>{const [n,sz]=k.split('|');return parse(n,+sz)});
+  sortItems();render();
+}
+
+pick.onchange=async()=>{
+  const fs=[...pick.files].filter(f=>VEXT.test(f.name)||f.type.startsWith('video/'));
+  pick.value='';if(!fs.length)return;
+  try{navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch(e){}
+  busy.classList.add('show');let ok=0;
+  for(const f of fs){
+    const i=parse(f.name,f.size);
+    busy.textContent=`A guardar no telemóvel… (${ok+1}/${fs.length})`;
+    try{await tx('v','readwrite',s=>s.put({id:i.id,blob:f}));if(!items.some(x=>x.id===i.id))items.push(i);ok++}
+    catch(e){toast('Sem espaço para guardar '+f.name);break}
+  }
+  busy.classList.remove('show');busy.textContent='A guardar no telemóvel…';
+  sortItems();render();if(ok)toast(ok===1?'Vídeo adicionado':ok+' vídeos adicionados');
+};
+
+tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;[...tabs.children].forEach(x=>x.classList.toggle('on',x===b));render()};
+q.oninput=render;
+
+function filtered(){const s=q.value.trim().toLowerCase();
+  return items.filter(i=>{const x=st(i.id);
+    if(s&&!(i.series+' '+i.title).toLowerCase().includes(s))return false;
+    if(tab==='cont')return x.pos>5&&!x.seen;
+    if(tab==='want')return x.want;
+    if(tab==='like')return x.vote===1;
+    if(tab==='seen')return x.seen;
+    return true})}
+
+function render(){
+  if(!items.length){main.innerHTML=`<div class="empty"><h1>A tua videoteca</h1>Carrega em <b>+ Adicionar</b> e escolhe os vídeos na app Ficheiros.<br>Ficam guardados só neste telemóvel.<br><button class="add" onclick="pick.click()">Adicionar vídeos</button></div>`;return}
+  const list=filtered();
+  if(!list.length){main.innerHTML='<div class="empty">Nada aqui ainda.</div>';return}
+  const g={};list.forEach(i=>(g[i.series]=g[i.series]||[]).push(i));
+  main.innerHTML=Object.entries(g).map(([n,a])=>`<h2>${esc(n)}</h2><div class="row">${a.map(card).join('')}</div>`).join('');
+  list.forEach(i=>dbGet('t',i.id).then(t=>{const el=document.getElementById('t'+hash(i.id));if(t&&el){el.style.backgroundImage=`url(${t.img})`;el.firstChild&&el.firstChild.nodeType===3&&(el.firstChild.textContent='')}}));
+}
+function card(i){const x=st(i.id),p=x.dur?Math.min(100,x.pos/x.dur*100):0,k=JSON.stringify(i.id).replace(/"/g,'&quot;');
+  return `<div class="card"><div class="thumb" id="t${hash(i.id)}" onclick='play(${k})'>▶${x.seen?'<span class="seen">✓ Visto</span>':''}${p&&!x.seen?`<div class="bar" style="width:${p}%"></div>`:''}</div>
+  <div class="meta"><b>${esc(i.title)}</b><small>${fmt(i.size)}</small>
+  <div class="acts">
+   <button class="${x.vote===1?'on':''}" onclick='act(${k},"up")'>👍</button>
+   <button class="${x.vote===-1?'on':''}" onclick='act(${k},"down")'>👎</button>
+   <button class="${x.want?'on':''}" onclick='act(${k},"want")'>＋</button>
+   <button class="${x.seen?'on':''}" onclick='act(${k},"seen")'>✓</button>
+   <button onclick='more(${k})'>⋯</button>
+  </div></div></div>`}
+
+function act(id,a){const x=st(id);
+  if(a==='up')x.vote=x.vote===1?0:1;if(a==='down')x.vote=x.vote===-1?0:-1;
+  if(a==='want')x.want=!x.want;if(a==='seen'){x.seen=!x.seen;if(x.seen)x.want=false}
+  save();render()}
+
+function more(id){const i=items.find(v=>v.id===id);
+  sheetIn.innerHTML=`<b>${esc(i.series)} · ${esc(i.title)}</b><button onclick='resetPos(${JSON.stringify(id).replace(/'/g,"&#39;")})'>Ver desde o início</button><button class="red" onclick='del(${JSON.stringify(id).replace(/'/g,"&#39;")})'>Apagar do telemóvel</button><button onclick="sheet.classList.remove('show')">Cancelar</button>`;
+  sheet.classList.add('show')}
+function resetPos(id){st(id).pos=0;st(id).seen=false;save();sheet.classList.remove('show');render()}
+async function del(id){await tx('v','readwrite',s=>s.delete(id));await tx('t','readwrite',s=>s.delete(id));
+  delete S[id];save();items=items.filter(i=>i.id!==id);sheet.classList.remove('show');render();toast('Apagado')}
+
+async function play(id){
+  const i=items.find(v=>v.id===id);if(!i)return;cur=i;
+  const rec=await dbGet('v',id);if(!rec){toast('Vídeo não encontrado');return}
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(rec.blob);
+  vid.src=url;ptitle.textContent=i.series+' · '+i.title;pl.classList.add('show');
+  pnext.style.display=nextOf(i)?'':'none';
+  const x=st(id);
+  vid.onloadedmetadata=()=>{if(x.pos&&!x.seen&&x.pos<vid.duration-10)vid.currentTime=x.pos;vid.play().catch(()=>{});setTimeout(()=>grab(i),1500)};
+  vid.onerror=()=>{closePl();toast(/\.mkv$/i.test(i.name)?'Este telemóvel não abre .mkv dentro do browser. Usa a app VLC para este ficheiro.':'Este formato não abre neste telemóvel.')};
+}
+function grab(i){dbGet('t',i.id).then(t=>{if(t||!vid.videoWidth)return;try{const c=document.createElement('canvas');c.width=320;c.height=180;c.getContext('2d').drawImage(vid,0,0,320,180);tx('t','readwrite',s=>s.put({id:i.id,img:c.toDataURL('image/jpeg',.7)}))}catch(e){}})}
+function nextOf(i){const k=items.indexOf(i),n=items[k+1];return n&&n.series===i.series?n:null}
+pnext.onclick=()=>{const n=nextOf(cur);if(n)play(n.id)};
+let last=0;
+vid.ontimeupdate=()=>{if(!cur)return;const t=Date.now();if(t-last<3000)return;last=t;const x=st(cur.id);x.pos=vid.currentTime;x.dur=vid.duration;save()};
+vid.onended=()=>{const x=st(cur.id);x.seen=true;x.pos=0;x.want=false;save();const n=nextOf(cur);if(n){toast('A seguir: '+n.title);setTimeout(()=>play(n.id),1500)}else closePl()};
+function closePl(){if(cur&&vid.duration){const x=st(cur.id);x.pos=vid.currentTime;x.dur=vid.duration;save()}
+  vid.pause();vid.removeAttribute('src');vid.load();pl.classList.remove('show');render()}
+
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(b){return b>1e9?(b/1e9).toFixed(1)+' GB':Math.round(b/1e6)+' MB'}
+function toast(t){toastEl.textContent=t;toastEl.style.display='block';clearTimeout(toastEl._t);toastEl._t=setTimeout(()=>toastEl.style.display='none',3500)}
+const toastEl=document.getElementById('toast');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+load();
+</script>
+</body>
+</html>
