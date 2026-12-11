@@ -1,6 +1,6 @@
 {
-  "name": "Videoteca",
-  "short_name": "Videoteca",
+  "name": "Netflix do Vitor",
+  "short_name": "Netflix do Vitor",
   "description": "Os meus vídeos, guardados no telemóvel.",
   "lang": "pt-PT",
   "start_url": "./",
