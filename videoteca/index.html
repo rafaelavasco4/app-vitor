@@ -86,7 +86,7 @@ h2{font-size:17px;font-weight:700;margin:22px 16px 10px}
 
 <!-- PÁGINA DA SÉRIE -->
 <section class="view" id="series">
-  <div class="hero" id="hero"><button class="round back" onclick="go('home')">‹</button><button class="cov" onclick="pickCover.click()">Mudar capa</button><h1 id="sname"></h1></div>
+  <div class="hero" id="hero"><button class="round back" onclick="go('home')">‹</button><button class="cov" id="covBtn" onclick="pickCover.click()">Escolher capa</button><h1 id="sname"></h1></div>
   <div class="pad" id="seriesIn"></div>
 </section>
 
@@ -174,7 +174,7 @@ function renderHome(){
 function openS(n){openSeries=n;renderSeries(n);go('series')}
 function nextUp(n){const e=epsOf(n);return e.find(i=>st(i.id).pos>5&&!st(i.id).seen)||e.find(i=>!st(i.id).seen)||e[0]}
 function renderSeries(n){
-  const c=covers[n];hero.className='hero'+(c?' has':'');hero.style.backgroundImage=c?`url(${c})`:'';sname.textContent=n;
+  const c=covers[n];hero.className='hero'+(c?' has':'');covBtn.style.display=c?'none':'';hero.style.backgroundImage=c?`url(${c})`:'';sname.textContent=n;
   const e=epsOf(n),nx=nextUp(n),like=S['like|'+n]||0;
   if(!e.length){go('home');return}
   const label=st(nx.id).pos>5&&!st(nx.id).seen?`Continuar · ${epTitle(nx)}`:(e.every(i=>st(i.id).seen)?'Ver de novo':`Ver ${epTitle(nx)}`);
@@ -184,7 +184,6 @@ function renderSeries(n){
    <div class="acts">
      <button class="${like===1?'on':''}" onclick='likeS(${q(n)},1)'><i>👍</i>Gostei</button>
      <button class="${like===-1?'on':''}" onclick='likeS(${q(n)},-1)'><i>👎</i>Não gostei</button>
-     <button onclick="pickCover.click()"><i>🖼️</i>Capa</button>
    </div>
    <div class="eps"><h3>Episódios</h3>${e.map(ep).join('')}
    <button class="addep" onclick='addFiles(${q(n)})'>＋ Adicionar episódios</button></div>`;
