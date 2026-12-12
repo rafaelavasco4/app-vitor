@@ -198,6 +198,17 @@ button.pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-widt
 .evo{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}.evo summary{list-style:none;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px}.evo summary::-webkit-details-marker{display:none}
 .evo .ic{font-size:30px;line-height:1}.evo .ic::before{content:'📁'}.evo[open] .ic::before{content:'📂'}.evo summary>span{text-align:left}.evo summary b{display:block;font-size:17px}.evo summary small{color:var(--mute);font-size:13px}.evo .ch{margin-left:auto;color:var(--mute);font-size:20px;transition:transform .2s}.evo[open] .ch{transform:rotate(90deg)}.evo .g{padding:0 10px 12px}
 .evo .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.evo a{display:block;text-decoration:none;border-radius:10px;overflow:hidden;background:var(--card)}.evo img{display:block;width:100%;height:auto}
+.lb{position:fixed;inset:0;z-index:100000;background:#0B0D12;display:none;flex-direction:column;opacity:0;transition:opacity .2s}
+.lb.on{display:flex}.lb.vis{opacity:1}
+.lb .top{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;color:#fff;font:600 16px system-ui,sans-serif;background:linear-gradient(rgba(11,13,18,.85),rgba(11,13,18,0))}
+.lb .x{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:22px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lb .tr{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.lb .tr::-webkit-scrollbar{display:none}
+.lb .sl{flex:0 0 100%;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 70px) 10px calc(env(safe-area-inset-bottom) + 90px);box-sizing:border-box}
+.lb .sl img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;user-select:none;-webkit-user-drag:none;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.lb .nv{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:10px 16px calc(env(safe-area-inset-bottom) + 16px)}
+.lb .nv button{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:26px;cursor:pointer;-webkit-tap-highlight-color:transparent}.lb .nv button:disabled{opacity:0;pointer-events:none}
+.lb .dots{display:flex;gap:8px}.lb .dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35);transition:all .2s}.lb .dots i.on{background:#fff;width:22px;border-radius:4px}
 .evo span{display:block;font-size:13px;color:var(--mute);text-align:center;padding:4px 0 2px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .form{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:8px;align-items:end}
@@ -1165,9 +1176,56 @@ function renderPeso() {
   }).join('');
   renderNew(); drawChart();
 }
+/* Visualizador das fotos, como uma galeria: deslizar para o lado, ✕ para fechar, voltar atrás, tocar fora ou deslizar para baixo também fecha. */
+const LB = { list: [], i: 0, el: null };
+function lbBuild() {
+  if (LB.el) return LB.el;
+  const el = document.createElement('div'); el.className = 'lb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  el.innerHTML = '<div class="top"><span id="lbT"></span><button class="x" type="button" aria-label="Fechar">✕</button></div><div class="tr" id="lbR"></div><div class="nv"><button type="button" id="lbP" aria-label="Anterior">‹</button><div class="dots" id="lbD"></div><button type="button" id="lbN" aria-label="Seguinte">›</button></div>';
+  document.body.appendChild(el); LB.el = el;
+  const tr = el.querySelector('#lbR');
+  el.querySelector('.x').addEventListener('click', () => lbClose());
+  el.querySelector('#lbP').addEventListener('click', () => lbGo(LB.i - 1, true));
+  el.querySelector('#lbN').addEventListener('click', () => lbGo(LB.i + 1, true));
+  tr.addEventListener('click', ev => { if (ev.target.tagName !== 'IMG') lbClose(); });
+  let st = 0; tr.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => { const i = Math.round(tr.scrollLeft / tr.clientWidth); if (i !== LB.i) { LB.i = i; lbInfo(); } }, 60); }, { passive: true });
+  let x0 = null, y0 = 0;
+  tr.addEventListener('touchstart', ev => { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, { passive: true });
+  tr.addEventListener('touchend', ev => { if (x0 === null) return; const dx = ev.changedTouches[0].clientX - x0, dy = ev.changedTouches[0].clientY - y0; x0 = null; if (dy > 100 && dy > Math.abs(dx) * 1.5) lbClose(); });
+  document.addEventListener('keydown', ev => { if (!el.classList.contains('on')) return; if (ev.key === 'Escape') lbClose(); if (ev.key === 'ArrowLeft') lbGo(LB.i - 1, true); if (ev.key === 'ArrowRight') lbGo(LB.i + 1, true); });
+  window.addEventListener('popstate', () => { if (el.classList.contains('on')) lbClose(true); });
+  return el;
+}
+function lbInfo() {
+  const i = LB.i, n = LB.list.length;
+  $('#lbT').textContent = LB.list[i].l + ' · ' + (i + 1) + ' de ' + n;
+  $('#lbP').disabled = i === 0; $('#lbN').disabled = i === n - 1;
+  $('#lbD').innerHTML = LB.list.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
+}
+function lbGo(i, smooth) {
+  if (i < 0 || i >= LB.list.length) return; LB.i = i; lbInfo();
+  const tr = $('#lbR'); tr.scrollTo({ left: i * tr.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+}
+function lbOpen(list, i) {
+  const el = lbBuild(); LB.list = list;
+  $('#lbR').innerHTML = list.map(it => `<div class="sl"><img src="${it.src}" alt="${it.l}" draggable="false"></div>`).join('');
+  el.classList.add('on'); document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => { lbGo(i, false); el.classList.add('vis'); });
+  try { history.pushState({ lb: 1 }, ''); } catch (e) {}
+}
+function lbClose(fromBack) {
+  if (!LB.el || !LB.el.classList.contains('on')) return; const el = LB.el;
+  el.classList.remove('vis'); setTimeout(() => el.classList.remove('on'), 200); document.body.style.overflow = '';
+  if (!fromBack && history.state && history.state.lb) history.back();
+}
+$('#fotosCard').addEventListener('click', ev => {
+  const a = ev.target.closest('a[data-lb]'); if (!a) return; ev.preventDefault();
+  const as = [...a.closest('.g').querySelectorAll('a[data-lb]')];
+  lbOpen(as.map(x => ({ src: x.getAttribute('href'), l: x.querySelector('span').textContent })), as.indexOf(a));
+});
 function renderFotos() {
   $('#fotosCard').innerHTML = '<h3 style="margin-bottom:2px">Evolução em fotos</h3><p class="muted small" style="margin:0">Uma pasta por mês. Toca na pasta para a abrir e numa foto para a veres em grande.</p>' +
-    EVOLUCAO.map(e => `<details class="evo"><summary><span class="ic" aria-hidden="true"></span><span><b>${e.m}</b><small>${e.t} · 4 fotos</small></span><span class="ch" aria-hidden="true">›</span></summary><div class="g">${POSES.map(([f, l]) => `<a href="${e.dir + f}.jpg" target="_blank" rel="noopener"><img src="${e.dir + f}.jpg" alt="${l}: ${e.t}" loading="lazy"><span>${l}</span></a>`).join('')}</div></details>`).join('');
+    EVOLUCAO.map(e => `<details class="evo"><summary><span class="ic" aria-hidden="true"></span><span><b>${e.m}</b><small>${e.t} · 4 fotos</small></span><span class="ch" aria-hidden="true">›</span></summary><div class="g">${POSES.map(([f, l]) => `<a href="${e.dir + f}.jpg" data-lb><img src="${e.dir + f}.jpg" alt="${l}: ${e.t}" loading="lazy"><span>${l}</span></a>`).join('')}</div></details>`).join('');
 }
 $('#pNew').addEventListener('submit', ev => {
   ev.preventDefault();
