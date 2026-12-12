@@ -195,6 +195,10 @@ button.pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-widt
 .goal .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);border-radius:99px}
 .goal .lab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
 .fig{position:relative;height:230px;margin-top:6px}
+.evo{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}.evo summary{list-style:none;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px}.evo summary::-webkit-details-marker{display:none}
+.evo .ic{font-size:30px;line-height:1}.evo .ic::before{content:'📁'}.evo[open] .ic::before{content:'📂'}.evo summary>span{text-align:left}.evo summary b{display:block;font-size:17px}.evo summary small{color:var(--mute);font-size:13px}.evo .ch{margin-left:auto;color:var(--mute);font-size:20px;transition:transform .2s}.evo[open] .ch{transform:rotate(90deg)}.evo .g{padding:0 10px 12px}
+.evo .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.evo a{display:block;text-decoration:none;border-radius:10px;overflow:hidden;background:var(--card)}.evo img{display:block;width:100%;height:auto}
+.evo span{display:block;font-size:13px;color:var(--mute);text-align:center;padding:4px 0 2px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .form{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:8px;align-items:end}
 .form label{font-size:13px;font-weight:600;color:var(--mute);display:block;margin-bottom:3px}
@@ -751,12 +755,13 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
   <h2>Peso</h2>
   <div class="card">
     <div class="hero"><div><div class="muted small">Último peso</div><div class="v" id="pNow"></div></div><span class="delta" id="pDelta"></span></div>
-    <div class="goal"><div class="bar"><i id="pBar"></i></div><div class="lab"><span>Início 68,05</span><span>Mínimo 70</span><span>Meta 71 kg</span></div></div>
+    <div class="goal"><div class="bar"><i id="pBar"></i></div><div class="lab" id="pLab"></div></div>
   </div>
   <div class="card" id="pNew"></div>
   <div class="card" id="qCard" hidden></div>
-  <div class="card"><h3>Evolução</h3><div class="fig"><svg id="chart" role="img" aria-label="Gráfico do peso"></svg></div></div>
+  <div class="card"><h3>Gráfico do peso</h3><div class="fig"><svg id="chart" role="img" aria-label="Gráfico do peso"></svg></div></div>
   <div class="card list" id="pList"></div>
+  <div class="card" id="fotosCard"></div>
   <h2>Enviar à Rafaela</h2>
   <div class="card">
     <p class="muted small">Resumo da semana: pesagens, água e todos os treinos, com pesos, repetições e notas.</p>
@@ -946,9 +951,8 @@ window.addEventListener('hashchange', route);
 
 function renderHeader() {
   $('#dateLine').textContent = cap(WD[now.getDay()]) + ', ' + now.getDate() + ' de ' + MES[now.getMonth()];
-  const day = Math.floor((parseIso(TODAY) - parseIso('2026-11-14')) / 864e5) + 1;
-  const chip = $('#testChip');
-  if (day >= 1 && day <= 30) { chip.hidden = false; chip.textContent = 'Dia ' + day + ' de 30'; } else chip.hidden = true;
+  const c = cycleOf(TODAY), chip = $('#testChip');
+  if (c) { const day = Math.round((parseIso(TODAY) - parseIso(c.start)) / 864e5) + 1, len = Math.round((parseIso(c.end) - parseIso(c.start)) / 864e5) + 1; chip.hidden = false; chip.textContent = 'Mês ' + c.n + ' · dia ' + day + ' de ' + len; } else chip.hidden = true;
 }
 
 /* ---------- treino ---------- */
@@ -1095,7 +1099,24 @@ $('#tPlus').addEventListener('click', () => { if (!tInt) { startTimer(15); retur
 $('#tStop').addEventListener('click', () => { clearInterval(tInt); tInt = 0; $('#timer').classList.remove('on', 'end'); });
 
 /* ---------- peso: só ao sábado, não dá para mudar nem apagar ---------- */
-const TEST_END = '2026-12-12';
+/* Ciclos de 4 semanas: cada um acaba num sábado, com pesagem e as 4 fotos. */
+const CYCLES = [
+  { n: 1, start: '2026-11-14', end: '2026-12-12', min: 70, meta: 71 },
+  { n: 2, start: '2026-12-13', end: '2027-01-09', min: 72, meta: 72.5 }
+];
+function cycleOf(s) {
+  for (const c of CYCLES) if (s >= c.start && s <= c.end) return c;
+  const L = CYCLES[CYCLES.length - 1]; if (s < L.end) return null;
+  const k = Math.floor((parseIso(s) - parseIso(L.end) - 864e5) / (28 * 864e5)) + 1;
+  const a = parseIso(L.end); a.setDate(a.getDate() + 1 + (k - 1) * 28); const b = new Date(a); b.setDate(b.getDate() + 27);
+  return { n: L.n + k, start: iso(a), end: iso(b) };
+}
+const isPhotoDay = s => { const c = cycleOf(s); return !!c && c.end === s; };
+/* Montagens antes/depois aprovadas pela Rafaela (mais recentes primeiro). */
+const EVOLUCAO = [
+  { m: 'Mês 1', t: '14/11 a 12/12', dir: 'evolucao/2026-12-12/' }
+];
+const POSES = [['frente', 'Frente'], ['lado-esquerdo', 'Lado esquerdo'], ['lado-direito', 'Lado direito'], ['costas', 'Costas']];
 const pesos = () => Object.entries(S.peso).filter(([d, kg]) => /^\d{4}-\d\d-\d\d$/.test(d) && isFinite(kg)).map(([d, kg]) => ({ d, kg: Number(kg) })).sort((a, b) => a.d < b.d ? -1 : 1);
 const isWeighDay = s => parseIso(s).getDay() === 6 && s >= '2026-11-21';
 const loggedOn = s => pesos().find(p => p.d === s);
@@ -1104,7 +1125,7 @@ const PLAN = [
   { d: '2026-11-21', l: 'Sáb 21/11', e: 'pesagem' },
   { d: '2026-11-28', l: 'Sáb 28/11', e: 'esperado 69,3 a 69,5 kg' },
   { d: '2026-12-05', l: 'Sáb 5/12', e: 'esperado 69,8 a 70,2 kg' },
-  { d: '2026-12-12', l: 'Sáb 12/12', e: 'fim do teste: 70 a 71 kg + 4 fotos' }
+  { d: '2026-12-12', l: 'Sáb 12/12', e: 'fim do 1.º mês: 70 a 71 kg + 4 fotos' }
 ];
 let pend = null;
 const fotos = 'Tira também as 4 fotos: frente, costas, lado direito e lado esquerdo.';
@@ -1116,12 +1137,12 @@ function renderNew() {
     box.innerHTML = `<h3>Confirmas?</h3><div class="bigkg">${kg2(pend)} kg</div><p class="small">Depois de guardar, já não dá para mudar nem apagar.</p>
       <div class="row2"><button class="btn" type="button" id="pYes">Sim, guardar</button><button class="btn ghost" type="button" id="pNo">Corrigir</button></div>`;
   } else if (isWeighDay(TODAY)) {
-    box.innerHTML = `<h3>Pesagem de hoje</h3><p class="muted small" style="margin:2px 0 0">${cap(WD[6])}, ${ddmm(TODAY)} · de manhã, em jejum, depois de ires à casa de banho.${TODAY === TEST_END ? ' ' + fotos : ''}</p>
+    box.innerHTML = `<h3>Pesagem de hoje</h3><p class="muted small" style="margin:2px 0 0">${cap(WD[6])}, ${ddmm(TODAY)} · de manhã, em jejum, depois de ires à casa de banho.${isPhotoDay(TODAY) ? ' ' + fotos : ''}</p>
       <form class="wform" id="pForm"><div class="inp"><input id="pKg" inputmode="decimal" autocomplete="off" placeholder="69,4" aria-label="Peso em kg"><span>kg</span></div><button class="btn" type="submit">Guardar</button></form><p class="err" id="pErr"></p>`;
   } else {
     const nx = nextWeigh();
     box.innerHTML = `<h3>Próxima pesagem</h3><div class="bigkg" style="font-size:34px">Sábado, ${ddmm(nx)}</div>
-      <p class="muted small" style="margin:0">De manhã, em jejum, depois de ires à casa de banho. Só nesse dia é que dá para apontar o peso.${nx === TEST_END ? ' ' + fotos : ''}</p>`;
+      <p class="muted small" style="margin:0">De manhã, em jejum, depois de ires à casa de banho. Só nesse dia é que dá para apontar o peso.${isPhotoDay(nx) ? ' ' + fotos : ''}</p>`;
   }
 }
 function renderPeso() {
@@ -1131,12 +1152,22 @@ function renderPeso() {
   const df = last && base ? last.kg - base.kg : 0, de = $('#pDelta');
   de.textContent = (df >= 0 ? '+' : '−') + kg2(Math.abs(df)) + ' kg desde 14/11';
   de.classList.toggle('neg', df < 0);
-  $('#pBar').style.width = (last ? Math.max(0, Math.min(100, (last.kg - 68.05) / (71 - 68.05) * 100)) : 0) + '%';
+  const cy = cycleOf(TODAY) || CYCLES[CYCLES.length - 1], before = ps.filter(p => p.d < cy.start), cb = before.length ? before[before.length - 1] : base;
+  if (cy.meta && cb) {
+    $('#pBar').style.width = (last ? Math.max(0, Math.min(100, (last.kg - cb.kg) / (cy.meta - cb.kg) * 100)) : 0) + '%';
+    $('#pLab').innerHTML = `<span>Início do mês ${kg2(cb.kg)}</span><span>Mínimo ${kgs(cy.min)}</span><span>Meta ${kgs(cy.meta)} kg</span>`;
+    $('#pBar').parentNode.parentNode.hidden = false;
+  } else $('#pBar').parentNode.parentNode.hidden = true;
+  renderFotos();
   $('#pList').innerHTML = '<h3 style="margin-bottom:4px">Todas as pesagens</h3>' + ps.slice().reverse().map((p, k, a) => {
     const prev = a[k + 1], dd = prev ? p.kg - prev.kg : null;
     return `<div class="r" style="grid-template-columns:minmax(0,1fr) auto"><span>${WD[parseIso(p.d).getDay()].slice(0, 3)} ${ddmm(p.d)}</span><span><span class="kg">${kg2(p.kg)} kg</span> ${dd === null ? '' : `<span class="df ${dd < 0 ? 'neg' : ''}">${dd >= 0 ? '+' : '−'}${kg2(Math.abs(dd))}</span>`}</span></div>`;
   }).join('');
   renderNew(); drawChart();
+}
+function renderFotos() {
+  $('#fotosCard').innerHTML = '<h3 style="margin-bottom:2px">Evolução em fotos</h3><p class="muted small" style="margin:0">Uma pasta por mês. Toca na pasta para a abrir e numa foto para a veres em grande.</p>' +
+    EVOLUCAO.map(e => `<details class="evo"><summary><span class="ic" aria-hidden="true"></span><span><b>${e.m}</b><small>${e.t} · 4 fotos</small></span><span class="ch" aria-hidden="true">›</span></summary><div class="g">${POSES.map(([f, l]) => `<a href="${e.dir + f}.jpg" target="_blank" rel="noopener"><img src="${e.dir + f}.jpg" alt="${l}: ${e.t}" loading="lazy"><span>${l}</span></a>`).join('')}</div></details>`).join('');
 }
 $('#pNew').addEventListener('submit', ev => {
   ev.preventDefault();
@@ -1159,15 +1190,18 @@ const chart = $('#chart');
 function drawChart() {
   const W = chart.clientWidth, H = chart.clientHeight; if (!W || !H) return;
   const ps = pesos(), t = s => parseIso(s).getTime();
-  const x0 = Math.min(t('2026-11-13'), ...ps.map(p => t(p.d))), x1 = Math.max(t('2026-12-13'), ...ps.map(p => t(p.d)));
-  const y0 = Math.min(67.5, ...ps.map(p => p.kg - .3)), y1 = Math.max(71.5, ...ps.map(p => p.kg + .3));
+  const cy = cycleOf(TODAY) || CYCLES[CYCLES.length - 1], gmin = cy.min || 0, gmax = cy.meta || 0;
+  const x0 = Math.min(t('2026-11-13'), ...ps.map(p => t(p.d))), x1 = Math.max(t(cy.end) + 864e5, ...ps.map(p => t(p.d)));
+  const y0 = Math.min(67.5, ...ps.map(p => p.kg - .3)), y1 = Math.max(gmax + .5, ...ps.map(p => p.kg + .3));
   const L = 34, R = 10, T = 12, B = 26;
   const X = v => L + (v - x0) / (x1 - x0) * (W - L - R), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
-  const ink = getComputedStyle(document.body).color, mute = getComputedStyle($('.muted')).color, xe = X(t(TEST_END));
-  let g = `<rect x="${L}" y="${Y(71)}" width="${W - L - R}" height="${Y(70) - Y(71)}" fill="#3E9A55" opacity=".16"/>`;
-  g += `<text x="${Math.min(W - R - 4, xe - 6)}" y="${Y(71) + 15}" text-anchor="end" font-size="12" font-weight="600" fill="#3E9A55">meta 70–71 kg</text>`;
+  const ink = getComputedStyle(document.body).color, mute = getComputedStyle($('.muted')).color, xe = X(t(cy.end));
+  let g = '';
+  if (gmax) { g += `<rect x="${L}" y="${Y(gmax)}" width="${W - L - R}" height="${Y(gmin) - Y(gmax)}" fill="#3E9A55" opacity=".16"/>`;
+    g += `<text x="${Math.min(W - R - 4, xe - 6)}" y="${Y(gmin) - 5}" text-anchor="end" font-size="12" font-weight="600" fill="#3E9A55">meta ${kgs(gmin)}–${kgs(gmax)} kg</text>`; }
+  for (const c of CYCLES) if (c.end < cy.end) { const xc = X(t(c.end)); g += `<line x1="${xc}" x2="${xc}" y1="${T}" y2="${H - B}" stroke="${mute}" stroke-opacity=".35" stroke-dasharray="2 4"/>`; }
   for (let v = Math.ceil(y0); v <= y1; v++) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${mute}" stroke-opacity=".25"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="${mute}">${v}</text>`;
-  g += `<line x1="${xe}" x2="${xe}" y1="${T}" y2="${H - B}" stroke="${mute}" stroke-dasharray="3 4"/><text x="${xe}" y="${H - 8}" text-anchor="middle" font-size="11" fill="${mute}">12/12</text>`;
+  g += `<line x1="${xe}" x2="${xe}" y1="${T}" y2="${H - B}" stroke="${mute}" stroke-dasharray="3 4"/><text x="${xe}" y="${H - 8}" text-anchor="middle" font-size="11" fill="${mute}">${ddmm(cy.end)}</text>`;
   if (ps.length) g += `<text x="${X(t(ps[0].d))}" y="${H - 8}" font-size="11" fill="${mute}">${ddmm(ps[0].d)}</text>`;
   if (ps.length > 1) g += `<path d="${ps.map((p, i) => (i ? 'L' : 'M') + X(t(p.d)).toFixed(1) + ' ' + Y(p.kg).toFixed(1)).join('')}" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>`;
   ps.forEach((p, i) => {
@@ -1233,8 +1267,8 @@ function renderHoje() {
   let ban = '';
   if (isWeighDay(TODAY)) {
     const got = loggedOn(TODAY);
-    ban = got ? `<div class="banner"><b>Pesagem feita: ${kg2(got.kg)} kg ✓</b>${TODAY === TEST_END ? 'Não te esqueças das 4 fotos: frente, costas, lado direito e lado esquerdo.' : 'Boa! Próxima no sábado, ' + ddmm(nextWeigh()) + '.'}</div>`
-      : `<div class="banner"><b>${TODAY === TEST_END ? 'Último dia do teste' : 'Hoje é dia de te pesares'}</b>De manhã, em jejum, depois de ires à casa de banho.${TODAY === TEST_END ? ' ' + fotos : ''}<br><a class="btn" href="#peso" style="margin-top:10px;background:#6B4E00;color:#fff">Apontar o peso</a></div>`;
+    ban = got ? `<div class="banner"><b>Pesagem feita: ${kg2(got.kg)} kg ✓</b>${isPhotoDay(TODAY) ? 'Não te esqueças das 4 fotos: frente, costas, lado direito e lado esquerdo.' : 'Boa! Próxima no sábado, ' + ddmm(nextWeigh()) + '.'}</div>`
+      : `<div class="banner"><b>${isPhotoDay(TODAY) ? 'Último dia do mês: pesagem e fotos' : 'Hoje é dia de te pesares'}</b>De manhã, em jejum, depois de ires à casa de banho.${isPhotoDay(TODAY) ? ' ' + fotos : ''}<br><a class="btn" href="#peso" style="margin-top:10px;background:#6B4E00;color:#fff">Apontar o peso</a></div>`;
   }
   $('#hojeBanner').innerHTML = ban + comprasBanner();
   if (d) {
