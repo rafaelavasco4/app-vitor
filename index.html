@@ -804,15 +804,16 @@ const clone = v => JSON.parse(JSON.stringify(v));
 
 /* ---------- plano de treino (pesos de referência do PT, atualizados todas as semanas; ele escolhe o peso que usa) ----------
    [nome, nome no Brasil, vídeo do YouTube, séries, descanso, segundos, dica, peso de referência (kg), 1 = peso de cada halter]
-   Os pesos em DAYS valem a partir de 7/12; semanas anteriores têm os pesos que o PT deu nessa semana (REF_WK). */
+   Os pesos em DAYS valem a partir de 14/12; semanas anteriores têm os pesos que o PT deu nessa semana (REF_WK). */
 const yt = id => 'https://www.youtube.com/watch?v=' + id;
 const REF_WK = {
   '2026-11-23': { seg: [35, 10, 30, 25, 7.5, 30, 15], ter: [45, 25, 35, 15, 30, 7.5], qui: [45, 25, 55, 30], sex: [50, 35, 45, 25, 25, 30, 30] },
-  '2026-11-30': { seg: [35, 10, 30, 20, 6, 27, 9], ter: [45, 25, 40, 25, 30, 10], qui: [45, 15, 50, 30], sex: [50, 35, 50, 25, 25, 30, 30] }
+  '2026-11-30': { seg: [35, 10, 30, 20, 6, 27, 9], ter: [45, 25, 40, 25, 30, 10], qui: [45, 15, 50, 30], sex: [50, 35, 50, 25, 25, 30, 30] },
+  '2026-12-07': { seg: [35, 12.5, 35, 25, 5, 30, 10], ter: [50, 25, 45, 25, 30, 12.5], qui: [45, 15, 60, 30], sex: [60, 35, 50, 30, 30, 30, 30] }
 };
 const DAYS = {
   seg: { n: 'Segunda', t: 'Peito, tríceps e ombros', c: '#E8743B', aq: 'Aquecer 6 a 8 minutos na passadeira ou na elíptica.', ex: [
-    ['Chest press em máquina', 'supino máquina', 'rfbmQ1os7E8', '3 × 8–12', '1 min e meio a 2 min', 120, 'Costas apoiadas; descer devagar', 35],
+    ['Chest press em máquina', 'supino máquina', 'rfbmQ1os7E8', '3 × 8–12', '1 min e meio a 2 min', 120, 'Costas apoiadas; descer devagar', 37.5],
     ['Press inclinado com halteres', 'supino inclinado com halteres', 'Ky_JXqloq0w', '3 × 8–12', '1 min e meio', 90, 'Banco pouco inclinado; pés firmes', 12.5, 1],
     ['Pec deck', 'voador', 'zEcIgGm7fxU', '2 × 10–15', '1 min e 15 s', 75, 'Sem perder o controlo', 35],
     ['Press de ombros em máquina', 'desenvolvimento máquina', 'Q7K6DI9R-A8', '3 × 8–12', '1 min e meio', 90, 'Costas apoiadas; não encolher os ombros', 25],
@@ -833,10 +834,10 @@ const DAYS = {
     ['Gémeos na máquina', 'panturrilha na máquina', 'qWHH0We_9r0', '3 × 12–15', '1 min', 60, 'Subir e descer tudo', 30]]},
   sex: { n: 'Sexta', t: 'Corpo inteiro', c: '#7B5CD6', aq: 'Aquecer 6 a 8 minutos na passadeira ou na bicicleta.', ex: [
     ['Prensa de pernas', 'leg press', 'EAibOhu4lAI', '3 × 10–12', '1 min e meio a 2 min', 120, 'Joelhos na direção dos pés; costas apoiadas', 60],
-    ['Chest press em máquina', 'supino máquina', 'rfbmQ1os7E8', '3 × 8–12', '1 min e meio', 90, 'Costas apoiadas', 35],
+    ['Chest press em máquina', 'supino máquina', 'rfbmQ1os7E8', '3 × 8–12', '1 min e meio', 90, 'Costas apoiadas', 37.5],
     ['Lat pulldown', 'puxada frontal', 'VvkmsDP-seQ', '3 × 8–12', '1 min e meio', 90, 'Puxar com os cotovelos', 50],
     ['Remada em T com apoio no peito', 'remada cavalinho com apoio', '1irSxCGkkpY', '2 × 10–12', '1 min e meio', 90, 'Peito apoiado', 30],
-    ['Press de ombros em máquina', 'desenvolvimento máquina', 'Q7K6DI9R-A8', '2 × 10–12', '1 min e 15 s', 75, 'Costas apoiadas', 30],
+    ['Press de ombros em máquina', 'desenvolvimento máquina', 'Q7K6DI9R-A8', '2 × 10–12', '1 min e 15 s', 75, 'Costas apoiadas', 25],
     ['Curl de bíceps no cabo', 'rosca direta na polia', 'zqklqTcOsbo', '2 × 10–15', '1 min', 60, 'Sem balanço', 30],
     ['Tríceps com corda', 'tríceps corda', '7le1JRUUagM', '2 × 10–15', '1 min', 60, 'Braço parado e colado ao corpo; só o antebraço mexe', 30]]}
 };
