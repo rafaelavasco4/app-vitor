@@ -195,8 +195,9 @@ button.pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-widt
 .goal .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);border-radius:99px}
 .goal .lab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
 .fig{position:relative;height:230px;margin-top:6px}
-.evo{margin-top:10px}.evo+.evo{border-top:1px solid var(--line);padding-top:12px}.evo h4{margin:0 0 8px;font-size:17px}
-.evo .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.evo a{display:block;text-decoration:none;border-radius:10px;overflow:hidden;background:var(--soft)}.evo img{display:block;width:100%;height:auto}
+.evo{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}.evo summary{list-style:none;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px}.evo summary::-webkit-details-marker{display:none}
+.evo .ic{font-size:30px;line-height:1}.evo .ic::before{content:'📁'}.evo[open] .ic::before{content:'📂'}.evo summary b{display:block;font-size:17px}.evo summary small{color:var(--mute);font-size:13px}.evo .ch{margin-left:auto;color:var(--mute);font-size:20px;transition:transform .2s}.evo[open] .ch{transform:rotate(90deg)}.evo .g{padding:0 10px 12px}
+.evo .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.evo a{display:block;text-decoration:none;border-radius:10px;overflow:hidden;background:var(--card)}.evo img{display:block;width:100%;height:auto}
 .evo span{display:block;font-size:13px;color:var(--mute);text-align:center;padding:4px 0 2px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .form{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:8px;align-items:end}
@@ -1113,7 +1114,7 @@ function cycleOf(s) {
 const isPhotoDay = s => { const c = cycleOf(s); return !!c && c.end === s; };
 /* Montagens antes/depois aprovadas pela Rafaela (mais recentes primeiro). */
 const EVOLUCAO = [
-  { t: '14/11 a 12/12', dir: 'evolucao/2026-12-12/' }
+  { m: 'Mês 1', t: '14/11 a 12/12', dir: 'evolucao/2026-12-12/' }
 ];
 const POSES = [['frente', 'Frente'], ['lado-esquerdo', 'Lado esquerdo'], ['lado-direito', 'Lado direito'], ['costas', 'Costas']];
 const pesos = () => Object.entries(S.peso).filter(([d, kg]) => /^\d{4}-\d\d-\d\d$/.test(d) && isFinite(kg)).map(([d, kg]) => ({ d, kg: Number(kg) })).sort((a, b) => a.d < b.d ? -1 : 1);
@@ -1165,8 +1166,8 @@ function renderPeso() {
   renderNew(); drawChart();
 }
 function renderFotos() {
-  $('#fotosCard').innerHTML = '<h3 style="margin-bottom:2px">Evolução em fotos</h3><p class="muted small" style="margin:0">Antes e depois, de mês a mês. Toca numa foto para a veres em grande.</p>' +
-    EVOLUCAO.map(e => `<div class="evo"><h4>${e.t}</h4><div class="g">${POSES.map(([f, l]) => `<a href="${e.dir + f}.jpg" target="_blank" rel="noopener"><img src="${e.dir + f}.jpg" alt="${l}: ${e.t}" loading="lazy"><span>${l}</span></a>`).join('')}</div></div>`).join('');
+  $('#fotosCard').innerHTML = '<h3 style="margin-bottom:2px">Evolução em fotos</h3><p class="muted small" style="margin:0">Uma pasta por mês. Toca na pasta para a abrir e numa foto para a veres em grande.</p>' +
+    EVOLUCAO.map(e => `<details class="evo"><summary><span class="ic" aria-hidden="true"></span><span><b>${e.m}</b><small>${e.t} · 4 fotos</small></span><span class="ch" aria-hidden="true">›</span></summary><div class="g">${POSES.map(([f, l]) => `<a href="${e.dir + f}.jpg" target="_blank" rel="noopener"><img src="${e.dir + f}.jpg" alt="${l}: ${e.t}" loading="lazy"><span>${l}</span></a>`).join('')}</div></details>`).join('');
 }
 $('#pNew').addEventListener('submit', ev => {
   ev.preventDefault();
