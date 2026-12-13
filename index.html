@@ -1433,13 +1433,11 @@ ITEMS.forEach(it => {
   it.querySelector('input').addEventListener('change', ev => { put('compras', kB(id), ev.target.checked ? 'c' : null); renderCompras(); });
   /* escrever o número à mão (teclado numérico) */
   const hn = it.querySelector('.hn');
-  hn.addEventListener('focus', () => { try { hn.select(); } catch (e) {} });
+  const hnSave = () => { const t = hn.value.trim().replace(',', '.'), x = t === '' ? 0 : parseFloat(t); if (isNaN(x)) return; const v = Math.max(0, Math.min(999, x)); put('compras', kH(id), v > 0 ? Math.round(v * 10) / 10 : '0'); renderCompras(); };
+  hn.addEventListener('focus', () => setTimeout(() => { try { hn.setSelectionRange(0, hn.value.length); } catch (e) {} }, 0));
   hn.addEventListener('keydown', ev => { if (ev.key === 'Enter') hn.blur(); });
-  hn.addEventListener('change', () => {
-    const t = hn.value.trim().replace(',', '.'), x = parseFloat(t);
-    if (t === '' || isNaN(x)) { renderCompras(); return; }
-    const v = Math.max(0, Math.min(999, x)); put('compras', kH(id), v > 0 ? Math.round(v * 10) / 10 : '0'); renderCompras();
-  });
+  hn.addEventListener('input', () => { hn.value = hn.value.replace(/[^0-9.,]/g, ''); hnSave(); });
+  hn.addEventListener('blur', () => { if (hn.value.trim() === '') hn.value = '0'; hnSave(); });
 });
 
 /* ---------- enviar à Rafaela: imagem pronta (resumo do treino ou da semana) ---------- */
