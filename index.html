@@ -1336,8 +1336,6 @@ function renderHoje() {
       <div>${d.ex.length} exercícios · ${tot} séries</div><div class="meter"><i style="width:${Math.round(done / tot * 100)}%"></i></div>
       <div class="small" style="margin-top:4px">${done ? done + ' de ' + tot + ' séries apontadas' : 'Ainda não começaste'}</div>
       <a class="btn" href="#treino">${done ? 'Continuar treino' : 'Abrir treino'}</a></div>`;
-  } else if (wd === 0) {
-    $('#hojeTreino').innerHTML = `<div class="card today" style="--dc:#55605A"><h3 style="font-size:46px;line-height:1;letter-spacing:1px;margin:6px 0 10px">DESCANSO</h3><div>Se quiseres, faz uma caminhada de 30 a 40 minutos.</div></div>`;
   } else {
     const nk = nextTraining();
     $('#hojeTreino').innerHTML = `<div class="card today" style="--dc:#55605A"><div class="k">Hoje</div><h3>Dia de descanso</h3><div>${esc(w.rest)}</div>
