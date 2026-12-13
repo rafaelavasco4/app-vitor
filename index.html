@@ -52,7 +52,7 @@ p{margin:0 0 8px}
 .btn.full{width:100%}
 .btn.danger{background:#B3261E}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;font-size:12.5px;font-weight:600;color:var(--mute);text-decoration:none;min-height:58px}
 .tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tabs a.on{color:var(--ink)}.tabs a.on svg{stroke:var(--acc);stroke-width:2.3}
@@ -560,53 +560,57 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 .hx-s .hx-t{font-size:24px;color:inherit}
 .ch-bar textarea{height:44px;min-height:0;box-sizing:border-box;line-height:1.35;margin:0;width:auto}
 
-/* v6: doces = catálogo de snacks proteicos */
-.sn{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 14px 16px;overflow:hidden}
-.sn-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+/* v7: doces = catálogo de snacks proteicos (Continente e Pingo Doce) */
+.sn{margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 14px;overflow:hidden}
 .sn-hd b{display:block;font:700 30px/1 'Barlow Condensed',sans-serif}
-.sn-hd small{display:block;font-size:14px;color:var(--mute);margin-top:3px}
-.sn-cnt{flex:none;font-size:12.5px;font-weight:700;color:#C04A85;background:light-dark(#FBE9F2,#3A1F2C);padding:4px 10px;border-radius:99px}
-.sn-rule{margin-top:12px;border-radius:14px;padding:11px 12px;background:light-dark(#FFF4E5,#2E2416);border:1px solid light-dark(#F5DDB8,#4A3A20)}
-.sn-rule p{margin:0;font-size:14.5px;line-height:1.4}.sn-rule .sn-why{margin-top:6px;font-size:13px;color:var(--mute)}
-.sn-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:14px;padding:4px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
-.sn-seg button{border:0;border-radius:11px;padding:9px 6px;background:none;color:var(--mute);font-family:inherit;cursor:pointer;text-align:center}
+.sn-rule{margin:10px 0 0;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.35;background:light-dark(#FFF4E5,#2E2416);border:1px solid light-dark(#F5DDB8,#4A3A20)}
+.sn-store{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.sn-store button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:9px 6px;font:700 16px Barlow,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.sn-store button small{font-size:12px;font-weight:600;color:var(--mute)}
+.sn-store button.ct.on{border-color:#E1251B;background:light-dark(#FDECEB,#3A1A18)}.sn-store button.ct.on,.sn-store button.ct.on small{color:light-dark(#B71C14,#FF8A82)}
+.sn-store button.pd.on{border-color:#1F8A3B;background:light-dark(#E7F4EA,#173322)}.sn-store button.pd.on,.sn-store button.pd.on small{color:light-dark(#17692D,#8FD9A3)}
+.sn-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px;padding:4px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.sn-seg button{border:0;border-radius:11px;padding:8px 6px;background:none;color:var(--mute);font-family:inherit;cursor:pointer;text-align:center}
 .sn-seg button b{display:block;font-size:16px;color:inherit}.sn-seg button small{display:block;font-size:12px;font-weight:600}
 .sn-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.sn-seg button.on small{color:#1E7A45}
 .sn-chips{display:flex;gap:6px;overflow-x:auto;margin:10px -14px 0;padding:0 14px 2px;scrollbar-width:none}
 .sn-chips::-webkit-scrollbar{display:none}
+.sn-chips:empty{display:none}
 .sn-chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 13px;font:600 13.5px Barlow,sans-serif;cursor:pointer}
 .sn-chips button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
-.sn-warn{margin:0;font-size:13.5px;line-height:1.4;padding:10px 12px;border-radius:12px;background:light-dark(#EEF3FF,#18203A)}
-.sn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-.sn-card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
-.sn-im{position:relative;aspect-ratio:1;background:#fff;display:grid;place-items:center;border-bottom:1px solid var(--line)}
-.sn-im img{width:82%;height:82%;object-fit:contain}
-.sn-tag{position:absolute;left:8px;top:8px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px}
-.sn-tag.try{background:#C04A85;color:#fff}
-.sn-bd{padding:9px 10px 10px;display:flex;flex-direction:column;gap:5px;flex:1}
-.sn-br{font-size:11.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
-.sn-nm{font-size:14.5px;line-height:1.2}
-.sn-nu{display:flex;flex-wrap:wrap;gap:4px}
-.sn-nu span{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap}
+.sn-warn{margin:0;font-size:14.5px;font-weight:700;padding:9px 12px;border-radius:12px;background:light-dark(#EEF3FF,#18203A)}
+.sn-tip,.sn-none{margin:0;font-size:14px;padding:9px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+.sn-grid{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.sn-card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
+.sn-im{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;height:250px;background:#fff;border-bottom:1px solid var(--line);padding:8px}
+.sn-im img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+.sn-tag{position:absolute;left:10px;top:10px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:#C04A85;color:#fff}
+.sn-bd{padding:11px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.sn-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.sn-br{display:block;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.sn-nm{display:block;font-size:17px;line-height:1.2}
+.sn-pr{flex:none;text-align:right;display:flex;flex-direction:column}
+.sn-pr b{font:700 26px/1 'Barlow Condensed',sans-serif;white-space:nowrap}.sn-pr b small{font:600 13px Barlow,sans-serif;color:var(--mute);margin-right:4px}
+.sn-pr>small{font-size:12px;color:var(--mute);line-height:1.25;margin-top:3px;max-width:130px}
+.sn-nu{display:flex;flex-wrap:wrap;gap:5px}
+.sn-nu span{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
 .sn-nu .pr{background:var(--okbg);color:var(--okink)}.sn-nu .su{background:var(--soft);color:var(--mute);border:1px solid var(--line)}
-.sn-fl{display:flex;flex-wrap:wrap;gap:3px;flex:1;align-content:flex-start}
-.sn-fl span{font-size:11.5px;line-height:1.25;padding:2px 6px;border-radius:6px;background:var(--soft);color:var(--ink)}
-.sn-fl span.no{text-decoration:line-through;color:var(--mute);opacity:.8}
-.sn-fl span.try{background:light-dark(#FBE9F2,#3A1F2C);color:#C04A85;font-weight:700}
-.sn-pr{display:flex;flex-direction:column;margin-top:2px}
-.sn-pr b{font:700 22px/1.05 'Barlow Condensed',sans-serif}
-.sn-pr small{font-size:11.5px;color:var(--mute);line-height:1.25}
+.sn-fl{display:flex;flex-wrap:wrap;gap:6px}
+.sn-fl a{font-size:13.5px;font-weight:600;line-height:1.2;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);text-decoration:none}
+.sn-fl a i{font-style:normal;color:var(--mute);margin-left:5px}
+.sn-fl a.try{background:light-dark(#FBE9F2,#3A1F2C);border-color:light-dark(#F2C6DB,#5A2E44);color:#C04A85}
 .sn-src{margin:10px 2px 0;font-size:12px;color:var(--mute)}
-.sn-sec{margin-top:20px}.sn-sec b{display:block;font-size:17px}.sn-sec small{display:block;font-size:13.5px;color:var(--mute);margin-top:3px;line-height:1.4}
+.sn-sec{margin-top:20px}.sn-sec b{display:block;font-size:17px}.sn-sec small{display:block;font-size:13.5px;color:var(--mute);margin-top:2px}
 .sn-lite{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.sn-li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:8px 10px 8px 8px}
-.sn-li img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:10px;flex:none}
+.sn-lite:empty{display:none}
+.sn-li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:8px 12px 8px 8px;color:var(--ink);text-decoration:none}
+.sn-li img{width:76px;height:76px;object-fit:contain;background:#fff;border-radius:10px;flex:none}
 .sn-li div{flex:1;min-width:0;display:flex;flex-direction:column}
-.sn-li b{font-size:14.5px;line-height:1.2}.sn-li span{font-size:12.5px;color:var(--mute);line-height:1.3}
-.sn-li i{font-style:normal;font:700 19px 'Barlow Condensed',sans-serif;flex:none}
-.sn-week{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.sn-week li{font-size:14px;font-weight:600;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft)}
+.sn-li b{font-size:15px;line-height:1.2}.sn-li span{font-size:12.5px;color:var(--mute);line-height:1.3}
+.sn-li i{font-style:normal;font:700 20px 'Barlow Condensed',sans-serif;flex:none}
+.sn-week{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sn-week li{font-size:14.5px;font-weight:600;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);text-align:center}
+.sn-week li:last-child:nth-child(odd){grid-column:1/-1}
 /* v5: doces, água, compras */
 .dc2w .dc2{margin:0;border:0;border-radius:0;background:none;padding:0;overflow:visible}
 .dc2w .dc2>*:not(.dc2-row){margin-left:0;margin-right:0}
@@ -734,14 +738,19 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
     </table>
   </div>
 
+</section>
+
+<!-- DOCES -->
+<section class="view" id="v-doces">
   <div class="sn" id="doces">
-    <div class="sn-hd"><div><b>Doces</b><small>Doces que ajudam a ganhar músculo</small></div><span class="sn-cnt" id="snCnt"></span></div>
-    <div class="sn-rule"><p><b>1 por dia</b>, ao lanche ou depois do jantar. Estes <b>não contam</b> como o doce da semana.</p><p class="sn-why">Todos têm <b>15 g de proteína ou mais</b>. Barras: <b>menos de 5 g de açúcar</b>. Iogurtes, pudins e leites: <b>sem açúcar adicionado</b> (o açúcar que aparece é o do próprio leite).</p></div>
+    <div class="sn-hd"><b>Doces</b></div>
+    <p class="sn-rule"><b>1 por dia</b>, ao lanche ou depois do jantar. Não conta como doce da semana.</p>
+    <div class="sn-store" id="snStore"></div>
     <div class="sn-seg" id="snSeg"></div>
     <div class="sn-chips" id="snChips"></div>
     <div class="sn-grid" id="snGrid"></div>
-    <p class="sn-src">Preços e tabelas confirmados no site do Continente a 13/12/2026. Os preços podem mudar.</p>
-    <div class="sn-sec"><b>Opções leves</b><small>Quase sem açúcar. Boas para quando apetece algo doce e já comeste o snack do dia.</small></div>
+    <p class="sn-src">Preços e tabelas vistos nos sites das lojas a 13/12/2026. Toca num sabor para abrir o produto no site.</p>
+    <div class="sn-sec"><b>Opções leves</b><small>Quase sem açúcar, para outros momentos.</small></div>
     <div class="sn-lite" id="snLite"></div>
     <div class="sn-sec"><b>O doce da semana</b><small>Só 1 por semana, depois do almoço ou do jantar.</small></div>
     <ul class="sn-week"><li>Bolo de pastelaria</li><li>Fatia de bolo</li><li>Gelado pequeno</li><li>3 quadrados de chocolate</li><li>Lata de refrigerante</li></ul>
@@ -844,6 +853,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 <nav class="tabs" aria-label="Separadores"><div class="in">
   <a href="#hoje" data-v="hoje"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Hoje</a>
   <a href="#comida" data-v="comida"><svg viewBox="0 0 24 24"><circle cx="13" cy="13" r="7.5"/><circle cx="13" cy="13" r="3.5"/><path d="M3 3.5v5.5M5 3.5v5.5M3 9h2M4 9v11.5"/></svg>Comida</a>
+  <a href="#doces" data-v="doces"><svg viewBox="0 0 24 24"><path d="M5 11h14l-1.6 8.2a1.8 1.8 0 0 1-1.8 1.5H8.4a1.8 1.8 0 0 1-1.8-1.5z"/><path d="M6 11a6 6 0 0 1 12 0"/><path d="M12 5V3.5"/><path d="M9.5 15v3M14.5 15v3"/></svg>Doces</a>
   <a href="#treino" data-v="treino"><svg viewBox="0 0 24 24"><path d="M7 6.5v11M17 6.5v11M4 9v6M20 9v6M7 12h10"/></svg>Treino</a>
   <a href="#compras" data-v="compras"><svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.3 10.3a1.8 1.8 0 0 0 1.8 1.4h7.9a1.8 1.8 0 0 0 1.8-1.4L20.6 8H6.1"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>Compras</a>
   <a href="#peso" data-v="peso"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.3 10.5a4.2 4.2 0 0 1 7.4 0M12 10.8l1.7-2.6"/></svg>Peso</a>
@@ -1004,7 +1014,7 @@ function redrawSafe() {
 }
 
 /* ---------- navegação ---------- */
-const VIEWS = ['hoje', 'comida', 'treino', 'compras', 'peso'];
+const VIEWS = ['hoje', 'comida', 'doces', 'treino', 'compras', 'peso'];
 function route() {
   const h = location.hash.slice(1);
   const v = VIEWS.includes(h) ? h : 'hoje';
@@ -1928,6 +1938,21 @@ async function scOpen() {
   } catch (e) { el.querySelector('.sc-cam').classList.add('off'); msg.textContent = 'Não consegui abrir a câmara. Tira uma foto ao rótulo ou escreve os números.'; }
 }
 const SC_NAO = [[/queijo|cheese|fromage/i, 'queijo'], [/manteiga|butter/i, 'manteiga'], [/banana/i, 'banana'], [/kiwi/i, 'kiwi']];
+function scSnack(p, prot, sug, cats, ing) {
+  const n = p.nutriments || {}, num = v => v === undefined || v === '' || v === null ? null : +v;
+  const q = String(p.quantity || '').replace(',', '.').match(/^\s*(?:(\d+)\s*[x×]\s*)?(\d+(?:\.\d+)?)\s*(g|ml|cl)\b/i);
+  const w = q ? +q[2] * (/cl/i.test(q[3]) ? 10 : 1) : null;
+  const unit = k => { const s = num(n[k + '_serving']); if (s !== null) return s; const h = k === 'proteins' ? prot : sug; return h !== null && w ? h * w / 100 : null; };
+  const pu = unit('proteins'), su = unit('sugars');
+  const name = (p.product_name_pt || p.product_name || '') + ' ' + cats;
+  const dairy = /dair|yogurt|yoghurt|pudding|dessert|milk|lact|iogurte|pudim|mousse|skyr|leite|natilha/i.test(name);
+  const added = /(^|[^a-z])(açúcar|açucar|sugar|sucre|azúcar|xarope|syrup|glucose|frutose|fructose|dextrose)/i.test(ing.replace(/sem (adição de )?açúcar(es)?( adicionados?)?|0 ?% açúcar(es)? adicionados?|no added sugars?/gi, ''));
+  const sweet = dairy || /snack|sweet|chocolate|biscuit|cookie|bar|dessert|candy|confection|cake|ice-cream|wafer|doce|bolacha|barra|gelado/i.test(name);
+  if (pu === null) return { ok: false, sweet, txt: 'Não deu para ver a proteína por unidade. Vê no rótulo: 15 g de proteína ou mais e menos de 5 g de açúcar.' };
+  const okSug = su !== null && (su < 5 || (dairy && !added && su <= 16));
+  if (pu >= 15 && okSug) return { ok: true, sweet, txt: `Serve como snack proteico: ${fmt1(pu)} g de proteína por unidade` };
+  return { ok: false, sweet, txt: pu < 15 ? `Não serve como snack proteico: só ${fmt1(pu)} g de proteína por unidade (precisa de 15 g)` : `Não serve como snack proteico: tem ${su === null ? 'açúcar a mais' : fmt1(su) + ' g de açúcar por unidade'} (precisa de menos de 5 g)` };
+}
 function scVerdict(p) {
   const n = p.nutriments || {}, g = k => { const v = n[k + '_100g']; return v === undefined || v === '' ? null : +v; };
   const prot = g('proteins'), sug = g('sugars'), sat = g('saturated-fat'), salt = g('salt'), kcal = g('energy-kcal');
@@ -1945,6 +1970,11 @@ function scVerdict(p) {
   let v = 'ok';
   if (bad.length) v = (prot !== null && prot >= 20 && (sug === null || sug < 15)) ? 'meh' : 'bad';
   else if (meh.length >= 2 || (meh.length && !good.length)) v = 'meh';
+  /* regra dos snacks proteicos (secção Doces): por unidade, ≥15 g de proteína e <5 g de açúcar;
+     iogurtes, pudins e leites contam se não tiverem açúcar adicionado (o açúcar do leite não conta) */
+  const sn = scSnack(p, prot, sug, cats, ing);
+  if (sn.ok) { v = 'ok'; return { v, prot, sug, sat, kcal, reasons: [sn.txt, ...good].slice(0, 4), nao, snack: true }; }
+  if (sn.sweet) { if (v === 'ok') v = 'meh'; return { v, prot, sug, sat, kcal, reasons: [sn.txt, ...bad, ...meh].slice(0, 4), nao, snack: false }; }
   return { v, prot, sug, sat, kcal, reasons: [...bad, ...meh, ...good].slice(0, 4), nao };
 }
 const fmt1 = x => String(Math.round(x * 10) / 10).replace('.', ',');
@@ -2030,8 +2060,9 @@ function chRender() {
   list.scrollTop = list.scrollHeight;
   chPhotos();
 }
+const CH_DOCES = 'REGRA DOS DOCES (a mais recente, vale mais do que o perfil): o aparelho já não impede doces. Snack proteico: 1 por dia, ao lanche ou depois do jantar, não conta como doce da semana; tem de ter pelo menos 15 g de proteína e menos de 5 g de açúcar por unidade (iogurtes, pudins e leites contam se não tiverem açúcar adicionado). Barras: máximo 1 por dia. Há a lista completa do Continente e Pingo Doce no ícone Doces da app. Ele não gostou do pudim proteico de chocolate. Doce normal: 1 por semana. ';
 function chContext() {
-  try { const mode = fdMode(), d = fdDone(), M = FD[mode]; return `Modo de comida: ${mode}. Refeições já marcadas hoje: ${M.filter(m => d.includes(m.h)).map(m => m.n).join(', ') || 'nenhuma'}. Água hoje: ${Math.round((Number((S.agua || {})[TODAY]) || 0) * 15) / 10} L. Plano de hoje com as trocas dele: ${M.map(m => m.t + ' ' + fdItems(mode, m).map(x => x.n + (x.q ? ' (' + x.q + ')' : '')).join(', ')).join(' | ')}.`; } catch (e) { return ''; }
+  try { const mode = fdMode(), d = fdDone(), M = FD[mode]; return CH_DOCES + `Modo de comida: ${mode}. Refeições já marcadas hoje: ${M.filter(m => d.includes(m.h)).map(m => m.n).join(', ') || 'nenhuma'}. Água hoje: ${Math.round((Number((S.agua || {})[TODAY]) || 0) * 15) / 10} L. Plano de hoje com as trocas dele: ${M.map(m => m.t + ' ' + fdItems(mode, m).map(x => x.n + (x.q ? ' (' + x.q + ')' : '')).join(', ')).join(' | ')}.`; } catch (e) { return CH_DOCES; }
 }
 async function chSend(text, img) {
   text = (text || '').trim(); if ((!text && !img) || chBusy) return;
@@ -2088,70 +2119,85 @@ const hxRest = () => { const t = document.querySelector('#hojeTreino .card.today
 if ($('#hojeTreino')) { new MutationObserver(hxRest).observe($('#hojeTreino'), { childList: true, subtree: true }); hxRest(); }
 
 
-/* ---------- doces: catálogo de snacks proteicos (Continente, confirmado a 13/12/2026) ---------- */
-/* f: [sabor, id da imagem, preço/unidade, açúcar g, marca 'no' = não gostou / 'try' = para experimentar] */
-const SN_IMG = (dw, f) => 'https://www.continente.pt/dw/image/v2/BDVS_PRD/on/demandware.static/-/Sites-col-master-catalog/default/' + dw + '/images/col/' + f.slice(0, 3) + '/' + f + '?sw=280&sh=280';
+/* ---------- doces: catálogo de snacks proteicos (Continente e Pingo Doce, confirmado a 13/12/2026) ---------- */
+/* f: [sabor, preço por unidade, açúcar g, id na loja, 'try' = para experimentar] */
+const SN_HOST = { ct: 'https://www.continente.pt', pd: 'https://www.pingodoce.pt' };
+const SN_STORE = { ct: 'Continente', pd: 'Pingo Doce' };
+const SN_IMG = x => x.s === 'ct' ? 'https://www.continente.pt/dw/image/v2/BDVS_PRD/on/demandware.static/-/Sites-col-master-catalog/default/' + x.img + '?sw=520&sh=520' : 'https://static.pingodoce.pt/dw/image/v2/BLJJ_PRD/on/demandware.static/-/Sites-pingo-doce-master/default/' + x.img + '?sw=520&sh=520';
 const SN = [
-  { t: 'pud', n: 'Pudim +Proteína', b: 'Continente', u: 'pote 200 g', p: 20, img: ['dw30813d0f', '7477484-frente.jpg'], f: [['Caramelo', 0.89, 8.8, 'try'], ['Baunilha', 0.89, 9.8], ['Coco', 0.99, 9.2], ['Avelã', 0.99, 8.8], ['Speculoos', 0.99, 8.8], ['Chocolate', 0.89, 9.4, 'no']] },
-  { t: 'pud', n: 'Mousse +Proteína Chocolate', b: 'Continente', u: 'pote 150 g', p: 15, img: ['dw5b5c1b80', '7757950-frente.jpg'], f: [['Chocolate', 1.15, 4.8]] },
-  { t: 'pud', n: 'Sobremesa +Proteína Duo Choco Cream', b: 'Continente', u: 'pote 170 g', p: 17, img: ['dw6e733925', '7949322-frente.jpg'], f: [['Chocolate e nata', 1.29, 8.2]] },
-  { t: 'pud', n: 'Pudim Proteína', b: 'Ehrmann', u: 'pote 200 g', p: 20, img: ['dw64b3ca95', '7368849-cima.jpg'], f: [['Caramelo', 1.69, 8], ['Baunilha', 1.69, 8], ['Avelã', 1.69, 9], ['Chocolate', 1.69, 8]] },
-  { t: 'pud', n: 'Mousse Proteína', b: 'Ehrmann', u: 'pote 200 g', p: 20, img: ['dw88b1a37f', '7443180-cima.png'], f: [['Baunilha', 1.99, 8], ['Pistácio', 1.99, 8], ['Chocolate', 1.99, 8]] },
-  { t: 'pud', n: 'Pudim Sundae Proteína', b: 'Ehrmann', u: 'pote 200 g', p: 20, img: ['dw93e90cd5', '8909499-frente.jpg'], f: [['Chocolate e caramelo', 2.29, 8], ['Chocolate branco e framboesa', 2.29, 8]] },
-  { t: 'pud', n: 'Pudim Proteico Baunilha', b: 'YoPro', u: 'pote 150 g', p: 15, img: ['dw0352aa66', '8291018-frente.png'], f: [['Baunilha', 1.69, 6.8]] },
-  { t: 'iog', n: 'Iogurte Proteína', b: 'Mimosa', u: '140 g · pack de 2 a 1,69 €', p: 15, img: ['dw3c87c3d6', '7888298-frente.png'], f: [['Stracciatella', 0.84, 3.2], ['Morango e framboesa', 0.84, 3.8], ['Manga e maracujá', 0.84, 4.2]] },
-  { t: 'iog', n: 'Iogurte Proteína', b: 'Lindahls', u: 'pote 160 g', p: 16, img: ['dw397f768d', '7760299-frente.png'], f: [['Framboesa', 1.29, 5.9], ['Morango e lima', 1.29, 5.9], ['Pêssego e maracujá', 1.29, 5.9], ['Limão e cookies', 1.29, 5.9], ['Ananás e coco', 1.29, 6.7]] },
-  { t: 'iog', n: 'Iogurte Proteína', b: 'YoPro', u: 'pote 160 g', p: 15, img: ['dwab64ff00', '7182219-frente.png'], f: [['Baunilha', 1.29, 5], ['Morango', 1.29, 6.4]] },
-  { t: 'iog', n: 'Skyr Coco sem lactose', b: 'Continente Equilíbrio', u: 'pote 150 g', p: 17, img: ['dw0cab3aa3', '7450128-frente.jpg'], f: [['Coco', 0.89, 8.4]] },
-  { t: 'beb', n: 'Leite +Proteína sem lactose', b: 'Continente', u: '250 ml · pack de 3 a 2,79 €', p: 20, img: ['dw272a2136', '8235227-frente.jpg'], f: [['Cacau', 0.93, 11.5], ['Morango', 0.93, 11.8], ['Café', 0.93, 12.3]] },
-  { t: 'beb', n: 'Leite Proteína', b: 'Mimosa', u: '250 ml · pack de 3 a 2,97 €', p: 25, img: ['dw4a4d69cf', '6661374-frente.jpg'], f: [['Cacau', 0.99, 11.8], ['Baunilha', 0.99, 11], ['Morango', 0.99, 10.5], ['Café', 0.99, 11.8]] },
-  { t: 'beb', n: 'Leite Magro Proteína', b: 'YoPro', u: 'garrafa 250 ml', p: 15, img: ['dw1829eecd', '7657315-frente.jpg'], f: [['Chocolate', 1.49, 12.3], ['Baunilha', 1.49, 12.3]] },
-  { t: 'beb', n: 'Bebida High Protein', b: 'Ehrmann', u: 'garrafa 330 ml', p: 35, img: ['dw3212c792', '9020951-frente.jpg'], f: [['Chocolate', 1.99, 13.9], ['Café', 1.99, 13.9]] },
-  { t: 'beb', n: 'Iogurte Líquido +Proteína', b: 'Continente', u: 'garrafa 280 g', p: 20, img: ['dw86a6108c', '7449992-frente.jpg'], f: [['Baunilha', 1.39, 11.2], ['Stracciatella', 1.39, 11.2], ['Café', 1.39, 12], ['Morango', 1.39, 11.2], ['Manga', 1.39, 11.8]] },
-  { t: 'beb', n: 'Iogurte Líquido Skyr Morango', b: 'Continente Equilíbrio', u: 'garrafa 280 g', p: 20, img: ['dw9e5f0f80', '9026146-frente.jpg'], f: [['Morango', 1.49, 11.8]] },
-  { t: 'beb', n: 'Iogurte Líquido Proteína', b: 'Mimosa', u: 'garrafa 250 g', p: 23, img: ['dwb4c5b7ce', '7866705-frente.png'], f: [['Caramelo', 1.69, 12.3], ['Frutos tropicais', 1.69, 12.3]] },
-  { t: 'beb', n: 'Proteína Líquida', b: 'Danone', u: 'garrafa 270 g', p: 16, img: ['dw5f001548', '8041386-frente.jpg'], f: [['Morango', 1.49, 15.1], ['Frutos vermelhos', 1.49, 15.1]] },
-  { t: 'beb', n: 'Proteína Líquida', b: 'YoPro', u: 'garrafa 300 g', p: 25, img: ['dw39fa1ead', '6892400-frente.jpg'], f: [['Baunilha e bolacha', 1.99, 15.3], ['Stracciatella', 1.99, 15.6], ['Morango e framboesa', 1.99, 15.3], ['Mirtilo', 1.99, 15.6], ['Manga', 1.99, 15.6], ['Coco', 1.99, 15.6], ['Pêssego e maracujá', 1.99, 15.6]] },
-  { t: 'beb', n: 'Proteína Líquida', b: 'Lindahls', u: 'garrafa 330 ml', p: 25, img: ['dw6978572e', '7771362-frente.jpg'], f: [['Morango', 2.09, 7.9], ['Frutos tropicais', 2.09, 7.9], ['Melancia e limão', 2.09, 9.6]] },
-  { t: 'bar', n: 'Barra Proteica', b: 'Way Up', u: 'barra 50 g', p: 25, img: ['dw4fb01b3c', '7522768-frente.jpg'], f: [['Chocolate', 1.25, 0.7], ['Bolacha', 1.25, 0.7]] },
-  { t: 'bar', n: 'Barra Proteica Chocolate e Amendoim', b: 'Way Up', u: 'barra 50 g', p: 18, img: ['dwb3380594', '7925709-hero.jpg'], f: [['Chocolate e amendoim', 1.19, 0.8]] },
-  { t: 'bar', n: 'Barra Proteica Caramelo Salgado', b: 'Way Up', u: 'barra 50 g', p: 16, img: ['dw08ffb12e', '8645476-frente.jpg'], f: [['Caramelo salgado', 1.29, 1.9]] },
-  { t: 'bar', n: 'Barra Proteica Chocolate Brownie', b: 'Optimum Nutrition', u: 'barra 65 g', p: 20, img: ['dw492654f4', '8691659-frente.jpg'], f: [['Chocolate brownie', 2.99, 1.8]] },
-  { t: 'bar', n: 'Barra Proteica Chocolate e Amendoim Pretzel', b: 'MyProtein', u: 'barra 60 g', p: 20, img: ['dwfa839312', '7721723-frente.jpg'], f: [['Chocolate e amendoim', 2.06, 1.6]] },
-  { t: 'bar', n: 'Barra Proteica Vegetal Zero', b: 'Bettery', u: 'barra 55 g', p: 15, img: ['dw375c00cc', '8899018-frente.jpg'], f: [['Caramelo', 2.29, 0.1], ['Cookies & cream', 2.29, 0.1], ['Framboesa', 2.29, 0.3]] }
+  {"s":"ct","t":"pud","n":"Pudim +Proteína","b":"Continente","u":"pote 200 g","p":20,"img":"dw30813d0f/images/col/747/7477484-frente.jpg","f":[["Caramelo",0.89,8.8,"7477484","try"],["Baunilha",0.89,9.8,"7477482"],["Coco",0.99,9.2,"8940007"],["Avelã",0.99,8.8,"8940008"],["Speculoos",0.99,8.8,"8940527"],["Chocolate",0.89,9.4,"7477480"]]},
+  {"s":"ct","t":"pud","n":"Mousse +Proteína Chocolate","b":"Continente","u":"pote 150 g","p":15,"img":"dw5b5c1b80/images/col/775/7757950-frente.jpg","f":[["Chocolate",1.15,4.8,"7757950"]]},
+  {"s":"ct","t":"pud","n":"Sobremesa +Proteína Duo Choco Cream","b":"Continente","u":"pote 170 g","p":17,"img":"dw6e733925/images/col/794/7949322-frente.jpg","f":[["Chocolate e nata",1.29,8.2,"7949322"]]},
+  {"s":"ct","t":"pud","n":"Pudim Proteína","b":"Ehrmann","u":"pote 200 g","p":20,"img":"dw64b3ca95/images/col/736/7368849-cima.jpg","f":[["Caramelo",1.69,8.0,"7368849"],["Baunilha",1.69,8.0,"7368848"],["Avelã",1.69,9.0,"7411094"],["Chocolate",1.69,8.0,"7368599"]]},
+  {"s":"ct","t":"pud","n":"Mousse Proteína","b":"Ehrmann","u":"pote 200 g","p":20,"img":"dw88b1a37f/images/col/744/7443180-cima.png","f":[["Baunilha",1.99,8.0,"7443180"],["Pistácio",1.99,8.0,"8113878"],["Chocolate",1.99,8.0,"7443184"]]},
+  {"s":"ct","t":"pud","n":"Pudim Sundae Proteína","b":"Ehrmann","u":"pote 200 g","p":20,"img":"dw93e90cd5/images/col/890/8909499-frente.jpg","f":[["Chocolate e caramelo",2.29,8.0,"8909499"],["Chocolate branco e framboesa",2.29,8.0,"8909518"]]},
+  {"s":"ct","t":"pud","n":"Pudim Proteico Baunilha","b":"YoPro","u":"pote 150 g","p":15,"img":"dw0352aa66/images/col/829/8291018-frente.png","f":[["Baunilha",1.69,6.8,"8291018"]]},
+  {"s":"ct","t":"iog","n":"Iogurte Proteína","b":"Mimosa","u":"140 g · pack de 2 a 1,69 €","p":15,"img":"dw3c87c3d6/images/col/788/7888298-frente.png","f":[["Stracciatella",0.84,3.2,"7888298"],["Morango e framboesa",0.84,3.8,"7888297"],["Manga e maracujá",0.84,4.2,"8190446"]]},
+  {"s":"ct","t":"iog","n":"Iogurte Proteína","b":"Lindahls","u":"pote 160 g","p":16,"img":"dw397f768d/images/col/776/7760299-frente.png","f":[["Framboesa",1.29,5.9,"7760299"],["Morango e lima",1.29,5.9,"7760399"],["Pêssego e maracujá",1.29,5.9,"7760398"],["Limão e cookies",1.29,5.9,"7760400"],["Ananás e coco",1.29,6.7,"8391026"]]},
+  {"s":"ct","t":"iog","n":"Iogurte Proteína","b":"YoPro","u":"pote 160 g","p":15,"img":"dwab64ff00/images/col/718/7182219-frente.png","f":[["Baunilha",1.29,5.0,"7182219"],["Morango",1.29,6.4,"7646228"]]},
+  {"s":"ct","t":"iog","n":"Skyr Coco sem lactose","b":"Continente Equilíbrio","u":"pote 150 g","p":17,"img":"dw0cab3aa3/images/col/745/7450128-frente.jpg","f":[["Coco",0.89,8.4,"7450128"]]},
+  {"s":"ct","t":"beb","n":"Leite +Proteína sem lactose","b":"Continente","u":"250 ml · pack de 3 a 2,79 €","p":20,"img":"dw272a2136/images/col/823/8235227-frente.jpg","f":[["Cacau",0.93,11.5,"8235227"],["Morango",0.93,11.8,"8235342"],["Café",0.93,12.3,"8235346"]]},
+  {"s":"ct","t":"beb","n":"Leite Proteína","b":"Mimosa","u":"250 ml · pack de 3 a 2,97 €","p":25,"img":"dw4a4d69cf/images/col/666/6661374-frente.jpg","f":[["Cacau",0.99,11.8,"6661374"],["Baunilha",0.99,11.0,"8779040"],["Morango",0.99,10.5,"7445893"],["Café",0.99,11.8,"7595234"]]},
+  {"s":"ct","t":"beb","n":"Leite Magro Proteína","b":"YoPro","u":"garrafa 250 ml","p":15,"img":"dw1829eecd/images/col/765/7657315-frente.jpg","f":[["Chocolate",1.49,12.3,"7657315"],["Baunilha",1.49,12.3,"7657317"]]},
+  {"s":"ct","t":"beb","n":"Bebida High Protein","b":"Ehrmann","u":"garrafa 330 ml","p":35,"img":"dw3212c792/images/col/902/9020951-frente.jpg","f":[["Chocolate",1.99,13.9,"9020951"],["Café",1.99,13.9,"9020960"]]},
+  {"s":"ct","t":"beb","n":"Iogurte Líquido +Proteína","b":"Continente","u":"garrafa 280 g","p":20,"img":"dw86a6108c/images/col/744/7449992-frente.jpg","f":[["Baunilha",1.39,11.2,"7449992"],["Stracciatella",1.39,11.2,"8536059"],["Café",1.39,12.0,"7449990"],["Morango",1.39,11.2,"7599431"],["Manga",1.39,11.8,"7981190"]]},
+  {"s":"ct","t":"beb","n":"Iogurte Líquido Skyr Morango","b":"Continente Equilíbrio","u":"garrafa 280 g","p":20,"img":"dw9e5f0f80/images/col/902/9026146-frente.jpg","f":[["Morango",1.49,11.8,"9026146"]]},
+  {"s":"ct","t":"beb","n":"Iogurte Líquido Proteína","b":"Mimosa","u":"garrafa 250 g","p":23,"img":"dwb4c5b7ce/images/col/786/7866705-frente.png","f":[["Caramelo",1.69,12.3,"7866705"],["Frutos tropicais",1.69,12.3,"7866707"]]},
+  {"s":"ct","t":"beb","n":"Proteína Líquida","b":"Danone","u":"garrafa 270 g","p":16,"img":"dw5f001548/images/col/804/8041386-frente.jpg","f":[["Morango",1.49,15.1,"8041386"],["Frutos vermelhos",1.49,15.1,"8141504"]]},
+  {"s":"ct","t":"beb","n":"Proteína Líquida","b":"YoPro","u":"garrafa 300 g","p":25,"img":"dw39fa1ead/images/col/689/6892400-frente.jpg","f":[["Baunilha e bolacha",1.99,15.3,"6892400"],["Stracciatella",1.99,15.6,"7591765"],["Morango e framboesa",1.99,15.3,"6892594"],["Mirtilo",1.99,15.6,"7760402"],["Manga",1.99,15.6,"7383016"],["Coco",1.99,15.6,"7383018"],["Pêssego e maracujá",1.99,15.6,"7591767"]]},
+  {"s":"ct","t":"beb","n":"Proteína Líquida","b":"Lindahls","u":"garrafa 330 ml","p":25,"img":"dw6978572e/images/col/777/7771362-frente.jpg","f":[["Morango",2.09,7.9,"7771362"],["Frutos tropicais",2.09,7.9,"7771366"],["Melancia e limão",2.09,9.6,"7771359"]]},
+  {"s":"ct","t":"bar","n":"Barra Proteica","b":"Way Up","u":"barra 50 g","p":25,"img":"dw4fb01b3c/images/col/752/7522768-frente.jpg","f":[["Chocolate",1.25,0.7,"7522768"],["Bolacha",1.25,0.7,"7522769"]]},
+  {"s":"ct","t":"bar","n":"Barra Proteica Chocolate e Amendoim","b":"Way Up","u":"barra 50 g","p":18,"img":"dwb3380594/images/col/792/7925709-hero.jpg","f":[["Chocolate e amendoim",1.19,0.8,"7925709"]]},
+  {"s":"ct","t":"bar","n":"Barra Proteica Caramelo Salgado","b":"Way Up","u":"barra 50 g","p":16,"img":"dw08ffb12e/images/col/864/8645476-frente.jpg","f":[["Caramelo salgado",1.29,1.9,"8645476"]]},
+  {"s":"ct","t":"bar","n":"Barra Proteica Chocolate Brownie","b":"Optimum Nutrition","u":"barra 65 g","p":20,"img":"dw492654f4/images/col/869/8691659-frente.jpg","f":[["Chocolate brownie",2.99,1.8,"8691659"]]},
+  {"s":"ct","t":"bar","n":"Barra Proteica Chocolate e Amendoim Pretzel","b":"MyProtein","u":"barra 60 g","p":20,"img":"dwfa839312/images/col/772/7721723-frente.jpg","f":[["Chocolate e amendoim",2.06,1.6,"7721723"]]},
+  {"s":"ct","t":"bar","n":"Barra Proteica Vegetal Zero","b":"Bettery","u":"barra 55 g","p":15,"img":"dw375c00cc/images/col/889/8899018-frente.jpg","f":[["Caramelo",2.29,0.1,"8899018"],["Cookies & cream",2.29,0.1,"8899083"],["Framboesa",2.29,0.3,"8899082"]]},
+  {"s":"pd","t":"pud","n":"Pudim Proteico","b":"Go Active","u":"pote 200 g","p":20,"img":"dw8cff88d2/images/medium/945749_c2cbf51ff4ebc1bd8094866fbad97b1f.png","f":[["Caramelo",0.89,8.6,"945749"],["Baunilha",0.89,8.6,"974121"],["Chocolate",0.89,9,"945750"],["Pistácio",0.89,9.6,"1006339"],["Speculoos",0.89,9.2,"1010442"]]},
+  {"s":"pd","t":"pud","n":"Sobremesa Proteica Chocolate e Nata","b":"Go Active","u":"pote 170 g","p":17,"img":"dw8cff88d2/images/medium/986450_1_b427a2490f689910374ec0e92f3b61bf.png","f":[["Chocolate e nata",1.29,8,"986450"]]},
+  {"s":"pd","t":"pud","n":"Pudim Proteico","b":"Ehrmann","u":"pote 200 g","p":20,"img":"dw8cff88d2/images/medium/888298_2092751fe242e6abc2c95e31d99c6713.jpg","f":[["Caramelo",1.89,8,"924326"],["Chocolate",1.89,8,"888298"],["Avelã",1.89,9,"930207"],["Double choc",1.99,8,"957182"]]},
+  {"s":"pd","t":"pud","n":"Mousse Proteica Chocolate","b":"Ehrmann","u":"pote 200 g","p":20,"img":"dw8cff88d2/images/medium/939668_f1ebf762fb23810212bd804195dcdbc2.png","f":[["Chocolate",1.99,8,"939668"]]},
+  {"s":"pd","t":"iog","n":"Iogurte Proteína","b":"Go Active","u":"150 g · pack de 2 a 1,30 €","p":15,"img":"dw8cff88d2/images/medium/986448_f86a934cb11e8949c4feb15598294dbb.png","f":[["Mirtilo",0.65,6.2,"986448"],["Pêssego e maracujá",0.65,6.2,"986449"],["Lima-limão",0.65,6.5,"1012221"],["Goiaba",0.65,4.2,"1012240"],["Ananás e coco",0.65,6.5,"1015744"]]},
+  {"s":"pd","t":"iog","n":"Iogurte Proteína","b":"Mimosa","u":"140 g · pack de 2 a 2,52 €","p":15,"img":"dw8cff88d2/images/medium/968249003_19ae60fc61eda4ed95edc01530465ab7.jpg","f":[["Stracciatella",1.26,3.2,"968249003"],["Morango e framboesa",1.26,3.8,"968249001"]]},
+  {"s":"pd","t":"iog","n":"Iogurte Proteína","b":"YoPro","u":"pote 160 g","p":15,"img":"dw8cff88d2/images/medium/909389_f7d59cc5d476b70598fc6b0873a406fa.png","f":[["Baunilha",1.78,5.3,"909389"],["Morango",1.78,6.4,"969058"]]},
+  {"s":"pd","t":"iog","n":"Iogurte Proteína Pro+","b":"Lindahls","u":"pote 160 g","p":16,"img":"dw8cff88d2/images/medium/959977_08e2aaab5ad04f712f65d27cbad0e16d.png","f":[["Framboesa",2.01,5.9,"959977"],["Morango e lima",2.01,5.9,"960001"],["Pêssego e maracujá",2.01,5.9,"959978"],["Limão e cookies",2.01,5.9,"959979"],["Ananás e coco",2.01,6.7,"991087"]]},
+  {"s":"pd","t":"beb","n":"Iogurte Líquido Proteína","b":"Mimosa","u":"garrafa 250 g","p":23,"img":"dw8cff88d2/images/medium/977501_e8b7983990c313552ab98e38ee289bfe.png","f":[["Caramelo",2.39,12.3,"977501"],["Frutos tropicais",2.39,12.3,"977500"]]},
+  {"s":"pd","t":"beb","n":"Iogurte Líquido Proteína","b":"YoPro","u":"garrafa 300 g","p":25,"img":"dw8cff88d2/images/medium/884783_1f22db895aa3ab82c71306909815e405.png","f":[["Baunilha e cookies",2.69,15.3,"884783"],["Stracciatella",2.69,15.3,"943552"],["Morango e framboesa",2.69,15.3,"884782"],["Mirtilo",2.69,15.6,"959933"],["Manga",2.69,15.6,"923865"],["Coco",2.69,15.3,"923866"],["Pêssego e maracujá",2.69,15.3,"943551"]]},
+  {"s":"pd","t":"beb","n":"Iogurte Líquido Proteína Pro+","b":"Lindahls","u":"garrafa 330 ml","p":25,"img":"dw8cff88d2/images/medium/926772_bb02a4d8c8652044b02b198293e808d5.jpg","f":[["Morango",2.98,7.9,"926772"],["Tropical",2.98,7.9,"903697"],["Melancia",2.98,9.6,"960002"]]},
+  {"s":"pd","t":"bar","n":"Barra 50% Proteína","b":"Go Active","u":"barra 50 g","p":25,"img":"dw8cff88d2/images/medium/976493_aef6379409355bcc68126f7657a47d22.png","f":[["Chocolate",1.45,0.8,"976493"],["Cookies & cream",1.45,1.4,"970369"]]},
+  {"s":"pd","t":"bar","n":"Barra de Proteína Plant Based","b":"Bettery","u":"barra 55 g","p":15,"img":"dw8cff88d2/images/medium/984787_0984382b6f8a01e9be073c485588741e.png","f":[["Caramelo",2.29,0.2,"984787"],["Framboesa",2.29,0.3,"986918"]]}
 ];
-const SN_LITE = [
-  { n: 'Gelatina +Proteína Frutos Vermelhos', b: 'Continente', d: 'Pack de 4 potes · 10 g de proteína e 0 g de açúcar cada', pr: '1,69 €', img: ['dwf6cf0a92', '7407969-hero.jpg'] },
-  { n: 'Gelatina em pó Zero%', b: 'Condi', d: 'Fazes em casa, dá para vários dias · 0 g de açúcar', pr: '2,09 €', img: ['dw9d99d2e8', '5902731-hero.jpg'] },
-  { n: 'Chocolate negro 85%', b: 'Cem Porcento', d: 'Só 2 quadrados de cada vez', pr: '2,69 €', img: ['dwe8163763', '6148708-direito.jpg'] }
-];
-const SN_TYPES = { pud: 'Pudins e mousses', iog: 'Iogurtes', beb: 'Para beber', bar: 'Barras' };
-let snMode = 'mole', snType = 'pud';
+const SN_LITE = [{"s":"ct","id":"7407969","n":"Gelatina +Proteína Frutos Vermelhos","b":"Continente","d":"Pack de 4 · 10 g de proteína e 0 g de açúcar cada","pr":"1,69 €","img":"dwf6cf0a92/images/col/740/7407969-hero.jpg"},{"s":"ct","id":"5902731","n":"Gelatina em pó Zero%","b":"Condi","d":"Fazes em casa · 0 g de açúcar","pr":"2,09 €","img":"dw9d99d2e8/images/col/590/5902731-hero.jpg"},{"s":"ct","id":"6148708","n":"Chocolate negro 85%","b":"Cem Porcento","d":"Só 2 quadrados de cada vez","pr":"2,69 €","img":"dwe8163763/images/col/614/6148708-direito.jpg"},{"s":"pd","id":"982566","n":"Gelatina Proteica Frutos Vermelhos","b":"Go Active","d":"Pack de 4 · 10 g de proteína e 0 g de açúcar cada","pr":"1,75 €","img":"dw8cff88d2/images/medium/982566_d6f2bcc653c44337281bfe9896fb96a4.png"}];
+const SN_TYPES = { pud: 'Pudins e mousses', iog: 'Iogurtes', beb: 'Para beber' };
+let snStore = 'ct', snMode = 'mole', snType = 'pud';
 const snEur = v => v.toFixed(2).replace('.', ',') + ' €';
+const snLink = (s, id) => SN_HOST[s] + (s === 'ct' ? '/produto/p-' : '/home/produtos/p-') + id + '.html';
 function snRender() {
   const seg = document.getElementById('snSeg'); if (!seg) return;
-  const soft = SN.filter(x => x.t !== 'bar'), hard = SN.filter(x => x.t === 'bar');
+  const all = SN.filter(x => x.s === snStore), soft = all.filter(x => x.t !== 'bar'), hard = all.filter(x => x.t === 'bar');
   const nFl = a => a.reduce((s, x) => s + x.f.length, 0);
-  document.getElementById('snCnt').textContent = nFl(SN) + ' opções';
+  if (!soft.some(x => x.t === snType)) snType = (['pud', 'iog', 'beb'].find(k => soft.some(x => x.t === k)) || 'pud');
+  document.getElementById('snStore').innerHTML = ['ct', 'pd'].map(k => `<button type="button" data-sns="${k}" class="${k} ${snStore === k ? 'on' : ''}">${SN_STORE[k]}<small>${nFl(SN.filter(x => x.s === k))} opções</small></button>`).join('');
   seg.innerHTML = `<button type="button" data-sn="mole" class="${snMode === 'mole' ? 'on' : ''}"><b>Moles</b><small>Dá com o aparelho · ${nFl(soft)}</small></button><button type="button" data-sn="dura" class="${snMode === 'dura' ? 'on' : ''}"><b>Barras</b><small>Mais duras · ${nFl(hard)}</small></button>`;
   const chips = document.getElementById('snChips');
-  if (snMode === 'mole') chips.innerHTML = ['pud', 'iog', 'beb'].map(k => `<button type="button" data-snt="${k}" class="${snType === k ? 'on' : ''}">${SN_TYPES[k]} · ${soft.filter(x => x.t === k).reduce((s, x) => s + x.f.length, 0)}</button>`).join('');
-  else chips.innerHTML = '<p class="sn-warn">🦷 Com o aparelho, as barras podem custar a mastigar. Corta em pedaços pequenos ou espera até te sentires à vontade. Máximo 1 barra por dia (têm adoçantes que, em excesso, dão gases).</p>';
+  if (snMode === 'mole') chips.innerHTML = ['pud', 'iog', 'beb'].filter(k => soft.some(x => x.t === k)).map(k => `<button type="button" data-snt="${k}" class="${snType === k ? 'on' : ''}">${SN_TYPES[k]} · ${nFl(soft.filter(x => x.t === k))}</button>`).join('');
+  else chips.innerHTML = hard.length ? '<p class="sn-warn">Máximo 1 barra por dia.</p>' : '';
   let list = snMode === 'mole' ? soft.filter(x => x.t === snType) : hard;
   list = list.slice().sort((a, b) => Math.min(...a.f.map(f => f[1])) - Math.min(...b.f.map(f => f[1])));
-  document.getElementById('snGrid').innerHTML = list.map(x => {
+  const tip = snStore === 'pd' && snMode === 'mole' && snType === 'pud' ? '<p class="sn-tip">Pudins: os do Continente são mais cremosos.</p>' : '';
+  document.getElementById('snGrid').innerHTML = tip + (list.length ? list.map(x => {
     const lo = Math.min(...x.f.map(f => f[1])), hi = Math.max(...x.f.map(f => f[1]));
     const sg = Math.max(...x.f.map(f => f[2]));
-    const tag = x.f.some(f => f[3] === 'try') ? '<span class="sn-tag try">Para experimentar</span>' : '';
-    const fl = x.f.map(f => `<span class="${f[3] === 'no' ? 'no' : f[3] === 'try' ? 'try' : ''}">${esc(f[0])}${f[3] === 'no' ? ' · não gostou' : ''}${f[1] !== lo ? ' ' + snEur(f[1]) : ''}</span>`).join('');
-    return `<div class="sn-card"><div class="sn-im"><img src="${SN_IMG(x.img[0], x.img[1])}" alt="" loading="lazy" decoding="async">${tag}</div><div class="sn-bd"><small class="sn-br">${esc(x.b)}</small><b class="sn-nm">${esc(x.n)}</b><div class="sn-nu"><span class="pr">${x.p} g proteína</span><span class="su">${sg < 1 ? 'menos de 1 g' : 'até ' + Math.round(sg) + ' g'} açúcar</span></div><div class="sn-fl">${fl}</div><div class="sn-pr"><b>${lo === hi ? '' : 'desde '}${snEur(lo)}</b><small>${esc(x.u)}</small></div></div></div>`;
-  }).join('');
+    const tag = x.f.some(f => f[4] === 'try') ? '<span class="sn-tag">Para experimentar</span>' : '';
+    const fl = x.f.map(f => `<a href="${snLink(x.s, f[3])}" target="_blank" rel="noopener" class="${f[4] === 'try' ? 'try' : ''}">${esc(f[0])}${f[1] !== lo ? ' · ' + snEur(f[1]) : ''}<i>↗</i></a>`).join('');
+    return `<div class="sn-card"><a class="sn-im" href="${snLink(x.s, x.f[0][3])}" target="_blank" rel="noopener"><img src="${SN_IMG(x)}" alt="" loading="lazy" decoding="async">${tag}</a><div class="sn-bd"><div class="sn-top"><div><small class="sn-br">${esc(x.b)}</small><b class="sn-nm">${esc(x.n)}</b></div><div class="sn-pr"><b>${lo === hi ? '' : '<small>desde</small>'}${snEur(lo)}</b><small>${esc(x.u)}</small></div></div><div class="sn-nu"><span class="pr">${x.p} g proteína</span><span class="su">${sg < 1 ? 'menos de 1 g' : 'até ' + Math.round(sg) + ' g'} açúcar</span></div><div class="sn-fl">${fl}</div></div></div>`;
+  }).join('') : '<p class="sn-none">Aqui não há nada que cumpra a regra.</p>');
   const lite = document.getElementById('snLite');
-  if (lite && !lite.innerHTML) lite.innerHTML = SN_LITE.map(x => `<div class="sn-li"><img src="${SN_IMG(x.img[0], x.img[1])}" alt="" loading="lazy" decoding="async"><div><small class="sn-br">${esc(x.b)}</small><b>${esc(x.n)}</b><span>${esc(x.d)}</span></div><i>${x.pr}</i></div>`).join('');
+  if (lite) lite.innerHTML = SN_LITE.filter(x => x.s === snStore).map(x => `<a class="sn-li" href="${snLink(x.s, x.id)}" target="_blank" rel="noopener"><img src="${SN_IMG(x)}" alt="" loading="lazy" decoding="async"><div><small class="sn-br">${esc(x.b)}</small><b>${esc(x.n)}</b><span>${esc(x.d)}</span></div><i>${x.pr}</i></a>`).join('');
 }
 document.addEventListener('click', ev => {
-  const a = ev.target.closest('[data-sn]'), t = ev.target.closest('[data-snt]');
-  if (a) { snMode = a.dataset.sn; snType = 'pud'; snRender(); }
+  const st = ev.target.closest('[data-sns]'), a = ev.target.closest('[data-sn]'), t = ev.target.closest('[data-snt]');
+  if (st) { snStore = st.dataset.sns; snMode = 'mole'; snType = 'pud'; snRender(); }
+  else if (a) { snMode = a.dataset.sn; snType = 'pud'; snRender(); }
   else if (t) { snType = t.dataset.snt; snRender(); }
 });
 snRender();
