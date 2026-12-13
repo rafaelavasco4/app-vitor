@@ -171,6 +171,7 @@ button.pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-widt
 .row .p{font-weight:700;white-space:nowrap;flex:none}
 .row input:checked~.x .n{text-decoration:line-through;color:var(--mute)}
 .tot{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0}
+.tot[hidden]{display:none}
 .tot.big{font:700 26px 'Barlow Condensed',sans-serif}
 .prog{font-weight:600;color:var(--mute);margin-bottom:10px}
 .infusion{background:var(--warnbg);color:var(--warnink);border-radius:14px;padding:14px;text-align:center;margin-bottom:12px}
@@ -745,7 +746,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 
   <div class="card">
     <div class="tot big"><span>A gastar esta semana</span><span id="cTot"></span></div>
-    <div class="tot muted small"><span>Lista completa</span><span id="cFull"></span></div>
+    <div class="tot muted small" id="cFullRow"><span>Se não tivesses nada em casa</span><span id="cFull"></span></div>
   </div>
 
   <h2>Saquetas para a água</h2>
@@ -1421,7 +1422,9 @@ function renderCompras() {
     it.querySelector('.q').textContent = q; it.querySelector('.d').textContent = d; it.querySelector('.p').textContent = euro(p);
     need++; tot[it.dataset.s] += p; if (cb.checked) done++;
   });
-  $('#cFull').textContent = euro(ITEMS.reduce((a, it) => a + NEED[it.dataset.id].f(NEED[it.dataset.id].n)[2], 0));
+  /* lista completa = o mesmo cálculo, mas como se não houvesse nada em casa (arredondado a embalagens inteiras, como em cima) */
+  const full = ITEMS.reduce((a, it) => { const c = NEED[it.dataset.id]; return c && c.n > 0 ? a + c.f(Math.ceil(c.n - 1e-9))[2] : a; }, 0);
+  $('#cFull').textContent = euro(full); $('#cFullRow').hidden = Math.abs(full - (tot.pd + tot.ct)) < 0.005;
   $('#tot-pd').textContent = euro(tot.pd); $('#tot-ct').textContent = euro(tot.ct); $('#cTot').textContent = euro(tot.pd + tot.ct);
   $('#cProg').textContent = need === 0 ? 'Tens tudo em casa esta semana!' : done === need ? 'Tudo no carrinho!' : done + ' de ' + need + ' no carrinho';
   try { cmDecor(); } catch (e) {}
