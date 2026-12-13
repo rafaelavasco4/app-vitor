@@ -564,6 +564,16 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 .sn{margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 14px;overflow:hidden}
 .sn-hd b{display:block;font:700 30px/1 'Barlow Condensed',sans-serif}
 .sn-rule{margin:10px 0 0;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.35;background:light-dark(#FFF4E5,#2E2416);border:1px solid light-dark(#F5DDB8,#4A3A20)}
+.sn-store{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.sn-store button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:9px 6px;font:700 16px Barlow,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.sn-store button small{font-size:12px;font-weight:600;color:var(--mute)}
+.sn-store button.ct.on{border-color:#E1251B;background:light-dark(#FDECEB,#3A1A18)}.sn-store button.ct.on,.sn-store button.ct.on small{color:light-dark(#B71C14,#FF8A82)}
+.sn-store button.pd.on{border-color:#1F8A3B;background:light-dark(#E7F4EA,#173322)}.sn-store button.pd.on,.sn-store button.pd.on small{color:light-dark(#17692D,#8FD9A3)}
+.sn-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px;padding:4px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.sn-seg button{border:0;border-radius:11px;padding:8px 6px;background:none;color:var(--mute);font-family:inherit;cursor:pointer;text-align:center}
+.sn-seg button b{display:block;font-size:16px;color:inherit}.sn-seg button small{display:block;font-size:12px;font-weight:600}
+.sn-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sn-none{margin:0;font-size:14px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
 .sn-grid{display:flex;flex-direction:column;gap:12px;margin-top:12px}
 .sn-card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
 .sn-im{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;height:250px;background:#fff;border-bottom:1px solid var(--line);padding:8px}
@@ -582,7 +592,6 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 .sn-fl a{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;line-height:1.2;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);text-decoration:none}
 .sn-fl a .fn{flex:1}.sn-fl a .fs{font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}.sn-fl a .fp{font-weight:700;white-space:nowrap;min-width:52px;text-align:right}
 .sn-fl a i{font-style:normal;color:var(--mute);margin-left:5px}
-.sn-note{margin:8px 0 0;font-size:14px;line-height:1.35;padding:9px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
 .sn-shop{position:absolute;left:10px;top:10px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;color:#fff}.sn-shop.ct{background:#E1251B}.sn-shop.pd{background:#1F8A3B}
 .sn-also{margin:0;font-size:13px;color:var(--mute)}
 .sn-sec+.sn-grid{margin-top:10px}
@@ -725,13 +734,11 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
   <div class="sn" id="doces">
     <div class="sn-hd"><b>Doces</b></div>
     <p class="sn-rule"><b>1 por dia</b>, ao lanche ou depois do jantar. Não conta como doce da semana.</p>
-    <p class="sn-note">O iogurte líquido do lanche faz parte do plano de comida. Não conta aqui.</p>
-    <div class="sn-sec"><b>Moles</b><small>Dá para comer com o aparelho.</small></div>
-    <div class="sn-grid" id="snSoft"></div>
-    <div class="sn-sec"><b>Opções leves</b><small>Moles e com pouco açúcar, mas menos proteína. Podem ser o doce do dia.</small></div>
-    <div class="sn-grid" id="snLite"></div>
-    <div class="sn-sec"><b>Barras</b><small>Mais duras. Máximo 1 barra por dia.</small></div>
-    <div class="sn-grid" id="snHard"></div>
+    <div class="sn-store" id="snStore"></div>
+    <div class="sn-seg" id="snSeg"></div>
+    <div class="sn-grid" id="snGrid"></div>
+    <div id="snLiteBox"><div class="sn-sec"><b>Opções leves</b><small>Pouco açúcar, mas menos proteína. Podem ser o doce do dia.</small></div>
+    <div class="sn-grid" id="snLite"></div></div>
     <p class="sn-src">Preços e tabelas vistos nos sites das lojas a 13/12/2026. Toca na imagem para abrir o produto no site.</p>
     <div class="sn-sec"><b>O doce da semana</b><small>Só 1 por semana, depois do almoço ou do jantar.</small></div>
     <ul class="sn-week"><li>Bolo de pastelaria</li><li>Fatia de bolo</li><li>Gelado pequeno</li><li>3 quadrados de chocolate</li><li>Lata de refrigerante</li></ul>
@@ -2111,11 +2118,13 @@ const SN = [
   {"s":"ct","t":"bar","n":"Barra Proteica Caramelo Salgado","b":"Way Up","u":"barra 50 g","p":16,"img":"dw08ffb12e/images/col/864/8645476-frente.jpg","f":[["Caramelo salgado",1.29,1.9,"8645476"]]},
   {"s":"ct","t":"bar","n":"Barra Proteica Chocolate Brownie","b":"Optimum Nutrition","u":"barra 65 g","p":20,"img":"dw492654f4/images/col/869/8691659-frente.jpg","f":[["Chocolate brownie",2.99,1.8,"8691659"]]},
   {"s":"ct","t":"bar","n":"Barra Proteica Chocolate e Amendoim Pretzel","b":"MyProtein","u":"barra 60 g","p":20,"img":"dwfa839312/images/col/772/7721723-frente.jpg","f":[["Chocolate e amendoim",2.06,1.6,"7721723"]]},
-  {"s":"ct","t":"bar","n":"Barra Proteica Vegetal Zero","b":"Bettery","u":"barra 55 g","p":15,"img":"dw375c00cc/images/col/889/8899018-frente.jpg","f":[["Caramelo",2.29,0.1,"8899018"],["Cookies & cream",2.29,0.1,"8899083"],["Framboesa",2.29,0.3,"8899082"]],"also":"Também no Pingo Doce, a 2,29 €"},
+  {"s":"ct","t":"bar","n":"Barra Proteica Vegetal Zero","b":"Bettery","u":"barra 55 g","p":15,"img":"dw375c00cc/images/col/889/8899018-frente.jpg","f":[["Caramelo",2.29,0.1,"8899018"],["Cookies & cream",2.29,0.1,"8899083"],["Framboesa",2.29,0.3,"8899082"]]},
   {"s":"pd","t":"bar","n":"Barra 50% Proteína","b":"Go Active","u":"barra 50 g","p":25,"img":"dw8cff88d2/images/medium/976493_aef6379409355bcc68126f7657a47d22.png","f":[["Chocolate",1.45,0.8,"976493"],["Cookies & cream",1.45,1.4,"970369"]]},
   {"s":"ct","t":"lev","n":"Gelado Proteína Caramelo Salgado","b":"Continente","u":"500 ml · porção de 55 g","p":6.2,"img":"dwfbf0b264/images/col/802/8020413-frente.jpg","f":[["Caramelo salgado",3.29,1.8,"8020413"]]},
   {"s":"ct","t":"lev","n":"Gelado Proteína Chocolate e Biscoito","b":"Continente","u":"500 ml · porção de 55 g","p":6.6,"img":"dw9763c218/images/col/802/8020412-frente.jpg","f":[["Chocolate e biscoito",2.99,2.6,"8020412"]]},
-  {"s":"ct","t":"lev","n":"Gelatina +Proteína Frutos Vermelhos","b":"Continente","u":"pack de 4","p":10,"img":"dwf6cf0a92/images/col/740/7407969-hero.jpg","f":[["Frutos vermelhos",1.69,0,"7407969"]],"also":"Também no Pingo Doce (Go Active), a 1,75 €"}
+  {"s":"ct","t":"lev","n":"Gelatina +Proteína Frutos Vermelhos","b":"Continente","u":"pack de 4","p":10,"img":"dwf6cf0a92/images/col/740/7407969-hero.jpg","f":[["Frutos vermelhos",1.69,0,"7407969"]]},
+  {"s":"pd","t":"bar","n":"Barra de Proteína Plant Based","b":"Bettery","u":"barra 55 g","p":15,"img":"dw8cff88d2/images/medium/984787_0984382b6f8a01e9be073c485588741e.png","f":[["Caramelo",2.29,0.2,"984787"],["Framboesa",2.29,0.3,"986918"]]},
+  {"s":"pd","t":"lev","n":"Gelatina Proteica Frutos Vermelhos","b":"Go Active","u":"pack de 4","p":10,"img":"dw8cff88d2/images/medium/982566_d6f2bcc653c44337281bfe9896fb96a4.png","f":[["Frutos vermelhos",1.75,0,"982566"]]}
 ];
 const snEur = v => v.toFixed(2).replace('.', ',') + ' €';
 const snLink = (s, id) => SN_HOST[s] + (s === 'ct' ? '/produto/p-' : '/home/produtos/p-') + id + '.html';
@@ -2125,14 +2134,23 @@ function snCard(x) {
   const fl = one ? '' : '<div class="sn-fl">' + x.f.map(f => `<a href="${snLink(x.s, f[3])}" target="_blank" rel="noopener"><span class="fn">${esc(f[0])}</span><span class="fs">${snG(f[2])}</span><span class="fp">${snEur(f[1])}</span><i>↗</i></a>`).join('') + '</div>';
   return `<div class="sn-card"><a class="sn-im" href="${snLink(x.s, x.f[0][3])}" target="_blank" rel="noopener"><img src="${SN_IMG(x)}" alt="" loading="lazy" decoding="async"><span class="sn-shop ${x.s}">${SN_STORE[x.s]}</span></a><div class="sn-bd"><div class="sn-top"><div><small class="sn-br">${esc(x.b)}</small><b class="sn-nm">${esc(x.n)}${one && !x.n.toLowerCase().includes(x.f[0][0].toLowerCase()) ? ' ' + esc(x.f[0][0].toLowerCase()) : ''}</b></div><div class="sn-pr"><b>${lo === hi ? '' : '<small>desde</small>'}${snEur(lo)}</b><small>${esc(x.u)}</small></div></div><div class="sn-nu"><span class="pr">${String(x.p).replace('.', ',')} g proteína</span>${one ? `<span class="su">${snG(x.f[0][2])}</span>` : ''}</div>${fl}${x.also ? `<p class="sn-also">${esc(x.also)}</p>` : ''}</div></div>`;
 }
+let snStore = 'ct', snMode = 'mole';
 function snRender() {
-  const soft = document.getElementById('snSoft'), hard = document.getElementById('snHard'); if (!soft) return;
+  const grid = document.getElementById('snGrid'); if (!grid) return;
   const byPrice = a => a.slice().sort((a, b) => Math.min(...a.f.map(f => f[1])) - Math.min(...b.f.map(f => f[1])));
-  soft.innerHTML = byPrice(SN.filter(x => x.t !== 'bar' && x.t !== 'lev')).map(snCard).join('');
-  hard.innerHTML = byPrice(SN.filter(x => x.t === 'bar')).map(snCard).join('');
-  const lite = document.getElementById('snLite');
-  if (lite) lite.innerHTML = SN.filter(x => x.t === 'lev').map(snCard).join('');
+  const all = SN.filter(x => x.s === snStore), soft = all.filter(x => x.t !== 'bar' && x.t !== 'lev'), lev = all.filter(x => x.t === 'lev'), hard = all.filter(x => x.t === 'bar');
+  document.getElementById('snStore').innerHTML = ['ct', 'pd'].map(k => `<button type="button" data-sns="${k}" class="${k} ${snStore === k ? 'on' : ''}">${SN_STORE[k]}</button>`).join('');
+  document.getElementById('snSeg').innerHTML = `<button type="button" data-sn="mole" class="${snMode === 'mole' ? 'on' : ''}"><b>Moles</b><small>Dá com o aparelho</small></button><button type="button" data-sn="dura" class="${snMode === 'dura' ? 'on' : ''}"><b>Barras</b><small>Máximo 1 por dia</small></button>`;
+  const list = snMode === 'mole' ? soft : hard;
+  grid.innerHTML = list.length ? byPrice(list).map(snCard).join('') : (snMode === 'mole' ? '<p class="sn-none">Aqui não há nenhum mole com 15 g de proteína e menos de 5 g de açúcar. Vê as opções leves.</p>' : '');
+  const box = document.getElementById('snLiteBox'), lite = document.getElementById('snLite');
+  box.hidden = !(snMode === 'mole' && lev.length);
+  lite.innerHTML = byPrice(lev).map(snCard).join('');
 }
+document.addEventListener('click', ev => {
+  const st = ev.target.closest('[data-sns]'), a = ev.target.closest('[data-sn]');
+  if (st) { snStore = st.dataset.sns; snRender(); } else if (a) { snMode = a.dataset.sn; snRender(); }
+});
 snRender();
 
 /* ---------- compras: Em casa / No supermercado ---------- */
