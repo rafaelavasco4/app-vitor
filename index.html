@@ -1580,7 +1580,15 @@ $('#gateForm').addEventListener('submit', async ev => {
   btn.disabled = false; btn.textContent = 'Entrar';
 });
 renderHeader(); renderHoje(); renderTreino(); renderCompras(); renderPeso(); route(); updateSend();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* versão nova logo ao abrir: procura atualização sempre que a app volta ao ecrã e recarrega quando a nova versão entra */
+if ('serviceWorker' in navigator) {
+  const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloaded) { reloaded = true; location.reload(); } });
+}
 /* ---------- questionário de sábado ---------- */
 var QS = (function () { try { return JSON.parse(localStorage.getItem('pv_quest') || '{}') || {}; } catch (e) { return {}; } })();
 var QDRAFT = {};
