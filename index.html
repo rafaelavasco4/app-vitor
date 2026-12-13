@@ -735,11 +735,11 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
     <p class="sn-note">O iogurte líquido do lanche faz parte do plano de comida. Não conta aqui.</p>
     <div class="sn-sec"><b>Moles</b><small>Dá para comer com o aparelho.</small></div>
     <div class="sn-grid" id="snSoft"></div>
+    <div class="sn-sec"><b>Opções leves</b><small>Pouco açúcar, mas menos proteína. Podem ser o doce do dia.</small></div>
+    <div class="sn-lite" id="snLite"></div>
     <div class="sn-sec"><b>Barras</b><small>Mais duras. Máximo 1 barra por dia.</small></div>
     <div class="sn-grid" id="snHard"></div>
     <p class="sn-src">Preços e tabelas vistos nos sites das lojas a 13/12/2026. Toca na imagem para abrir o produto no site.</p>
-    <div class="sn-sec"><b>Opções leves</b><small>Quase sem açúcar, para outros momentos.</small></div>
-    <div class="sn-lite" id="snLite"></div>
     <div class="sn-sec"><b>O doce da semana</b><small>Só 1 por semana, depois do almoço ou do jantar.</small></div>
     <ul class="sn-week"><li>Bolo de pastelaria</li><li>Fatia de bolo</li><li>Gelado pequeno</li><li>3 quadrados de chocolate</li><li>Lata de refrigerante</li></ul>
     <div class="dc2-help"><b>Na dúvida se podes comer?</b><p>Aponta a câmara ao código de barras ou tira uma foto ao rótulo, e a app diz-te logo se serve. Também podes perguntar ao Tiago.</p>
@@ -2113,17 +2113,15 @@ const SN_STORE = { ct: 'Continente', pd: 'Pingo Doce' };
 const SN_IMG = x => x.s === 'ct' ? 'https://www.continente.pt/dw/image/v2/BDVS_PRD/on/demandware.static/-/Sites-col-master-catalog/default/' + x.img + '?sw=520&sh=520' : 'https://static.pingodoce.pt/dw/image/v2/BLJJ_PRD/on/demandware.static/-/Sites-pingo-doce-master/default/' + x.img + '?sw=520&sh=520';
 const SN = [
   {"s":"ct","t":"pud","n":"Mousse +Proteína Chocolate","b":"Continente","u":"pote 150 g","p":15,"img":"dw5b5c1b80/images/col/775/7757950-frente.jpg","f":[["Chocolate",1.15,4.8,"7757950"]]},
-  {"s":"ct","t":"iog","n":"Iogurte Proteína","b":"Mimosa","u":"140 g · pack de 2 a 1,69 €","p":15,"img":"dw3c87c3d6/images/col/788/7888298-frente.png","f":[["Stracciatella",0.84,3.2,"7888298"],["Morango e framboesa",0.84,3.8,"7888297"],["Manga e maracujá",0.84,4.2,"8190446"]],"also":"Também no Pingo Doce, a 1,26 €"},
   {"s":"ct","t":"bar","n":"Barra Proteica","b":"Way Up","u":"barra 50 g","p":25,"img":"dw4fb01b3c/images/col/752/7522768-frente.jpg","f":[["Chocolate",1.25,0.7,"7522768"],["Bolacha",1.25,0.7,"7522769"]]},
   {"s":"ct","t":"bar","n":"Barra Proteica Chocolate e Amendoim","b":"Way Up","u":"barra 50 g","p":18,"img":"dwb3380594/images/col/792/7925709-hero.jpg","f":[["Chocolate e amendoim",1.19,0.8,"7925709"]]},
   {"s":"ct","t":"bar","n":"Barra Proteica Caramelo Salgado","b":"Way Up","u":"barra 50 g","p":16,"img":"dw08ffb12e/images/col/864/8645476-frente.jpg","f":[["Caramelo salgado",1.29,1.9,"8645476"]]},
   {"s":"ct","t":"bar","n":"Barra Proteica Chocolate Brownie","b":"Optimum Nutrition","u":"barra 65 g","p":20,"img":"dw492654f4/images/col/869/8691659-frente.jpg","f":[["Chocolate brownie",2.99,1.8,"8691659"]]},
   {"s":"ct","t":"bar","n":"Barra Proteica Chocolate e Amendoim Pretzel","b":"MyProtein","u":"barra 60 g","p":20,"img":"dwfa839312/images/col/772/7721723-frente.jpg","f":[["Chocolate e amendoim",2.06,1.6,"7721723"]]},
   {"s":"ct","t":"bar","n":"Barra Proteica Vegetal Zero","b":"Bettery","u":"barra 55 g","p":15,"img":"dw375c00cc/images/col/889/8899018-frente.jpg","f":[["Caramelo",2.29,0.1,"8899018"],["Cookies & cream",2.29,0.1,"8899083"],["Framboesa",2.29,0.3,"8899082"]],"also":"Também no Pingo Doce, a 2,29 €"},
-  {"s":"pd","t":"iog","n":"Iogurte Proteína","b":"Go Active","u":"150 g · pack de 2 a 1,30 €","p":15,"img":"dw8cff88d2/images/large/1012240_9347150ad93e911775b7e6a718894982.png","f":[["Goiaba",0.65,4.2,"1012240"]]},
   {"s":"pd","t":"bar","n":"Barra 50% Proteína","b":"Go Active","u":"barra 50 g","p":25,"img":"dw8cff88d2/images/medium/976493_aef6379409355bcc68126f7657a47d22.png","f":[["Chocolate",1.45,0.8,"976493"],["Cookies & cream",1.45,1.4,"970369"]]}
 ];
-const SN_LITE = [{"s":"ct","id":"7407969","n":"Gelatina +Proteína Frutos Vermelhos","b":"Continente","d":"Pack de 4 · 10 g de proteína e 0 g de açúcar cada","pr":"1,69 €","img":"dwf6cf0a92/images/col/740/7407969-hero.jpg"},{"s":"ct","id":"5902731","n":"Gelatina em pó Zero%","b":"Condi","d":"Fazes em casa · 0 g de açúcar","pr":"2,09 €","img":"dw9d99d2e8/images/col/590/5902731-hero.jpg"},{"s":"ct","id":"6148708","n":"Chocolate negro 85%","b":"Cem Porcento","d":"Só 2 quadrados de cada vez","pr":"2,69 €","img":"dwe8163763/images/col/614/6148708-direito.jpg"},{"s":"pd","id":"982566","n":"Gelatina Proteica Frutos Vermelhos","b":"Go Active","d":"Pack de 4 · 10 g de proteína e 0 g de açúcar cada","pr":"1,75 €","img":"dw8cff88d2/images/medium/982566_d6f2bcc653c44337281bfe9896fb96a4.png"}];
+const SN_LITE = [{"s":"ct","id":"8020413","n":"Gelado Proteína Caramelo Salgado","b":"Continente","d":"500 ml · por 100 g: 11 g de proteína e 3,3 g de açúcar · 1 taça pequena","pr":"3,29 €","img":"dwfbf0b264/images/col/802/8020413-frente.jpg"},{"s":"ct","id":"8020412","n":"Gelado Proteína Biscoito","b":"Continente","d":"500 ml · por 100 g: 12 g de proteína e 4,8 g de açúcar · 1 taça pequena","pr":"2,99 €","img":"dw9763c218/images/col/802/8020412-frente.jpg"},{"s":"ct","id":"7407969","n":"Gelatina +Proteína Frutos Vermelhos","b":"Continente","d":"Pack de 4 · 10 g de proteína e 0 g de açúcar cada","pr":"1,69 €","img":"dwf6cf0a92/images/col/740/7407969-hero.jpg"},{"s":"ct","id":"5902731","n":"Gelatina em pó Zero%","b":"Condi","d":"Fazes em casa · 0 g de açúcar","pr":"2,09 €","img":"dw9d99d2e8/images/col/590/5902731-hero.jpg"},{"s":"ct","id":"6148708","n":"Chocolate negro 85%","b":"Cem Porcento","d":"Só 2 quadrados de cada vez","pr":"2,69 €","img":"dwe8163763/images/col/614/6148708-direito.jpg"},{"s":"pd","id":"982566","n":"Gelatina Proteica Frutos Vermelhos","b":"Go Active","d":"Pack de 4 · 10 g de proteína e 0 g de açúcar cada","pr":"1,75 €","img":"dw8cff88d2/images/medium/982566_d6f2bcc653c44337281bfe9896fb96a4.png"}];
 const snEur = v => v.toFixed(2).replace('.', ',') + ' €';
 const snLink = (s, id) => SN_HOST[s] + (s === 'ct' ? '/produto/p-' : '/home/produtos/p-') + id + '.html';
 const snG = v => String(v).replace('.', ',') + ' g açúcar';
