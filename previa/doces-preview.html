@@ -691,7 +691,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
     <div class="dc2-help"><b>Na dúvida se podes comer?</b><p>Aponta a câmara ao código de barras ou tira uma foto ao rótulo, e a app diz-te logo se serve. Também podes perguntar ao Tiago.</p>
       <div class="dc2-btns"><button type="button" data-hx="scan">📷 Ler o rótulo</button><button type="button" data-hx="chat">💬 Perguntar ao Tiago</button></div></div>
   </div>
-</section></main><script>const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);const SN_HOST = { ct: 'https://www.continente.pt', pd: 'https://www.pingodoce.pt' };
+</section></main><script>var esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);const SN_HOST = { ct: 'https://www.continente.pt', pd: 'https://www.pingodoce.pt' };
 const SN_STORE = { ct: 'Continente', pd: 'Pingo Doce' };
 const SN_IMG = x => x.s === 'ct' ? 'https://www.continente.pt/dw/image/v2/BDVS_PRD/on/demandware.static/-/Sites-col-master-catalog/default/' + x.img + '?sw=520&sh=520' : 'https://static.pingodoce.pt/dw/image/v2/BLJJ_PRD/on/demandware.static/-/Sites-pingo-doce-master/default/' + x.img + '?sw=520&sh=520';
 const SN = [
@@ -740,4 +740,8 @@ function snRender() {
 }
 document.addEventListener('click', ev => {
   const st = ev.target.closest('[data-sns]'), a = ev.target.closest('[data-sn]');
-  if (st) { snStore = st.dataset.sns; snRender();</script></body></html>
+  if (st) { snStore = st.dataset.sns; snRender(); } else if (a) { snMode = a.dataset.sn; snRender(); }
+});
+snRender();
+
+</script></body></html>
