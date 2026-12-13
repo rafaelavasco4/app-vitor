@@ -564,11 +564,14 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 .sn{margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 14px;overflow:hidden}
 .sn-hd b{display:block;font:700 30px/1 'Barlow Condensed',sans-serif}
 .sn-rule{margin:10px 0 0;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.35;background:light-dark(#FFF4E5,#2E2416);border:1px solid light-dark(#F5DDB8,#4A3A20)}
-.sn-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:14px;padding:4px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.sn-seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:14px;padding:4px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
 .sn-seg button{border:0;border-radius:11px;padding:8px 6px;background:none;color:var(--mute);font-family:inherit;cursor:pointer;text-align:center}
 .sn-seg button b{display:block;font-size:16px;color:inherit}.sn-seg button small{display:block;font-size:12px;font-weight:600}
 .sn-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .sn-none{margin:0;font-size:14px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+.sn-only{margin:10px 0 0;font-size:14.5px;line-height:1.35;padding:9px 12px;border-radius:12px;background:light-dark(#FDECEB,#3A1A18);border:1px solid light-dark(#F6C9C6,#5A2A27)}
+.sn-hint{margin:8px 2px 0;font-size:13.5px;color:var(--mute)}
+.sn-hint+.sn-grid{margin-top:8px}
 .sn-grid{display:flex;flex-direction:column;gap:12px;margin-top:12px}
 .sn-card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
 .sn-im{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;height:250px;background:#fff;border-bottom:1px solid var(--line);padding:8px}
@@ -729,10 +732,10 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
   <div class="sn" id="doces">
     <div class="sn-hd"><b>Doces</b></div>
     <p class="sn-rule"><b>1 por dia</b>, ao lanche ou depois do jantar. Não conta como doce da semana.</p>
+    <p class="sn-only">Só há no <b>Continente</b>. No Pingo Doce não há nada que cumpra a regra.</p>
     <div class="sn-seg" id="snSeg"></div>
+    <p class="sn-hint" id="snHint"></p>
     <div class="sn-grid" id="snGrid"></div>
-    <div id="snLiteBox"><div class="sn-sec"><b>Opções leves</b><small>Pouco açúcar, mas menos proteína. Podem ser o doce do dia.</small></div>
-    <div class="sn-grid" id="snLite"></div></div>
     <p class="sn-src">Preços e tabelas vistos no site do Continente a 13/12/2026. Toca na imagem para abrir o produto no site.</p>
     <div class="sn-sec"><b>O doce da semana</b><small>Só 1 por semana, depois do almoço ou do jantar.</small></div>
     <ul class="sn-week"><li>Bolo de pastelaria</li><li>Fatia de bolo</li><li>Gelado pequeno</li><li>3 quadrados de chocolate</li><li>Lata de refrigerante</li></ul>
@@ -2129,13 +2132,12 @@ let snMode = 'mole';
 function snRender() {
   const grid = document.getElementById('snGrid'); if (!grid) return;
   const byPrice = a => a.slice().sort((a, b) => Math.min(...a.f.map(f => f[1])) - Math.min(...b.f.map(f => f[1])));
-  const all = SN, soft = all.filter(x => x.t !== 'bar' && x.t !== 'lev'), lev = all.filter(x => x.t === 'lev'), hard = all.filter(x => x.t === 'bar');
-  document.getElementById('snSeg').innerHTML = `<button type="button" data-sn="mole" class="${snMode === 'mole' ? 'on' : ''}"><b>Moles</b><small>Dá com o aparelho</small></button><button type="button" data-sn="dura" class="${snMode === 'dura' ? 'on' : ''}"><b>Barras</b><small>Máximo 1 por dia</small></button>`;
-  const list = snMode === 'mole' ? soft : hard;
-  grid.innerHTML = list.length ? byPrice(list).map(snCard).join('') : (snMode === 'mole' ? '<p class="sn-none">Aqui não há nenhum mole com 15 g de proteína e menos de 5 g de açúcar. Vê as opções leves.</p>' : '');
-  const box = document.getElementById('snLiteBox'), lite = document.getElementById('snLite');
-  box.hidden = !(snMode === 'mole' && lev.length);
-  lite.innerHTML = byPrice(lev).map(snCard).join('');
+  const hint = { mole: 'Dá para comer com o aparelho.', lev: 'Pouco açúcar, mas menos proteína. Também podem ser o doce do dia.', dura: 'Mais duras. Máximo 1 barra por dia.' };
+  const tab = (k, t) => `<button type="button" data-sn="${k}" class="${snMode === k ? 'on' : ''}"><b>${t}</b></button>`;
+  document.getElementById('snSeg').innerHTML = tab('mole', 'Moles') + tab('lev', 'Leves') + tab('dura', 'Barras');
+  document.getElementById('snHint').textContent = hint[snMode];
+  const list = SN.filter(x => snMode === 'dura' ? x.t === 'bar' : snMode === 'lev' ? x.t === 'lev' : x.t !== 'bar' && x.t !== 'lev');
+  grid.innerHTML = byPrice(list).map(snCard).join('');
 }
 document.addEventListener('click', ev => {
   const a = ev.target.closest('[data-sn]'); if (a) { snMode = a.dataset.sn; snRender(); }
