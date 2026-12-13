@@ -65,6 +65,11 @@ p{margin:0 0 8px}
 .meter i{display:block;height:100%;background:#fff;border-radius:99px}
 .banner{background:var(--warnbg);color:var(--warnink);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:500}
 .banner b{display:block;font-size:17px}
+.shopstrip{display:flex;align-items:center;gap:10px;background:light-dark(#E3F2E7,#1D3626);color:light-dark(#1F5A33,#CFEBD7);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.shopstrip .si{font-size:20px}
+.shopstrip .st{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.shopstrip .st small{font-size:13px;opacity:.85}
+.shopstrip a{flex:none;background:#2F7A4C;color:#fff;font-weight:700;font-size:14px;text-decoration:none;padding:9px 12px;border-radius:10px}
 .banner.shop{background:light-dark(#E3F2E7,#1D3626);color:light-dark(#1F5A33,#CFEBD7)}
 .bottles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .bottle{display:flex;align-items:center;gap:10px;min-height:76px;border-radius:14px;border:1px solid var(--line);background:var(--soft);padding:8px 12px;cursor:pointer;text-align:left}
@@ -654,7 +659,6 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 
 <!-- HOJE -->
 <section class="view" id="v-hoje">
-  <div id="hojeTreino"></div>
   <div id="hojeBanner"></div>
   <div id="hx"></div>
   <div class="card wcard">
@@ -662,6 +666,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
     <p class="muted small" id="aguaTxt">Mínimo 2 L por dia. Meta: 3 L.</p>
     <div class="bottles" id="bottles"></div>
   </div>
+  <div id="hojeTreino"></div>
   <div id="hxActs"></div>
   <div class="card next" id="hojeMeal"></div>
   <div id="avisos"></div>
@@ -746,8 +751,8 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
     <div class="it2" data-s="ct" data-id="ct-saq" data-p="5.98"><label class="row"><input type="checkbox" data-c="ct-saq"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="x"><span class="n">Saquetas para a água<span class="q">2 caixas</span></span><span class="d" style="display:block">Prozis H2O Infusion (vê em baixo)</span></span><span class="p">5,98 €</span></label><div class="home"><span class="hl">Em casa</span><input class="hn" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="0" aria-label="Quantos tens em casa"><span class="hu"></span></div></div>
   </div>
 
-  <div class="card">
-    <div class="tot big"><span>A gastar esta semana</span><span id="cTot"></span></div>
+  <div class="card" id="cFullCard">
+    <div class="tot big" style="display:none"><span>A gastar esta semana</span><span id="cTot"></span></div>
     <div class="tot muted small" id="cFullRow"><span>Se não tivesses nada em casa</span><span id="cFull"></span></div>
   </div>
 
@@ -1378,22 +1383,22 @@ const pl = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 const NEED = {
   'pd-ovos': { n: 30, u: ['ovo', 'ovos'], f: k => { let best = null; for (let g = Math.floor(k / 24); g <= Math.floor(k / 24); g++) { const s = Math.max(0, Math.ceil((k - 24 * g) / 6)), p = g * 6.49 + s * 1.79; if (!best || p < best.p - 1e-9) best = { g, s, p }; }
       const parts = []; if (best.g) parts.push(pl(best.g, 'caixa de 24 (6,49 €)', 'caixas de 24 (6,49 € cada)')); if (best.s) parts.push(pl(best.s, 'caixa de 6 (1,79 €)', 'caixas de 6 (1,79 € cada)'));
-      return [pl(k, 'ovo', 'ovos'), 'Ovos de Solo Classe M: ' + parts.join(' + '), best.p]; } },
-  'pd-pao': { n: 1, u: ['pacote', 'pacotes'], f: k => [pl(k, 'pacote', 'pacotes'), 'Pão de Forma Branco com Côdea Pingo Doce 600 g', k * 1.09] },
+      return [pl(k, 'ovo', 'ovos'), 'Classe M: ' + parts.join(' + '), best.p]; } },
+  'pd-pao': { n: 1, u: ['pacote', 'pacotes'], f: k => [pl(k, 'pacote', 'pacotes'), 'Branco com côdea, 600 g', k * 1.09] },
   'pd-wraps': { n: 14, u: ['wrap', 'wraps'], f: k => { const p = Math.ceil(k / 8); return [pl(p, 'pacote de 8', 'pacotes de 8'), 'Tortilhas Wrap Pingo Doce, 1,09 € o pacote', p * 1.09]; } },
   'pd-atum': { n: 7, u: ['lata', 'latas'], f: k => [pl(k, 'lata', 'latas'), 'Atum Posta ao Natural Pingo Doce, 0,94 € cada', k * 0.94] },
   'pd-macas': { n: 28, u: ['maçã', 'maçãs'], f: k => { const s = Math.floor(k / 9), l = k % 9, parts = [];
       if (s) parts.push(pl(s, 'saco de 1,5 kg', 'sacos de 1,5 kg')); if (l) parts.push(pl(l, 'solta', 'soltas'));
-      return [pl(k, 'maçã', 'maçãs'), 'Maçã Gala (cada saco de 1,5 kg tem cerca de 9): ' + parts.join(' + '), s * 2.49 + l * 0.29]; } },
+      return [pl(k, 'maçã', 'maçãs'), 'Gala: ' + parts.join(' + '), s * 2.49 + l * 0.29]; } },
   'pd-leite': { n: 2.1, u: ['litro', 'litros'], f: k => [pl(k, 'litro', 'litros'), 'Leite UHT Meio Gordo Pingo Doce, 0,85 € cada', k * 0.85] },
-  'pd-peras': { n: 0, u: ['pera', 'peras'], f: k => { const s = Math.ceil(k / 6); return [pl(k, 'pera', 'peras'), 'Pera Rocha embalada 1 kg (cerca de 6), 1,89 € o saco: ' + pl(s, 'saco', 'sacos'), s * 1.89]; } },
+  'pd-peras': { n: 0, u: ['pera', 'peras'], f: k => { const s = Math.ceil(k / 6); return [pl(k, 'pera', 'peras'), 'Rocha: ' + pl(s, 'saco de 1 kg', 'sacos de 1 kg') + ', 1,89 € cada', s * 1.89]; } },
   'pd-laranjas': { n: 0, u: ['laranja', 'laranjas'], f: k => [pl(k, 'laranja', 'laranjas'), 'Laranja a granel, cerca de 0,47 € cada', k * 0.47] },
-  'pd-tang': { n: 0, u: ['tangerina', 'tangerinas'], f: k => { const s = Math.ceil(k / 7); return [pl(k, 'tangerina', 'tangerinas'), 'Mandarina embalada 1 kg (cerca de 7), 2,29 € o saco: ' + pl(s, 'saco', 'sacos'), s * 2.29]; } },
-  'pd-melao': { n: 0, u: ['fatia', 'fatias'], f: k => { const s = Math.ceil(k / 10); return [pl(s, 'melão', 'melões'), 'Melão Amarelo, dá cerca de 10 fatias, cerca de 7,30 € cada', s * 7.3]; } },
-  'pd-uvas': { n: 0, u: ['dose', 'doses'], f: k => { const s = Math.ceil(k / 4); return [pl(s, 'caixa', 'caixas'), 'Uva Branca 700 g (dá 4 doses), 4,49 € a caixa', s * 4.49]; } },
-  'pd-aveia': { n: 0, u: ['dose', 'doses'], f: k => { const s = Math.ceil(k / 10); return [pl(s, 'pacote', 'pacotes'), 'Flocos de Aveia Jerónimos 400 g (10 doses de 40 g), 1,29 €', s * 1.29]; } },
+  'pd-tang': { n: 0, u: ['tangerina', 'tangerinas'], f: k => { const s = Math.ceil(k / 7); return [pl(k, 'tangerina', 'tangerinas'), pl(s, 'saco de 1 kg', 'sacos de 1 kg') + ', 2,29 € cada', s * 2.29]; } },
+  'pd-melao': { n: 0, u: ['fatia', 'fatias'], f: k => { const s = Math.ceil(k / 10); return [pl(s, 'melão', 'melões'), 'Melão amarelo, cerca de 7,30 € cada', s * 7.3]; } },
+  'pd-uvas': { n: 0, u: ['dose', 'doses'], f: k => { const s = Math.ceil(k / 4); return [pl(s, 'caixa', 'caixas'), 'Uva branca 700 g, 4,49 € a caixa', s * 4.49]; } },
+  'pd-aveia': { n: 0, u: ['dose', 'doses'], f: k => { const s = Math.ceil(k / 10); return [pl(s, 'pacote', 'pacotes'), 'Flocos Jerónimos 400 g, 1,29 €', s * 1.29]; } },
   'pd-paomist': { n: 0, u: ['pão', 'pães'], f: k => [pl(k, 'pão', 'pães'), 'Pão de Mistura Trigo e Centeio 100 g, 0,25 € cada', k * 0.25] },
-  'pd-fiambre': { n: 0, u: ['fatia', 'fatias'], f: k => { const s = Math.ceil(k / 8); return [pl(s, 'pacote', 'pacotes'), 'Fiambre Peito de Peru Campofrio 120 g (cerca de 8 fatias), 2,99 €', s * 2.99]; } },
+  'pd-fiambre': { n: 0, u: ['fatia', 'fatias'], f: k => { const s = Math.ceil(k / 8); return [pl(s, 'pacote', 'pacotes'), 'Campofrio 120 g, 2,99 €', s * 2.99]; } },
   'pd-skyr': { n: 0, u: ['iogurte', 'iogurtes'], f: k => [pl(k, 'iogurte', 'iogurtes'), 'Iogurte Skyr Natural Go Active, 0,65 € cada', k * 0.65] },
   'ct-iog': { n: 7, u: ['iogurte', 'iogurtes'], f: k => [String(k), '+Proteína Stracciatella Continente, 1,39 € cada', k * 1.39] },
   'ct-saq': { n: 2, u: ['caixa', 'caixas'], f: k => [pl(k, 'caixa', 'caixas'), 'Prozis H2O Infusion, 2,99 € cada (vê em baixo)', k * 2.99] }
@@ -1423,7 +1428,7 @@ function renderCompras() {
   });
   /* lista completa = o mesmo cálculo, mas como se não houvesse nada em casa (arredondado a embalagens inteiras, como em cima) */
   const full = ITEMS.reduce((a, it) => { const c = NEED[it.dataset.id]; return c && c.n > 0 ? a + c.f(Math.ceil(c.n - 1e-9))[2] : a; }, 0);
-  $('#cFull').textContent = euro(full); $('#cFullRow').hidden = Math.abs(full - (tot.pd + tot.ct)) < 0.005;
+  $('#cFull').textContent = euro(full); $('#cFullRow').hidden = $('#cFullCard').hidden = Math.abs(full - (tot.pd + tot.ct)) < 0.005;
   $('#tot-pd').textContent = euro(tot.pd); $('#tot-ct').textContent = euro(tot.ct); $('#cTot').textContent = euro(tot.pd + tot.ct);
   $('#cProg').textContent = need === 0 ? 'Tens tudo em casa esta semana!' : done === need ? 'Tudo no carrinho!' : done + ' de ' + need + ' no carrinho';
   try { cmDecor(); } catch (e) {}
@@ -1641,14 +1646,13 @@ document.addEventListener('submit', ev => {
 function comprasBanner() {
   try {
     const wd = parseIso(TODAY).getDay();
-    if (wd === 6) return '<div class="banner shop"><b>🛒 Amanhã é dia de compras</b>As compras são sempre ao domingo, depois do trabalho.</div>';
+    const strip = (t, sub, btn) => '<div class="shopstrip"><span class="si">🛒</span><span class="st"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (btn ? '<a href="#compras">' + btn + '</a>' : '') + '</div>';
+    if (wd === 6) return strip('Amanhã é dia de compras', 'Domingo, depois do trabalho', '');
     if (wd !== 0) return '';
     const ids = ITEMS.map(el => el.dataset.id).filter(id => NEED[id] && atHome(id) < NEED[id].n);
     const got = ids.filter(id => bought(id)).length;
-    if (ids.length && got === ids.length) return '<div class="banner shop"><b>Compras feitas ✓</b>Tens tudo até domingo que vem. Para a semana, as compras voltam a ser ao domingo, depois do trabalho.</div>';
-    return '<div class="banner shop"><b>🛒 Hoje é dia de compras</b>As compras são sempre ao domingo, depois do trabalho. Antes de ires, marca na app o que já tens em casa.' +
-      (got ? '<br><span style="font-weight:700">Já tens ' + got + ' de ' + ids.length + ' no carrinho.</span>' : '') +
-      '<br><a class="btn" href="#compras" style="margin-top:10px;background:#2F7A4C;color:#fff">Ver a lista de compras</a></div>';
+    if (ids.length && got === ids.length) return strip('Compras feitas ✓', 'Tens tudo até domingo que vem', '');
+    return strip('Hoje é dia de compras', got ? got + ' de ' + ids.length + ' no carrinho' : 'Antes de ires, aponta o que tens em casa', 'Ver lista');
   } catch (e) { return ''; }
 }
 window.addEventListener('hashchange', () => { if (location.hash === '#hoje') { try { renderHoje(); } catch (e) {} } });
