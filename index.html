@@ -723,6 +723,36 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 .wcard #aguaTxt.party{display:block;margin:2px 0 0;padding:0;background:none;color:#fff;font-size:13px;font-weight:700}
 .wcard #aguaTxt.party .em{font-size:15px;margin-right:4px}
 .tc.rest h3{font-size:23px}
+/* hoje, segunda a sexta: mais espaço, água em destaque */
+.aw-l{display:none}
+#v-hoje.wk #hojeTreino .card.today.tc{padding:16px 18px;border-radius:24px;margin-bottom:10px}
+#v-hoje.wk .tc .k{font-size:13.5px}
+#v-hoje.wk .tc h3{font-size:31px;margin-top:4px}
+#v-hoje.wk .tc-go{padding:12px 18px;font-size:16px}
+#v-hoje.wk .tc.today{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center}
+#v-hoje.wk .tc-top{display:contents}
+#v-hoje.wk .tc-tx{grid-column:1/-1}
+#v-hoje.wk .tc-pr{grid-row:2;grid-column:1;margin-top:12px}
+#v-hoje.wk .tc-go{grid-row:2;grid-column:2;margin-top:12px}
+#v-hoje.wk .tc-pr .meter{height:8px}
+#v-hoje.wk #hx .hx-next{padding:8px;border-radius:22px;margin-bottom:10px}
+#v-hoje.wk #hx .hx-np{width:68px;height:68px;border-radius:16px}
+#v-hoje.wk #hx .hx-nt b{font-size:19px}
+#v-hoje.wk .wcard{padding:14px 16px 16px!important;border-radius:24px!important;margin-bottom:10px;position:relative}
+#v-hoje.wk .wcard h3{display:block;font-size:24px}
+#v-hoje.wk .wcard #aguaTxt{display:block;margin:0;font-size:13.5px;line-height:1.35;padding-right:64px}
+#v-hoje.wk .aw-l{display:flex;flex-direction:column;align-items:flex-end;position:absolute;top:12px;right:16px;line-height:1}
+#v-hoje.wk .aw-l b{font:700 42px/1 'Barlow Condensed',sans-serif}
+#v-hoje.wk .aw-l small{font-size:13px;opacity:.85;margin-top:2px}
+#v-hoje.wk .wcard .bottles.x2{margin-top:12px;gap:10px}
+#v-hoje.wk .wcard .bopt{flex-direction:column;gap:2px;padding:10px 8px;border-radius:16px;min-height:0}
+#v-hoje.wk .wcard .bopt .bics{height:42px;gap:6px}
+#v-hoje.wk .wcard .bopt .bsv{width:21px;height:42px}
+#v-hoje.wk .wcard .bopt b{font-size:22px}
+#v-hoje.wk .wcard .bopt small{font-size:11px}
+#v-hoje.wk .wcard .bopt .ck{top:10px;right:10px;transform:none;width:22px;height:22px;line-height:22px}
+#v-hoje.wk .wcard #aguaTxt.party{font-size:15px}
+#v-hoje.wk #hxActs .hx-a{border-radius:18px}
 </style>
 </head>
 <body>
@@ -746,7 +776,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
   <div id="hojeTreino"></div>
   <div id="hx"></div>
   <div class="card wcard">
-    <h3>💧 Água de hoje</h3>
+    <span class="aw-l" id="aguaL"></span><h3>💧 Água de hoje</h3>
     <p class="muted small" id="aguaTxt">Mínimo 2 L por dia. Meta: 3 L.</p>
     <div class="bottles" id="bottles"></div>
   </div>
@@ -1422,6 +1452,7 @@ document.addEventListener('click', async ev => {
 function renderHoje() {
   renderAvisos();
   const wd = now.getDay(), w = WEEK[wd], d = DAYS[w.k];
+  $('#v-hoje').classList.toggle('wk', wd >= 1 && wd <= 5);
   let ban = '';
   if (isWeighDay(TODAY)) {
     const got = loggedOn(TODAY);
@@ -1440,6 +1471,7 @@ function renderHoje() {
       <div class="small" style="margin-top:2px;opacity:.85">Próximo treino: ${esc(DAYS[nk].n.toLowerCase())}, ${esc(DAYS[nk].t.toLowerCase())}.</div></div>`;
   }
   const b = Number(S.agua[TODAY]) || 0;
+  const al = $('#aguaL'); if (al) al.innerHTML = `<b>${Math.round(b * 1.5)} L</b><small>de 3 L</small>`;
   const at = $('#aguaTxt');
   if (b >= 2) { at.className = 'party' + (justDone ? ' pop' : ''); at.innerHTML = '<span class="em">🎉</span><span>Parabéns! Bebeste os 3 litros de água hoje.</span>'; }
   else { at.className = 'muted small'; at.textContent = b >= 1 ? '2 L: mínimo cumprido ✓ Se conseguires, chega aos 3 L.' : 'Mínimo 2 L por dia. Meta: 3 L.'; }
