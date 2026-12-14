@@ -56,6 +56,7 @@ p{margin:0 0 8px}
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;font-size:12.5px;font-weight:600;color:var(--mute);text-decoration:none;min-height:58px}
 .tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tabs a.on{color:var(--ink)}.tabs a.on svg{stroke:var(--acc);stroke-width:2.3}
+body.noshop .tabs a[data-v=compras]{display:none}body.noshop .tabs .in{grid-template-columns:repeat(5,minmax(0,1fr))}
 /* hoje */
 .today{border:0;color:#fff;background:var(--dc,#55605A);padding:18px}
 .today .k{font-size:14px;font-weight:600;opacity:.9}
@@ -1080,9 +1081,17 @@ function redrawSafe() {
 
 /* ---------- navegação ---------- */
 const VIEWS = ['hoje', 'comida', 'doces', 'treino', 'compras', 'peso'];
+/* Compras só aparecem ao domingo, das 00:00 à meia-noite (hora de Portugal) */
+function isShopDay() { try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', weekday: 'short' }).format(new Date()) === 'Sun'; } catch (e) { return new Date().getDay() === 0; } }
+function applyShopDay() {
+  const on = isShopDay();
+  document.body.classList.toggle('noshop', !on);
+  if (!on && location.hash === '#compras') route();
+}
 function route() {
   const h = location.hash.slice(1);
-  const v = VIEWS.includes(h) ? h : 'hoje';
+  if (h === 'compras' && !isShopDay()) history.replaceState(null, '', '#hoje');
+  const v = VIEWS.includes(h) && !(h === 'compras' && !isShopDay()) ? h : 'hoje';
   for (const x of VIEWS) $('#v-' + x).classList.toggle('on', x === v);
   document.querySelectorAll('.tabs a').forEach(a => { const on = a.dataset.v === v; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   window.scrollTo(0, 0);
@@ -1706,6 +1715,7 @@ $('#gateForm').addEventListener('submit', async ev => {
   btn.disabled = false; btn.textContent = 'Entrar';
 });
 renderHeader(); renderHoje(); renderTreino(); renderCompras(); renderPeso(); route(); updateSend();
+applyShopDay(); setInterval(applyShopDay, 30000); document.addEventListener('visibilitychange', () => { if (!document.hidden) applyShopDay(); });
 /* versão nova logo ao abrir: procura atualização sempre que a app volta ao ecrã e recarrega quando a nova versão entra */
 if ('serviceWorker' in navigator) {
   const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
