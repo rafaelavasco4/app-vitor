@@ -1,5 +1,5 @@
 // App do Vitor: funciona sem internet e mostra o aviso de sábado.
-const CACHE = 'vitor-v7';
+const CACHE = 'vitor-v8';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -11,7 +11,7 @@ self.addEventListener('activate', e => {
 // Primeiro tenta a internet SEM cache do telemóvel (para a versão nova aparecer logo); sem internet usa a cópia guardada.
 self.addEventListener('fetch', e => {
   const r = e.request;
-  if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin) return;
+  if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin || /\.mp4$/.test(new URL(r.url).pathname)) return;
   e.respondWith(
     fetch(r.mode === 'navigate' ? new Request(r.url, { cache: 'no-store', credentials: 'same-origin' }) : new Request(r, { cache: 'no-store' })).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); return res; })
       .catch(() => caches.match(r, { ignoreSearch: true }).then(m => m || caches.match('./index.html')))
