@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Teste · Vê antes de começar</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3F2EE,#101412);--card:light-dark(#FFFFFF,#1A201D);--ink:light-dark(#17201B,#E9EDE9);--mute:light-dark(#5F6661,#9BA49E);--line:light-dark(#E2E0D9,#2A322E);--acc:#3E9A55;--no:#D9483B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 16px}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.ex b{flex:1;font-size:16px}
+.btn{border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:15px;padding:11px 14px;cursor:pointer}
+#pl{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:9}
+#pl.on{display:flex}
+#bar{height:56px;margin-top:env(safe-area-inset-top);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px;letter-spacing:.5px;background:var(--no);transition:background .3s}
+#bar.sim{background:var(--acc)}
+#stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#vid{max-width:100%;max-height:100%}
+#yt{position:absolute;inset:0;display:none}
+#yt.on{display:block}
+#yt iframe{width:100%;height:100%;border:0}
+#cap{position:absolute;left:0;right:0;bottom:0;padding:12px 16px;background:rgba(0,0,0,.7);color:#fff;font-weight:700;font-size:18px;text-align:center;display:none}
+#cap.on{display:block}
+#foot{display:flex;gap:10px;padding:12px 16px calc(env(safe-area-inset-bottom) + 12px)}
+#foot button{flex:1}
+.ghost{background:#2b2b2b}
+#tap{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5)}
+#tap.on{display:flex}
+</style>
+</head>
+<body>
+<h1>Vê antes de começar</h1>
+<p class="sub">Página de teste (só para a Rafaela aprovar). Carrega em “Ver” num exercício.</p>
+<div id="list"></div>
+
+<div id="pl">
+  <div id="bar">ASSIM NÃO</div>
+  <div id="stage">
+    <video id="vid" playsinline muted preload="auto"></video>
+    <div id="yt"><div id="ytp"></div></div>
+    <div id="cap"></div>
+    <div id="tap"><button class="btn" id="tapb">▶ Ver como se faz</button></div>
+  </div>
+  <div id="foot">
+    <button class="btn ghost" id="again">↺ Ver outra vez</button>
+    <button class="btn" id="close">Fechar</button>
+  </div>
+</div>
+
+<script>
+const EX=[
+ {n:'Voador (pec deck)',f:'voador.mp4',yt:'zEcIgGm7fxU',s:31,e:50,c:'Braços só até ficarem ao lado do corpo, cabeça encostada'},
+ {n:'Elevação lateral',f:'elevacao.mp4',yt:'gURBTU9VSJg',s:85,e:97,c:'Cotovelos um bocadinho dobrados, sobe até aos ombros'},
+ {n:'Tríceps na corda',f:'corda.mp4',yt:'7le1JRUUagM',s:9,e:26,c:'Cotovelos colados ao corpo, as mãos só sobem até ao peito'},
+ {n:'Tríceps acima da cabeça',f:'acima.mp4',yt:'lkEoFfNyzkk',s:40,e:54,c:'Costas direitas, estica o braço todo lá em cima'}
+];
+const $=s=>document.querySelector(s);
+$('#list').innerHTML=EX.map((x,i)=>`<div class="ex"><b>${x.n}</b><button class="btn" data-i="${i}">▶ Ver</button></div>`).join('');
+let cur=null,yp=null,apiReady=false;
+const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
+window.onYouTubeIframeAPIReady=()=>{apiReady=true};
+const vid=$('#vid');
+function showNo(){
+  $('#bar').textContent='ASSIM NÃO';$('#bar').classList.remove('sim');
+  $('#yt').classList.remove('on');$('#cap').classList.remove('on');$('#tap').classList.remove('on');
+  if(yp){try{yp.stopVideo()}catch(e){}}
+  vid.style.display='';vid.src=cur.f;vid.currentTime=0;vid.play().catch(()=>{});
+}
+function showSim(){
+  vid.pause();vid.style.display='none';
+  $('#bar').textContent='ASSIM SIM';$('#bar').classList.add('sim');
+  $('#cap').textContent=cur.c;$('#cap').classList.add('on');
+  $('#yt').classList.add('on');
+  const vars={start:cur.s,end:cur.e,autoplay:1,mute:1,playsinline:1,rel:0,controls:0,modestbranding:1};
+  if(yp){yp.loadVideoById({videoId:cur.yt,startSeconds:cur.s,endSeconds:cur.e});yp.mute();return}
+  if(!apiReady){setTimeout(showSim,300);return}
+  yp=new YT.Player('ytp',{videoId:cur.yt,playerVars:vars,events:{
+    onReady:e=>{e.target.mute();e.target.playVideo();setTimeout(()=>{if(yp.getPlayerState()!==1)$('#tap').classList.add('on')},1500)},
+    onStateChange:e=>{if(e.data===1)$('#tap').classList.remove('on')}
+  }});
+}
+vid.addEventListener('ended',showSim);
+$('#tapb').onclick=()=>{$('#tap').classList.remove('on');yp&&yp.playVideo()};
+$('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=EX[+b.dataset.i];$('#pl').classList.add('on');showNo()};
+$('#again').onclick=showNo;
+$('#close').onclick=()=>{vid.pause();if(yp){try{yp.stopVideo()}catch(e){}}$('#pl').classList.remove('on')};
+</script>
+</body>
+</html>
