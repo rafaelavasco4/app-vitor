@@ -154,6 +154,10 @@ input{font:inherit;color:inherit}
 .sh:not(.on){visibility:hidden;transition:transform .42s cubic-bezier(.2,.9,.2,1),visibility 0s .42s}
 .sh.on{transform:none}
 .grab{width:40px;height:5px;border-radius:99px;background:#3a3f46;margin:0 auto 14px}
+.shx{position:absolute;left:14px;top:14px;z-index:2;display:flex;align-items:center;gap:2px;padding:8px 12px 8px 8px;border-radius:99px;background:var(--card2);border:1px solid var(--line);font-size:14px;font-weight:700;color:#c9ced4;transition:transform .15s}
+.shx:active{transform:scale(.92)}
+.shx svg{width:18px;height:18px}
+.sh h3{padding:0 70px}
 .sh h3{margin:0 0 4px;font-size:20px;font-weight:800;letter-spacing:-.02em;text-align:center}
 .sh .sub{text-align:center;color:var(--mute);font-size:13px;margin-bottom:8px}
 .amt{text-align:center;font-size:52px;font-weight:800;letter-spacing:-.04em;margin:8px 0 2px;line-height:1.1}
@@ -368,10 +372,11 @@ function linha(m) {
 }
 
 /* ecrã de uma pessoa */
-function abrir(id) { aberto = id; detalhe(id); $('#det').classList.add('on'); $('#det').scrollTop = 0; $('#fab').style.display = 'none'; }
-function fechar() { aberto = null; $('#det').classList.remove('on'); $('#fab').style.display = ''; }
+function abrir(id) { if (!aberto) history.pushState({ c: 'det' }, ''); aberto = id; detalhe(id); $('#det').classList.add('on'); $('#det').scrollTop = 0; $('#fab').style.display = 'none'; }
+function fechar() { if (aberto) history.back(); }
+function esconderDet() { aberto = null; $('#det').classList.remove('on'); $('#fab').style.display = ''; }
 function detalhe(id, refresh) {
-  const p = pessoa(id); if (!p) { fechar(); return; }
+  const p = pessoa(id); if (!p) { esconderDet(); return; }
   const c = conta(id), R = 96, L = 2 * Math.PI * R;
   const [g1, g2] = cor(p);
   const tl = [...c.ms].sort((a, b) => (b.d || '0').localeCompare(a.d || '0') || b.id - a.id);
@@ -420,12 +425,16 @@ function detalhe(id, refresh) {
 /* folhas */
 function folha(html, depois) {
   const sh = $('#sh');
-  sh.innerHTML = '<div class="grab"></div>' + html;
+  sh.innerHTML = '<div class="grab"></div><button class="shx" aria-label="Voltar">' + ICO.back + 'Voltar</button>' + html;
+  sh.querySelector('.shx').onclick = () => { vib(); fecharFolha(); };
   sh.style.transform = '';
+  if (!sh.classList.contains('on')) history.pushState({ c: 'folha' }, '');
   $('#bk').classList.add('on'); sh.classList.add('on');
   if (depois) depois(sh);
 }
-function fecharFolha() { $('#bk').classList.remove('on'); $('#sh').classList.remove('on'); }
+function esconderFolha() { $('#bk').classList.remove('on'); $('#sh').classList.remove('on'); }
+function fecharFolha() { if ($('#sh').classList.contains('on')) history.back(); }
+window.addEventListener('popstate', () => { if ($('#sh').classList.contains('on')) esconderFolha(); else if (aberto) esconderDet(); });
 $('#bk').onclick = fecharFolha;
 { let y0 = null, dy = 0; const sh = $('#sh');
   sh.addEventListener('touchstart', e => { y0 = (sh.scrollTop <= 0 && e.target.closest('.grab, h3, .sub, .amt')) ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
@@ -570,7 +579,7 @@ function folhaOpcoes(id) {
       vib(); const s = sh.querySelector('#o3 span');
       if (!sure) { sure = true; s.textContent = 'Toca outra vez para apagar tudo'; return; }
       s.textContent = 'A apagar…';
-      try { await guardar('apagar_pessoa', { id }); fecharFolha(); fechar(); aviso(p.nome + ' foi apagado'); } catch (e) { s.textContent = 'Sem internet. Tentar outra vez'; }
+      try { await guardar('apagar_pessoa', { id }); esconderFolha(); esconderDet(); history.go(-2); aviso(p.nome + ' foi apagado'); } catch (e) { s.textContent = 'Sem internet. Tentar outra vez'; }
     };
   });
 }
