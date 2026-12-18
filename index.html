@@ -302,6 +302,14 @@ textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid var(--l
 .plan .pk span{display:block;font-size:13px;color:var(--mute);font-weight:600;line-height:1.2}
 .plan .pk b{display:block;font:700 36px/1 'Barlow Condensed',sans-serif;white-space:nowrap;margin:2px 0}
 .tot.big span:last-child{white-space:nowrap}
+.tecsum{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.tecsum h4{margin:0 0 6px;font-size:16px}
+.tecsum .tr{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
+.tecsum .tr:first-of-type{border-top:0}.tecsum .tr>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tecsum .ok{color:#1E8A47;font-weight:700;white-space:nowrap}.tecsum .ko{color:#C62E22;font-weight:700;white-space:nowrap}
+.tectag{display:inline-block;margin-top:10px;border-radius:999px;padding:5px 11px;font-size:13.5px;font-weight:700;background:light-dark(#FDECEA,#3A1D1A);color:light-dark(#8E2A20,#FFB4AB)}
+.tecwin{margin-top:10px;background:linear-gradient(135deg,#1F9D55,#0E5E35);color:#fff;border-radius:14px;padding:12px 14px}
+.tecwin b{font-size:19px;display:block}.tecwin span{font-size:14px;opacity:.9}
 .tecb{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:10px;border:0;border-radius:14px;background:#D9483B;color:#fff;font-weight:700;font-size:16px;padding:8px 14px;cursor:pointer;text-align:left}
 .tecb .pi{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;flex:none;font-size:13px}
 .tecb small{display:block;font-weight:500;font-size:13px;opacity:.9}
@@ -965,6 +973,54 @@ const clone = v => JSON.parse(JSON.stringify(v));
 const yt = id => 'https://www.youtube.com/watch?v=' + id;
 // Vídeos de correção de técnica (o Vitor a fazer + como deve ser), por dia e n.º do exercício.
 const TEC = { seg: { 2: 'tecnica/2026-12-14/voador.mp4', 4: 'tecnica/2026-12-14/elevacao.mp4', 5: 'tecnica/2026-12-14/corda.mp4', 6: 'tecnica/2026-12-14/acima.mp4' }, ter: { 0: 'tecnica/2026-12-15/puxada.mp4', 1: 'tecnica/2026-12-15/remada-t.mp4', 2: 'tecnica/2026-12-15/remada-baixa.mp4', 4: 'tecnica/2026-12-15/curl-cabo.mp4', 5: 'tecnica/2026-12-15/curl-halteres.mp4' }, qui: { 0: 'tecnica/2026-12-17/extensora.mp4', 3: 'tecnica/2026-12-17/gemeos.mp4' }, sex: { 2: 'tecnica/2026-12-15/puxada.mp4', 3: 'tecnica/2026-12-15/remada-t.mp4', 5: 'tecnica/2026-12-15/curl-cabo.mp4', 6: 'tecnica/2026-12-14/corda.mp4' } };
+// Estado da técnica por exercício (pelo nome), decidido pelo PT depois de rever os vídeos.
+// s: 'ok' (técnica certa) | 'corrigir' (desde = dia em que a correção entrou na app) | 'corrigido' (desde, ate = dia em que ficou certo)
+const TECN = {
+  'Chest press em máquina': { s: 'ok' },
+  'Press inclinado com halteres': { s: 'ok' },
+  'Press de ombros em máquina': { s: 'ok' },
+  'Prensa de pernas': { s: 'ok' },
+  'Pec deck': { s: 'corrigir', desde: '2026-12-15' },
+  'Elevação lateral': { s: 'corrigir', desde: '2026-12-15' },
+  'Tríceps com corda': { s: 'corrigir', desde: '2026-12-15' },
+  'Extensão de tríceps acima da cabeça no cabo': { s: 'corrigir', desde: '2026-12-15' },
+  'Lat pulldown com pega neutra': { s: 'corrigir', desde: '2026-12-17' },
+  'Lat pulldown': { s: 'corrigido', desde: '2026-12-17', ate: '2026-12-18' },
+  'Remada em T com apoio no peito': { s: 'corrigir', desde: '2026-12-17' },
+  'Remada baixa sentada': { s: 'corrigir', desde: '2026-12-17' },
+  'Curl de bíceps no cabo': { s: 'corrigir', desde: '2026-12-17' },
+  'Curl inclinado com halteres': { s: 'corrigir', desde: '2026-12-17' },
+  'Cadeira extensora': { s: 'corrigir', desde: '2026-12-18' },
+  'Gémeos na máquina': { s: 'corrigir', desde: '2026-12-18' }
+};
+// Quantas vezes fez o exercício (com séries apontadas) entre duas datas (inclusive), em qualquer dia da semana.
+function tecVezes(nome, de, ate) {
+  let n = 0;
+  for (const k in S.treinos) {
+    if (!SESS_RE.test(k)) continue;
+    const dt = k.slice(0, 10); if (dt < de || dt > ate) continue;
+    const d = DAYS[k.slice(11)], s = sessionOf(k); if (!d || !s) continue;
+    d.ex.forEach((e, i) => { if (e[0] === nome && sets(s.x[i]).some(a => a[1])) n++; });
+  }
+  return n;
+}
+// N.ª vez desde a correção, para o treino do dia dt: as vezes antes desse dia + esta.
+const tecVez = (nome, t, dt) => { const dl = parseIso(dt); dl.setDate(dl.getDate() - 1); return tecVezes(nome, t.desde, iso(dl)) + 1; };
+const tecWinRecent = (t, dt) => t.s === 'corrigido' && t.ate && (parseIso(dt) - parseIso(t.ate)) / 864e5 <= 14;
+function tecSummary(d, dt) {
+  const ok = [], win = [], ko = [];
+  d.ex.forEach(e => { const t = TECN[e[0]]; if (!t) return;
+    if (t.s === 'ok' || (t.s === 'corrigido' && !tecWinRecent(t, dt))) ok.push(e[0]);
+    else if (t.s === 'corrigido') win.push(e[0]);
+    else ko.push([e[0], tecVez(e[0], t, dt)]); });
+  const tot = ok.length + win.length + ko.length; if (!tot) return '';
+  const short = n => n.replace(' em máquina', '').replace(' com apoio no peito', '');
+  let r = '';
+  if (ok.length) r += `<div class="tr"><span>${esc(ok.map(short).join(', '))}</span><span class="ok">✓ ${ok.length} ${ok.length === 1 ? 'certo' : 'certos'}</span></div>`;
+  win.forEach(n => { r += `<div class="tr"><span>${esc(short(n))}</span><span class="ok">🎉 Corrigido!</span></div>`; });
+  ko.forEach(([n, v]) => { r += `<div class="tr"><span>${esc(short(n))}</span><span class="ko">✗ ${v}.ª vez</span></div>`; });
+  return `<div class="tecsum"><h4>A tua técnica hoje · ${ok.length + win.length} de ${tot} ${ok.length + win.length === 1 ? 'certo' : 'certos'}</h4>${r}</div>`;
+}
 const REF_WK = {
   '2026-11-23': { seg: [35, 10, 30, 25, 7.5, 30, 15], ter: [45, 25, 35, 15, 30, 7.5], qui: [45, 25, 55, 30], sex: [50, 35, 45, 25, 25, 30, 30] },
   '2026-11-30': { seg: [35, 10, 30, 20, 6, 27, 9], ter: [45, 25, 40, 25, 30, 10], qui: [45, 15, 50, 30], sex: [50, 35, 50, 25, 25, 30, 30] },
@@ -1184,6 +1240,7 @@ function renderTreino() {
   const isToday = selDay === WEEK[now.getDay()].k;
   let h = `<div class="dayhead" style="--dc:${d.c}"><h3>${esc(d.n)} · ${esc(d.t)}</h3><p>${esc(d.aq)}</p>
     <p class="small" style="opacity:.85">${isToday ? 'Treino de hoje.' : 'Treino de ' + esc(d.n.toLowerCase()) + ', ' + ddmm(dateOf(selDay)) + '.'}</p></div>`;
+  h += tecSummary(d, dateOf(selDay));
   d.ex.forEach((e, i) => {
     const r = rx(e[3]), x = isObj(s.x[i]) ? s.x[i] : {}, ss = sets(x);
     let rows = '';
@@ -1196,7 +1253,10 @@ function renderTreino() {
     h += `<div class="card ex" style="--dc:${d.c}"><div class="hd"><span class="num">${i + 1}</span><div>
       <div class="name">${esc(e[0])}</div><div class="br">${esc(e[1])}</div>
       <a class="vid" href="${yt(e[2])}" target="_blank" rel="noopener">▶ Ver vídeo de como se faz</a></div></div>
-      ${TEC[selDay] && TEC[selDay][i] ? `<button type="button" class="tecb" data-tec="${TEC[selDay][i]}"><span class="pi">▶</span><span>Vê antes de começar<small>o que corrigir neste exercício</small></span></button>` : ''}
+      ${(() => { const t = TECN[e[0]], dt = dateOf(selDay);
+        if (t && t.s === 'corrigido') return tecWinRecent(t, dt) ? `<div class="tecwin"><b>🎉 CORRIGIDO!</b><span>Demoraste ${tecVezes(e[0], t.desde, t.ate)} ${tecVezes(e[0], t.desde, t.ate) === 1 ? 'treino' : 'treinos'}. Já fazes bem.</span></div>` : '';
+        return t && t.s === 'corrigir' ? `<div class="tectag">A corrigir desde ${ddmm(t.desde)} · ${isToday ? 'hoje' : 'neste treino'} é a ${tecVez(e[0], t, dt)}.ª vez</div>` : ''; })()}
+      ${TEC[selDay] && TEC[selDay][i] && !(TECN[e[0]] && TECN[e[0]].s === 'corrigido') ? `<button type="button" class="tecb" data-tec="${TEC[selDay][i]}"><span class="pi">▶</span><span>Vê antes de começar<small>o que corrigir neste exercício</small></span></button>` : ''}
       <div class="plan"><div class="pl"><b>${r.n} × ${r.lo}–${r.hi}</b><span>${r.n} séries de ${r.lo} a ${r.hi} repetições</span></div>
         <div class="pk"><span>Peso</span><b>${kgs(refKg(selDay, i, dateOf(selDay)))} kg</b><span>${e[8] ? 'cada halter' : 'em todas as séries'}</span></div></div>
       <button type="button" class="restb" data-rest="${e[5]}" aria-label="Começar descanso de ${esc(e[4])}"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>Descanso: ${esc(e[4])}</button>
