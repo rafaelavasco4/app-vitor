@@ -972,7 +972,7 @@ const clone = v => JSON.parse(JSON.stringify(v));
    Os pesos em DAYS valem a partir de 14/12; semanas anteriores têm os pesos que o PT deu nessa semana (REF_WK). */
 const yt = id => 'https://www.youtube.com/watch?v=' + id;
 // Vídeos de correção de técnica (o Vitor a fazer + como deve ser), por dia e n.º do exercício.
-const TEC = { seg: { 2: 'tecnica/2026-12-14/voador.mp4', 4: 'tecnica/2026-12-14/elevacao.mp4', 5: 'tecnica/2026-12-14/corda.mp4', 6: 'tecnica/2026-12-14/acima.mp4' }, ter: { 0: 'tecnica/2026-12-15/puxada.mp4', 1: 'tecnica/2026-12-15/remada-t.mp4', 2: 'tecnica/2026-12-15/remada-baixa.mp4', 4: 'tecnica/2026-12-15/curl-cabo.mp4', 5: 'tecnica/2026-12-15/curl-halteres.mp4' }, qui: { 0: 'tecnica/2026-12-17/extensora.mp4', 3: 'tecnica/2026-12-17/gemeos.mp4' }, sex: { 2: 'tecnica/2026-12-15/puxada.mp4', 3: 'tecnica/2026-12-15/remada-t.mp4', 5: 'tecnica/2026-12-15/curl-cabo.mp4', 6: 'tecnica/2026-12-14/corda.mp4' } };
+const TEC = { seg: { 2: 'tecnica/2026-12-14/voador.mp4', 4: 'tecnica/2026-12-14/elevacao.mp4', 5: 'tecnica/2026-12-14/corda.mp4', 6: 'tecnica/2026-12-14/acima.mp4' }, ter: { 0: 'tecnica/2026-12-15/puxada.mp4', 1: 'tecnica/2026-12-15/remada-t.mp4', 2: 'tecnica/2026-12-15/remada-baixa.mp4', 5: 'tecnica/2026-12-15/curl-halteres.mp4' }, qui: { 0: 'tecnica/2026-12-17/extensora.mp4', 3: 'tecnica/2026-12-17/gemeos.mp4' }, sex: { 2: 'tecnica/2026-12-15/puxada.mp4', 3: 'tecnica/2026-12-15/remada-t.mp4', 6: 'tecnica/2026-12-14/corda.mp4' } };
 // Estado da técnica por exercício (pelo nome), decidido pelo PT depois de rever os vídeos.
 // s: 'ok' (técnica certa) | 'corrigir' (desde = dia em que a correção entrou na app) | 'corrigido' (desde, ate = dia em que ficou certo)
 const TECN = {
@@ -988,7 +988,7 @@ const TECN = {
   'Lat pulldown': { s: 'corrigido', desde: '2026-12-17', ate: '2026-12-18' },
   'Remada em T com apoio no peito': { s: 'corrigido', desde: '2026-12-17', ate: '2026-12-18' },
   'Remada baixa sentada': { s: 'corrigir', desde: '2026-12-17' },
-  'Curl de bíceps no cabo': { s: 'corrigir', desde: '2026-12-17' },
+  'Curl de bíceps no cabo': { s: 'corrigido', desde: '2026-12-17', ate: '2026-12-18' },
   'Curl inclinado com halteres': { s: 'corrigir', desde: '2026-12-17' },
   'Cadeira extensora': { s: 'corrigir', desde: '2026-12-18' },
   'Gémeos na máquina': { s: 'corrigir', desde: '2026-12-18' }
