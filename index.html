@@ -305,7 +305,7 @@ textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid var(--l
 .tecsum{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
 .tecsum h4{margin:0 0 6px;font-size:16px}
 .tecsum .tr{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
-.tecsum .tr:first-of-type{border-top:0}.tecsum .tr>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tecsum .tr:first-of-type{border-top:0}.tecsum .tr>span:first-child{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tecsum .ok{color:#1E8A47;font-weight:700;white-space:nowrap}.tecsum .ko{color:#C62E22;font-weight:700;white-space:nowrap}
 .tectag{display:inline-block;margin-top:10px;border-radius:999px;padding:5px 11px;font-size:13.5px;font-weight:700;background:light-dark(#FDECEA,#3A1D1A);color:light-dark(#8E2A20,#FFB4AB)}
 .tecwin{margin-top:10px;background:linear-gradient(135deg,#1F9D55,#0E5E35);color:#fff;border-radius:14px;padding:12px 14px}
@@ -1018,7 +1018,7 @@ function tecSummary(d, dt) {
   let r = '';
   if (ok.length) r += `<div class="tr"><span>${esc(ok.map(short).join(', '))}</span><span class="ok">✓ ${ok.length} ${ok.length === 1 ? 'certo' : 'certos'}</span></div>`;
   win.forEach(n => { r += `<div class="tr"><span>${esc(short(n))}</span><span class="ok">🎉 Corrigido!</span></div>`; });
-  ko.forEach(([n, v]) => { r += `<div class="tr"><span>${esc(short(n))}</span><span class="ko">✗ ${v}.ª vez</span></div>`; });
+  ko.forEach(([n, v]) => { r += `<div class="tr"><span>${esc(short(n))}</span><span class="ko">✗ ${v}.ª vez a corrigir</span></div>`; });
   return `<div class="tecsum"><h4>A tua técnica hoje · ${ok.length + win.length} de ${tot} ${ok.length + win.length === 1 ? 'certo' : 'certos'}</h4>${r}</div>`;
 }
 const REF_WK = {
