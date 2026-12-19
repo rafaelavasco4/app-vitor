@@ -331,22 +331,24 @@ const emo = (c, t) => { if (t === 'interna') return '⇄'; if (t === 'objetivo')
 const PAL = ['#f3d98b','#d9a94e','#a7782f','#efe3c4','#c99a5b','#8c6a3a','#6e5a3e','#e8c27a','#b5a27c','#57493a'];
 
 const REGRAS = [
-  ['Comida fora', ['uber eats','ubereats','bolt food','glovo','mcdonald','burger king','kfc','telepizza','pizza hut','domino','starbucks','padaria','pastelaria','restaurante','tasca','cervejaria','sushi','five guys','taco bell','h3 ','vitaminas','wok','café','cafe ','pans','gelataria','bar ']],
+  ['Comida fora', ['huqqa','shawarma','kuala brunch','meat h p c','uber eats','ubereats','bolt food','glovo','mcdonald','burger king','kfc','telepizza','pizza hut','domino','starbucks','padaria','pastelaria','restaurante','tasca','cervejaria','sushi','five guys','taco bell','h3 ','vitaminas','wok','café','cafe ','pans','gelataria','bar ']],
   ['Supermercado', ['continente','pingo doce','lidl','aldi','intermarch','mercadona','minipreco','minipreço','auchan','spar','froiz','meu super','coviran','apolonia','el corte']],
   ['Roupa', ['zara','primark','shein','bershka','pull&bear','pull and bear','pull & bear','stradivarius','h&m','hm ','mango','lefties','springfield','sfera','massimo dutti','oysho','c&a','kiabi','parfois','tezenis','calzedonia','intimissimi','nike','adidas','jd sports','sport zone','foot locker','zalando','asos','womensecret','women\'secret','salsa','tiffosi','decenio','guess','levi','lacoste','tommy','bimba','uterque','skims','new balance','vinted']],
   ['Beleza', ['sephora','wells','douglas','primor','notino','kiko','perfumes','kicks','cabeleireiro','nails','unhas','barbearia','estetica','estética','lookfantastic','mac cosmetics','rituals','yves rocher','khalifa']],
   ['Combustível', ['galp','repsol','prio','cepsa','shell','moeve',' bp ','bp ']],
-  ['Transportes', ['uber','bolt','comboios','cp-','metro','carris','rede expressos','flixbus','via verde','brisa','emel','estacionamento','parque','taxi','free now']],
+  ['Transportes', ['careem','telpark','a8 motorway','roads and transport','ratp','lameirasparques','uber','bolt','comboios','cp-','metro','carris','rede expressos','flixbus','via verde','brisa','emel','estacionamento','parque','taxi','free now']],
   ['Subscrições', ['netflix','spotify','disney','hbo','max.com','prime video','apple.com','icloud','youtube','google one','chatgpt','openai','claude','anthropic','canva','adobe','capcut','tactiq']],
-  ['Viagens', ['booking','airbnb','tap air','flytap','ryanair','easyjet','hotel','hostel','vueling','iberia','latam','azul ','gol ','airalo','holafly','expedia','hostelworld']],
-  ['Apostas', ['betclic','betlabel','spinbetter','placard','betano','solverde','bwin','esc online','lebull','casino','numeiro']],
+  ['Viagens', ['lastminute','trip.com','quero passagem','jumeirah','avenue hotel','five hotel','getyourguide','tryp','booking','airbnb','tap air','flytap','ryanair','easyjet','hotel','hostel','vueling','iberia','latam','azul ','gol ','airalo','holafly','expedia','hostelworld']],
+  ['Apostas', ['skrill','neteller','paysafe','betclic','betlabel','spinbetter','placard','betano','solverde','bwin','esc online','lebull','casino','numeiro']],
   ['Loja online', ['shopify']],
   ['Saúde', ['farmacia','farmácia','clinica','clínica','hospital','dentista','cuf','lusiadas','lusíadas','luz saude','medico','médico','otica','ótica','optica','multiopticas']],
   ['Ginásio', ['fitness','ginasio','ginásio','gym','solinca','holmes place','basic fit','myprotein','prozis','bgteam']],
   ['Lazer', ['cinema','uci ','bowling','discoteca','ticketline','blueticket','concerto','playstation','steam','museu','zoo']],
   ['Contas', ['edp','endesa','goldenergy','meo','vodafone','nowo','digi','aguas','águas','epal','renda','seguro','fidelidade','ageas','allianz','tranquilidade','iuc','finanças','at - ']],
-  ['Compras', ['amazon','aliexpress','temu','fnac','worten','ikea','action','normal','flying tiger','mediamarkt','radio popular','leroy','staples','bazar','continente online','el corte ingles','apple store','pandora']],
-  ['Carro', ['oficina','pneus','norauto','midas','inspecao','inspeção','lavagem','elephant']]
+  ['Compras', ['klarna','castro electronica','pcdiga','bol ','wallapop','amazon','aliexpress','temu','fnac','worten','ikea','action','normal','flying tiger','mediamarkt','radio popular','leroy','staples','bazar','continente online','el corte ingles','apple store','pandora']],
+  ['Casa', ['leroy merlin','bcm-bricolage','bricolage','aki ']],
+  ['Educação', ['studenthub','escola','agrupamento de escolas','universidade']],
+  ['Carro', ['autodoc','rodapecas','oficina','pneus','norauto','midas','inspecao','inspeção','lavagem','elephant']]
 ];
 let D = null, tab = lsGet('cf-tab') || 'inicio', mes = mesK(new Date()), offline = false;
 let fMov = 'tudo', qMov = '', pAn = 'mes', mostrarFeitos = false;
@@ -901,18 +903,45 @@ function dataDe(s) {
 function hash(s) { let h = 5381, h2 = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h = (h * 33) ^ c; h2 = (h2 * 33) ^ c; } return 'rv' + (h >>> 0).toString(36) + (h2 >>> 0).toString(36); }
 function nomeTransf(desc) {
   let s = String(desc || '').trim();
-  s = s.replace(/^(transfer(ência|encia)?\s+(from|de|to|para)|payment\s+from|pagamento\s+de|money\s+added\s+from|to|para|from|de)\s+/i, '');
+  s = s.replace(/^(transfer(ência|encia)?(\s+imediata)?(\s+(intrabanc[aá]ria|sepa\+?))?\s+(from|de|to|para)|ordem\s+permanente(\s+intrabanc[aá]ria)?\s+para|payment\s+from|pagamento\s+de|money\s+added\s+from|to|para|from|de)\s+/i, '');
   return titulo(s.replace(/\s+/g, ' ').trim());
 }
 const EU = ['rafaela', 'vasco'];
+function catEntrada(desc) {
+  const n = norm(desc);
+  if (/(betclic|trustly|skrill|paysafe|mifinity|neteller|betlabel|spinbetter|betano|placard|solverde|bwin|lebull|casino)/.test(n)) return 'Apostas';
+  if (/(stripe|shopify|khalifa)/.test(n)) return 'Loja online';
+  if (/(mangopay|vinted|wallapop|olx)/.test(n)) return 'Vendas';
+  if (/(quantum ?cuts|pragmatismo lirico|salari|ordenado|vencimento)/.test(n)) return 'Salário';
+  return 'Transferência';
+}
+/* Resumo anual da Revolut (PT): várias contas e secções; só a "Conta Pessoal (EUR)" conta */
+function deResumo(rows) {
+  let sec = '', dentro = false, out = null, conj = 0;
+  const MAP = { comerciante: 'CARD_PAYMENT', reembolso: 'REFUND', carregar: 'TOPUP', multibanco: 'ATM', cambio: 'EXCHANGE', outros: 'TRANSFER' };
+  for (const r of rows) {
+    const c0 = norm(r[0]), cheias = r.filter(x => String(x).trim()).length;
+    if (cheias === 1 && !/^-+$/.test(c0) && c0 !== 'extrato de operacoes') { sec = c0; dentro = false; continue; }
+    if (c0 === 'data' && norm(r[1]).startsWith('descri') && r.some(x => norm(x).includes('entrar'))) { dentro = true; if (!out) out = [['Type', 'Product', 'Started Date', 'Completed Date', 'Description', 'Amount', 'Fee', 'Currency', 'State', 'Balance']]; continue; }
+    if (!dentro) continue;
+    if (c0 === 'total' || !c0) { dentro = false; continue; }
+    if (!/pessoal/.test(sec) || !/\(eur\)/.test(sec)) { if (/conjunta/.test(sec)) conj++; continue; }
+    out.push([MAP[norm(r[2])] || 'TRANSFER', 'Current', r[0], r[0], r[1], r[3], r[7] || '0', 'EUR', 'COMPLETED', r[4]]);
+  }
+  if (out) out.conj = conj;
+  return out;
+}
 function analisar(rows) {
   if (!rows || rows.length < 2) return null;
+  let resumo = false;
+  if (!rows[0].some(h => /descri/.test(norm(h)))) { const t = deResumo(rows); if (!t) return null; rows = t; resumo = true; }
   const H = rows[0].map(h => norm(h));
   const col = (...ks) => H.findIndex(h => ks.some(k => h.includes(k)));
   const iT = col('type', 'tipo'), iP = col('product', 'produto'), iS = col('started', 'inicio', 'início'), iC = col('completed', 'conclus'), iD = col('descri'), iA = col('amount', 'montante', 'valor', 'quantia'), iF = col('fee', 'comiss', 'taxa', 'tarifa'), iM = col('currency', 'moeda'), iE = col('state', 'estado'), iB = col('balance', 'saldo');
   if (iD < 0 || iA < 0 || (iS < 0 && iC < 0)) return null;
   const novos = [], ign = { cofre: 0, pend: 0, rep: 0, moeda: 0 };
   const refs = new Set(D.movs.map(m => m.r).filter(Boolean));
+  const vistos = {};
   let saldo = null;
   rows.slice(1).forEach(r => {
     const tipoR = norm(r[iT] || ''), prod = norm(r[iP] || ''), est = norm(r[iE] || ''), desc = String(r[iD] || '').trim(), nd = norm(desc);
@@ -924,27 +953,31 @@ function analisar(rows) {
     const a = lerValor(r[iA]), fee = iF >= 0 ? lerValor(r[iF]) : 0;
     const total = num(a - Math.abs(fee));
     if (!total) return;
-    const ref = hash([r[iS], desc, r[iA], r[iB] ?? ''].join('|'));
+    const chave = [r[iS], desc, r[iA], r[iB] ?? ''].join('|'); vistos[chave] = (vistos[chave] || 0) + 1;
+    const ref = hash(chave + '|' + vistos[chave]);
     if (refs.has(ref)) { ign.rep++; return; }
     refs.add(ref);
     if (iB >= 0 && String(r[iB]).trim() !== '') { const b = lerValor(r[iB]); const when = String(r[iC] || r[iS]); if (!saldo || when >= saldo.w) saldo = { v: b, d, w: when }; }
     let t, c = '', q = desc, v = Math.abs(total), n = '';
-    const pocket = /(pocket|cofre|savings|poupanca|vault|arredonda|round[- ]?up|deposit|deposito|flexible|investment|invest)/.test(nd) || /(pocket|cofre)/.test(tipoR);
+    const pocket = /(pocket|cofre|savings|poupanca|vault|arredonda|round[- ]?up|deposit|deposito|flexible|investment|invest)/.test(nd) || /(pocket|cofre)/.test(tipoR) || /^(de|para|from|to) eur /.test(nd);
     const isTopup = /(topup|top-up|carregamento)/.test(tipoR) || /(top-up|top up|carregamento|apple pay top|google pay top)/.test(nd);
+    const deQuem = isTopup ? nomeTransf(desc.replace(/^(carregamento|money added|top-?up)\s+(de|from|by)\s+/i, '')) : '';
+    const meu = isTopup && (/\*\d/.test(desc) || EU.every(x => norm(deQuem).includes(x)) || /^r\.? pilo vasco/.test(norm(deQuem)));
     if (pocket) { t = 'interna'; v = total; q = 'Cofre / Poupança'; }
     else if (/(exchange|cambio|câmbio)/.test(tipoR) || /^exchanged? to/.test(nd)) { t = 'interna'; v = total; q = 'Câmbio'; }
     else if (/(atm|levantamento)/.test(tipoR) || /(cash withdrawal|levantamento)/.test(nd)) { t = 'interna'; v = total; q = 'Levantamento'; n = 'Dinheiro vivo'; }
-    else if (isTopup) { t = 'interna'; v = total; q = 'Carregamento'; n = desc; }
+    else if (isTopup && (meu || total < 0)) { t = 'interna'; v = total; q = 'Carregamento'; n = 'Dinheiro teu'; }
+    else if (isTopup) { t = 'entrada'; q = deQuem; c = catEntrada(desc); }
     else if (/(refund|reembolso)/.test(tipoR)) { t = 'saida'; v = -Math.abs(total); c = autoCat(desc); q = desc; }
     else if (/(fee|comiss|taxa)/.test(tipoR)) { t = 'saida'; c = 'Contas'; q = 'Comissão Revolut'; n = desc; v = Math.abs(total); }
     else if (/(transfer|transf)/.test(tipoR) || /^(to|para|from|de|transfer|payment from|pagamento de)\s/.test(nd)) {
       q = nomeTransf(desc);
       const nq = norm(q);
-      if (EU.every(x => nq.includes(x))) { t = 'interna'; v = total; n = 'Para ti própria'; }
-      else if (total > 0) { t = 'entrada'; c = /(salari|ordenado|vencimento)/.test(nd) ? 'Salário' : (autoCat(desc) === 'Apostas' ? 'Apostas' : autoCat(desc) === 'Loja online' ? 'Loja online' : 'Transferência'); }
+      if (EU.every(x => nq.includes(x)) || /^r\.? pilo vasco/.test(nq)) { t = 'interna'; v = total; n = nq.includes('vitor') ? 'Conta conjunta' : 'Para ti própria'; q = nq.includes('vitor') ? 'Conta conjunta' : 'Tu própria'; }
+      else if (total > 0) { t = 'entrada'; c = catEntrada(desc); }
       else { t = 'saida'; c = autoCat(desc); if (c === 'Outros') c = 'Transferências'; }
     }
-    else if (total > 0) { t = 'entrada'; c = autoCat(desc) === 'Apostas' ? 'Apostas' : autoCat(desc) === 'Loja online' ? 'Loja online' : 'Outros'; q = desc; }
+    else if (total > 0) { t = 'saida'; v = -Math.abs(total); c = autoCat(desc); q = desc; n = 'Devolvido'; }
     else { t = 'saida'; c = autoCat(desc); q = desc; }
     if (t !== 'interna') q = q.length > 3 && q === q.toUpperCase() ? titulo(q) : q;
     novos.push({ t, v: num(v), d, c, q, n, r: ref, _s: total });
@@ -959,6 +992,7 @@ function analisar(rows) {
     const b = base.find(x => x !== a && !usados.has(x) && ((a.t === 'saida' && x.t === 'entrada') || (a.t === 'entrada' && x.t === 'saida' && x.c === 'Transferências')) && num(Math.abs(x.v)) === num(Math.abs(a.v)) && mesma(x.q, a.q) && Math.abs(new Date(x.d) - new Date(a.d)) <= 31 * 864e5);
     if (b) { usados.add(a); usados.add(b); pares.push([a, b]); }
   });
+  if (resumo) { saldo = null; ign.conj = rows.conj || 0; }
   return { novos, ign, pares, saldo };
 }
 function previa(r) {
@@ -968,6 +1002,7 @@ function previa(r) {
   folha(`<h3>Encontrei ${novos.length} ${novos.length === 1 ? 'movimento novo' : 'movimentos novos'}</h3><div class="sub">Vê se está tudo bem antes de guardar</div>
     <div class="imp"><div><b>${conta('saida')}</b><span>gastos</span></div><div><b>${conta('entrada')}</b><span>entradas</span></div><div><b>${conta('interna')}</b><span>não contam</span></div></div>
     ${ign.rep || ign.cofre || ign.pend || ign.moeda ? `<div class="note">${[ign.rep ? `<b>${ign.rep}</b> já ${ign.rep === 1 ? 'estava' : 'estavam'} na app` : '', ign.cofre ? `<b>${ign.cofre}</b> ${ign.cofre === 1 ? 'era' : 'eram'} dentro dos teus cofres` : '', ign.pend ? `<b>${ign.pend}</b> ainda ${ign.pend === 1 ? 'pendente ou anulado' : 'pendentes ou anulados'}` : '', ign.moeda ? `<b>${ign.moeda}</b> noutra moeda` : ''].filter(Boolean).join(', ')}, por isso ficaram de fora.</div>` : ''}
+    ${ign.conj ? `<div class="note">Os <b>${ign.conj}</b> movimentos da conta conjunta ficaram de fora. Só entrou a tua conta pessoal.</div>` : ''}
     ${pares.length ? `<div class="sec" style="margin-top:20px"><h2>Vai e volta</h2><span>${pares.length}</span></div><div class="sub" style="margin-bottom:6px">Dinheiro que mandaste e a mesma pessoa devolveu (ou ao contrário). Marcados não contam como gasto nem entrada.</div>
       ${pares.map(([a, b], i) => `<label class="par"><input type="checkbox" data-pi="${i}" checked><span class="tx"><b>${esc(a.q)} · ${eur(Math.abs(a.v))}</b><span>${a.t === 'saida' ? 'Mandaste' : 'Recebeste'} a ${esc(dt(a.d).toLowerCase())}, ${b.t === 'saida' ? 'mandaste' : 'voltou'} a ${esc(dt(b.d).toLowerCase())}</span></span></label>`).join('')}` : ''}
     ${novos.length ? `<div class="sec" style="margin-top:20px"><h2>Primeiros</h2></div><div class="feed">${novos.slice(0, 6).map(m => `<div class="it"><span class="ic">${m.t === 'interna' ? '⇄' : emo(m.c, m.t)}</span><span class="tx"><b>${esc(m.q)}</b><span>${esc(m.t === 'interna' ? 'Não conta' : m.c)} · ${esc(dt(m.d))}</span></span><span class="vl tab ${m.t === 'entrada' || m.v < 0 ? 'pos' : m.t === 'interna' ? 'int' : ''}">${m.t === 'entrada' || (m.t === 'saida' && m.v < 0) ? '+' : m.t === 'interna' ? (m.v < 0 ? '−' : '+') : '−'}${eur(Math.abs(m.v))}</span></div>`).join('')}</div>` : ''}
