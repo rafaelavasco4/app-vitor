@@ -295,7 +295,8 @@ input[type=date].in{min-height:52px;-webkit-appearance:none;appearance:none}
 {
 const SB = 'https://lkifaxjszpcqlsfayozr.supabase.co';
 const SBK = 'sb_publishable_2DRHTHVNTtty9Z9yMC1SEQ_3XA0Vrtq';
-const PIN = '0612';
+const FN = SB + '/functions/v1/cofre';
+const VAPID = 'BLxkHvT3yD5sqaPH-pBSEoWT9LuIJMx2H8kDAYjYGlvi9FWb7-pvx__PtlPtESKIAo6SQ-37PcEoinfEgx-pvP8';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -370,18 +371,72 @@ async function rpc(fn, body) {
   if (!r.ok) throw new Error('net');
   return await r.json();
 }
+/* acesso: só com Face ID neste telemóvel */
+let TOK = lsGet('cf-tok');
+async function api(acao, extra = {}) {
+  const r = await fetch(FN, { method: 'POST', headers: { apikey: SBK, 'Content-Type': 'application/json' }, body: JSON.stringify({ acao, token: TOK, ...extra }), cache: 'no-store' });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && d.erro === 'sessao') { trancar(); throw new Error('sessao'); }
+  if (!r.ok) throw new Error(d.erro || 'net');
+  return d;
+}
+function trancar() { TOK = null; try { localStorage.removeItem('cf-tok'); localStorage.removeItem('cf-dados'); } catch (e) {} D = null; porta(); }
+const b64u = { para: b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), de: s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0)) };
+async function criarAcesso() {
+  const o = await api('registo_opcoes');
+  const c = await navigator.credentials.create({ publicKey: { ...o, challenge: b64u.de(o.challenge), user: { ...o.user, id: b64u.de(o.user.id) }, excludeCredentials: (o.excludeCredentials || []).map(x => ({ ...x, id: b64u.de(x.id) })) } });
+  const rr = c.response;
+  const resposta = { id: c.id, rawId: b64u.para(c.rawId), type: c.type, clientExtensionResults: c.getClientExtensionResults(), authenticatorAttachment: c.authenticatorAttachment, response: { clientDataJSON: b64u.para(rr.clientDataJSON), attestationObject: b64u.para(rr.attestationObject), transports: rr.getTransports ? rr.getTransports() : [] } };
+  return (await api('registo', { resposta })).token;
+}
+async function entrarAcesso() {
+  const o = await api('entrar_opcoes');
+  const c = await navigator.credentials.get({ publicKey: { ...o, challenge: b64u.de(o.challenge), allowCredentials: (o.allowCredentials || []).map(x => ({ ...x, id: b64u.de(x.id) })) } });
+  const rr = c.response;
+  const resposta = { id: c.id, rawId: b64u.para(c.rawId), type: c.type, clientExtensionResults: c.getClientExtensionResults(), authenticatorAttachment: c.authenticatorAttachment, response: { clientDataJSON: b64u.para(rr.clientDataJSON), authenticatorData: b64u.para(rr.authenticatorData), signature: b64u.para(rr.signature), userHandle: rr.userHandle ? b64u.para(rr.userHandle) : undefined } };
+  return (await api('entrar', { resposta })).token;
+}
+async function porta() {
+  $('#nav').style.display = 'none';
+  const el = $('#view');
+  let info = { temChave: true, podeRegistar: false };
+  try { info = await api('porta'); } catch (e) {}
+  const novo = !info.temChave && info.podeRegistar;
+  el.innerHTML = `<div class="fade" style="min-height:82vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 10px">
+    <div style="width:92px;height:92px;margin:0 auto 22px;border-radius:28px;background:var(--gold);display:grid;place-items:center;box-shadow:0 20px 50px -14px rgba(226,189,107,.6)"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#1a1307" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="#1a1307"/></svg></div>
+    <h1 style="margin:0;font:600 34px 'Playfair Display',serif">O teu <em class="gt">cofre</em></h1>
+    <p style="color:var(--mute);font-size:14px;margin:10px 0 26px">${novo ? 'Primeira vez: cria o teu acesso com Face ID. Depois disso, só tu consegues abrir.' : 'Só tu tens acesso. Usa o Face ID para entrar.'}</p>
+    <button class="btn" id="fid">${novo ? 'Criar o meu acesso' : 'Entrar com Face ID'}</button>
+    <div class="sub" id="perr" style="margin-top:12px;color:var(--neg);min-height:18px"></div></div>`;
+  $('#fid').onclick = async () => {
+    vib(); const b = $('#fid'); b.disabled = true; $('#perr').textContent = '';
+    try {
+      const t = novo ? await criarAcesso() : await entrarAcesso();
+      TOK = t; lsSet('cf-tok', t); $('#nav').style.display = ''; render(); carregar();
+    } catch (e) { b.disabled = false; $('#perr').textContent = /fechado/.test(e.message) ? 'O acesso já foi criado noutro sítio.' : 'Não deu. Tenta outra vez.'; }
+  };
+}
 async function carregar() {
-  try { const d = await rpc('fn_ler', { p_pin: PIN }); if (d) { D = d; offline = false; lsSet('cf-dados', JSON.stringify(D)); } }
-  catch (e) { offline = true; }
+  if (!TOK) return porta();
+  try { const d = await api('ler'); if (d) { D = d; offline = false; lsSet('cf-dados', JSON.stringify(D)); } }
+  catch (e) { if (e.message === 'sessao') return; offline = true; }
   render();
+  sincronizar();
+}
+let ultSync = 0;
+async function sincronizar(forca) {
+  if (!TOK || !D || !(D.cfg && D.cfg.banco)) return;
+  if (!forca && Date.now() - ultSync < 30 * 60000) return;
+  ultSync = Date.now();
+  try { const r = await api('sync'); if (r && r.novos) { const d = await api('ler'); D = d; lsSet('cf-dados', JSON.stringify(D)); render(true); toast(r.novos + (r.novos === 1 ? ' movimento novo' : ' movimentos novos')); } } catch (e) {}
 }
 async function guardar(acao, p, msg) {
   try {
-    const d = await rpc('fn_guardar', { p_pin: PIN, p_acao: acao, p });
+    const d = await api('guardar', { qual: acao, p });
     D = d; lsSet('cf-dados', JSON.stringify(D)); render(true);
     if (msg) toast(msg);
     return true;
-  } catch (e) { toast('Sem internet, tenta outra vez', '!'); return false; }
+  } catch (e) { if (e.message !== 'sessao') toast('Sem internet, tenta outra vez', '!'); return false; }
 }
 
 /* contas */
@@ -844,17 +899,66 @@ function folhaCfg() {
     <button class="btn" id="ok">Guardar</button>
     <div class="sec"><h2>Categorias que aprendi</h2><span>${ks.length}</span></div>
     <div class="feed">${ks.length ? ks.map(k => `<div class="it"><span class="ic">${emo(rg[k], 'saida')}</span><span class="tx"><b>${esc(titulo(k))}</b><span>${esc(rg[k])}</span></span><button class="vl" data-k="${esc(k)}" style="color:var(--neg);font-size:13px">Tirar</button></div>`).join('') : '<div class="vazio">Quando mudas a categoria de uma loja, eu lembro-me para a próxima.</div>'}</div>
-    <button class="btn sec2" id="imp">Importar extrato da Revolut</button>`, sh => {
+    <div class="sec"><h2>Revolut automática</h2></div><div id="banco" class="card" style="padding:16px"><div class="spin"></div></div>
+    <div class="sec"><h2>Notificações</h2></div>
+    <button class="op" id="notif"><span class="ic">🔔</span><span style="flex:1"><b>${lsGet('cf-avisos') === '1' ? 'Notificações ligadas' : 'Ligar notificações'}</b><span>Avisa quando entra ou sai dinheiro</span></span></button>
+    <button class="btn sec2" id="imp">Importar extrato da Revolut</button>
+    <button class="btn del" id="sair">Sair deste telemóvel</button>`, sh => {
+    sh.querySelector('#notif').onclick = () => ligarAvisos(sh.querySelector('#notif b'));
+    sh.querySelector('#sair').onclick = async () => { try { await api('sair'); } catch (e) {} fechar(); trancar(); };
+    bancoUI(sh.querySelector('#banco'));
     sh.querySelector('#ok').onclick = async () => { const v = lerValor(sh.querySelector('#lim').value); if (await guardar('cfg', { limite: v || 0 }, 'Guardado')) fechar(); };
     sh.querySelector('#imp').onclick = () => trocar(folhaImport);
     sh.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => { const r = Object.assign({}, rg); delete r[b.dataset.k]; await guardar('cfg', { regras: r }, 'Tirado'); trocar(folhaCfg); });
   });
 }
 
+/* notificações */
+async function ligarAvisos(lbl) {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) { toast('Adiciona a app ao ecrã principal primeiro', '!'); return; }
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { toast('Notificações bloqueadas nos Ajustes', '!'); return; }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u.de(VAPID) });
+    await api('subscrever', { sub: sub.toJSON() });
+    lsSet('cf-avisos', '1'); if (lbl) lbl.textContent = 'Notificações ligadas'; toast('Notificações ligadas 🔔');
+  } catch (e) { toast('Não deu, tenta outra vez', '!'); }
+}
+/* ligação automática à Revolut */
+async function bancoUI(box) {
+  let e; try { e = await api('estado'); } catch (x) { box.innerHTML = '<div class="sub">Sem internet.</div>'; return; }
+  if (e.ligado) {
+    box.innerHTML = `<b style="color:var(--pos)">✓ Ligada à Revolut</b><div class="sub">Os movimentos entram sozinhos${e.ultima ? ' · última vez ' + dt(e.ultima.slice(0, 10)).toLowerCase() : ''}${e.ate ? '. A ligação dura até ' + dt(e.ate.slice(0, 10)) + ', depois é só ligar de novo' : ''}.</div><button class="btn sec2" id="bsync">Ver se há novos agora</button>`;
+    box.querySelector('#bsync').onclick = () => { vib(); sincronizar(true); fechar(); };
+    return;
+  }
+  if (e.app) {
+    box.innerHTML = `<div class="sub">Falta só autorizares na Revolut. Abre a Revolut, confirmas e voltas aqui.</div><button class="btn" id="blig">Ligar à Revolut</button><div class="note">A ligação é só para <b>ver</b> movimentos e saldo. Ninguém consegue mexer no teu dinheiro através dela.</div>`;
+    box.querySelector('#blig').onclick = async () => { const b = box.querySelector('#blig'); b.disabled = true; try { const r = await api('ligar'); location.href = r.url; } catch (x) { b.disabled = false; toast('Não deu: ' + x.message.slice(0, 60), '!'); } };
+    return;
+  }
+  box.innerHTML = `<div class="sub" style="margin-bottom:8px">Para os movimentos entrarem sozinhos, a app usa a Enable Banking (serviço europeu autorizado). É só fazer isto uma vez:</div>
+    <ol class="passos"><li><span>Toca em <b>Copiar chave</b>.</span></li><li><span>Abre <b>enablebanking.com</b>, entra com o teu email e cria uma aplicação: escolhe <b>Production</b>, nome "Cofre", e no endereço de retorno põe <b>rafaelavasco4.github.io/app-vitor/cofre/</b> (com https://).</span></li><li><span>Na chave, escolhe a opção de usar a tua própria chave e cola o que copiaste.</span></li><li><span>Toca em <b>Activate by linking accounts</b> e escolhe a Revolut.</span></li><li><span>Copia o <b>Application ID</b> e cola aqui em baixo.</span></li></ol>
+    <button class="btn sec2" id="bkey">Copiar chave</button>
+    <label class="lb">Application ID</label><input class="in" id="appid" placeholder="ex.: 1a2b3c4d-..." autocomplete="off"><button class="btn" id="bapp">Guardar e ligar</button>`;
+  box.querySelector('#bkey').onclick = async () => { try { const k = await api('chave'); await navigator.clipboard.writeText(k.cert); toast('Chave copiada'); } catch (x) { toast('Não deu, tenta outra vez', '!'); } };
+  box.querySelector('#bapp').onclick = async () => { const v = box.querySelector('#appid').value.trim(); if (!/^[0-9a-f-]{20,}$/i.test(v)) { toast('Esse ID não parece certo', '!'); return; } await api('app', { id: v }); bancoUI(box); };
+}
+/* voltar da Revolut com o código */
+(async () => {
+  const q = new URLSearchParams(location.search), code = q.get('code');
+  if (!code) return;
+  history.replaceState(null, '', location.pathname);
+  try { const r = await api('codigo', { code }); toast('Revolut ligada ✓ ' + (r.contas || 0) + ' conta(s)'); if (TOK) carregar(); else alert('Revolut ligada ✓ Já podes voltar à app Cofre.'); }
+  catch (e) { toast('Não deu: ' + e.message.slice(0, 60), '!'); }
+})();
+
 /* IMPORTAR REVOLUT */
 function folhaImport() {
   folha(`<h3>Importar da Revolut</h3><div class="sub">Põe todos os movimentos de uma vez, sem escrever nada</div>
-    <ol class="passos"><li>Na app da Revolut, abre a conta em euros e toca nos <b>…</b> (ou em "Extrato").</li><li>Escolhe <b>Extrato</b>, depois o formato <b>Excel</b> ou <b>CSV</b> e as datas que queres.</li><li>Guarda o ficheiro e escolhe-o aqui em baixo.</li></ol>
+    <ol class="passos"><li><span>Na app da Revolut, abre a conta em euros e toca nos <b>…</b> (ou em "Extrato").</span></li><li><span>Escolhe <b>Extrato</b>, depois o formato <b>Excel</b> ou <b>CSV</b> e as datas que queres.</span></li><li><span>Guarda o ficheiro e escolhe-o aqui em baixo.</span></li></ol>
     <div class="note">Eu separo sozinha o que <b>não conta</b>: dinheiro que vai e volta para os teus cofres, levantamentos, câmbios, carregamentos teus e transferências que a mesma pessoa te devolveu. Os repetidos não entram duas vezes.</div>
     <button class="btn" id="esc">Escolher ficheiro</button>`, sh => {
     sh.querySelector('#esc').onclick = () => { vib(); const f = $('#ficheiro'); f.value = ''; f.click(); };
@@ -1047,7 +1151,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { up
 async function chkV() { try { const v = await rpc('fn_app_v', {}); if (v && lsGet('cf-v') && v !== lsGet('cf-v') && !$('#sh').classList.contains('on')) location.reload(); } catch (e) {} }
 setInterval(chkV, 15000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { chkV(); if (!$('#sh').classList.contains('on')) carregar(); } });
-if (D) render();
+if (TOK && D) render();
 carregar();
 }
 </script>
