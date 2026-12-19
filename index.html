@@ -1545,7 +1545,10 @@ function renderHoje() {
   let ban = '';
   if (isWeighDay(TODAY)) {
     const got = loggedOn(TODAY);
-    ban = got ? `<div class="banner hb"><span class="hb-t"><b>Pesagem feita: ${kg2(got.kg)} kg ✓</b><small>${isPhotoDay(TODAY) ? 'Não te esqueças das 4 fotos: frente, costas, lado direito e lado esquerdo.' : 'Boa! Próxima no sábado, ' + ddmm(nextWeigh()) + '.'}</small></span></div>`
+    const qFalta = got && Array.isArray(QDAYS) && QDAYS.includes(TODAY) && !(QS && QS[TODAY]);
+    /* Depois de apontar o peso (e responder ao questionário, se houver), o aviso sai do Hoje. */
+    ban = qFalta ? `<div class="banner hb"><span class="hb-t"><b>Falta o questionário da semana</b><small>Peso apontado: ${kg2(got.kg)} kg ✓ Agora responde às perguntas.</small></span><a href="#peso">Responder</a></div>`
+      : got ? ''
       : `<div class="banner hb"><span class="hb-t"><b>${isPhotoDay(TODAY) ? 'Último dia do mês: pesagem e fotos' : 'Hoje é dia de te pesares'}</b><small>De manhã, em jejum, depois de ires à casa de banho.${isPhotoDay(TODAY) ? ' ' + fotos : ''}</small></span><a href="#peso">Apontar</a></div>`;
   }
   $('#hojeBanner').innerHTML = ban + comprasBanner();
