@@ -1545,10 +1545,8 @@ function renderHoje() {
   let ban = '';
   if (isWeighDay(TODAY)) {
     const got = loggedOn(TODAY);
-    const qFalta = got && typeof QS === 'object' && QS !== null && isQDay(TODAY) && !QS[TODAY];
-    /* Depois de apontar o peso (e responder ao questionário, se houver), o aviso sai do Hoje. */
-    ban = qFalta ? `<div class="banner hb"><span class="hb-t"><b>Falta o questionário da semana</b><small>Peso apontado: ${kg2(got.kg)} kg ✓ Agora responde às perguntas.</small></span><a href="#peso">Responder</a></div>`
-      : got ? ''
+    /* Depois de apontar o peso, o aviso sai do Hoje (o questionário aparece logo na página do Peso). */
+    ban = got ? ''
       : `<div class="banner hb"><span class="hb-t"><b>${isPhotoDay(TODAY) ? 'Último dia do mês: pesagem e fotos' : 'Hoje é dia de te pesares'}</b><small>De manhã, em jejum, depois de ires à casa de banho.${isPhotoDay(TODAY) ? ' ' + fotos : ''}</small></span><a href="#peso">Apontar</a></div>`;
   }
   $('#hojeBanner').innerHTML = ban + comprasBanner();
