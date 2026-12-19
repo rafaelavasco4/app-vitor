@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0a08">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cofre">
+<title>Cofre</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>html,body{margin:0;height:100%;background:#0b0a08}</style>
+</head>
+<body>
+<script>
+/* Invólucro: vai sempre buscar a versão mais nova da app ao servidor (sem esperar pelo GitHub).
+   Sem internet, abre a última versão guardada no telemóvel. */
+(function () {
+  var SB = 'https://lkifaxjszpcqlsfayozr.supabase.co', SBK = 'sb_publishable_2DRHTHVNTtty9Z9yMC1SEQ_3XA0Vrtq';
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function abrir(html) { document.open(); document.write(html); document.close(); }
+  var feito = false, guardado = ls('cf-html');
+  var t = setTimeout(function () { if (!feito && guardado) { feito = true; abrir(guardado); } }, 4000);
+  fetch(SB + '/rest/v1/rpc/fn_app', { method: 'POST', headers: { apikey: SBK, 'Content-Type': 'application/json' }, body: '{}', cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (feito || !d || !d.html) throw 0;
+      feito = true; clearTimeout(t);
+      ls('cf-html', d.html); ls('cf-v', d.v); abrir(d.html);
+    })
+    .catch(function () { if (!feito && guardado) { feito = true; clearTimeout(t); abrir(guardado); } });
+})();
+</script>
+</body>
+</html>
