@@ -907,6 +907,8 @@ function nomeTransf(desc) {
   return titulo(s.replace(/\s+/g, ' ').trim());
 }
 const EU = ['rafaela', 'vasco'];
+const APELIDOS = { 'nuno miguel da silva vasco': 'Pai', 'lara isabel fernandes pilo vasco': 'Mãe', 'vitor hugo santana de lima': 'Vitor', 'vitor hugo santana lima': 'Vitor', 'vitor hugo lima': 'Vitor' };
+const apelido = q => APELIDOS[norm(q)] || q;
 function catEntrada(desc) {
   const n = norm(desc);
   if (/(betclic|trustly|skrill|paysafe|mifinity|neteller|betlabel|spinbetter|betano|placard|solverde|bwin|lebull|casino)/.test(n)) return 'Apostas';
@@ -979,7 +981,7 @@ function analisar(rows) {
     }
     else if (total > 0) { t = 'saida'; v = -Math.abs(total); c = autoCat(desc); q = desc; n = 'Devolvido'; }
     else { t = 'saida'; c = autoCat(desc); q = desc; }
-    if (t !== 'interna') q = q.length > 3 && q === q.toUpperCase() ? titulo(q) : q;
+    if (t !== 'interna') { q = q.length > 3 && q === q.toUpperCase() ? titulo(q) : q; q = apelido(q); if (t === 'entrada' && (q === 'Pai' || q === 'Mãe')) c = 'Família'; }
     novos.push({ t, v: num(v), d, c, q, n, r: ref, _s: total });
   });
   // pares que vão e voltam (mandaste e a mesma pessoa devolveu)
