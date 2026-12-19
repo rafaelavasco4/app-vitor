@@ -1545,7 +1545,10 @@ function renderHoje() {
   let ban = '';
   if (isWeighDay(TODAY)) {
     const got = loggedOn(TODAY);
-    ban = got ? `<div class="banner hb"><span class="hb-t"><b>Pesagem feita: ${kg2(got.kg)} kg ✓</b><small>${isPhotoDay(TODAY) ? 'Não te esqueças das 4 fotos: frente, costas, lado direito e lado esquerdo.' : 'Boa! Próxima no sábado, ' + ddmm(nextWeigh()) + '.'}</small></span></div>`
+    const qFalta = got && typeof QS === 'object' && QS !== null && isQDay(TODAY) && !QS[TODAY];
+    /* Depois de apontar o peso (e responder ao questionário, se houver), o aviso sai do Hoje. */
+    ban = qFalta ? `<div class="banner hb"><span class="hb-t"><b>Falta o questionário da semana</b><small>Peso apontado: ${kg2(got.kg)} kg ✓ Agora responde às perguntas.</small></span><a href="#peso">Responder</a></div>`
+      : got ? ''
       : `<div class="banner hb"><span class="hb-t"><b>${isPhotoDay(TODAY) ? 'Último dia do mês: pesagem e fotos' : 'Hoje é dia de te pesares'}</b><small>De manhã, em jejum, depois de ires à casa de banho.${isPhotoDay(TODAY) ? ' ' + fotos : ''}</small></span><a href="#peso">Apontar</a></div>`;
   }
   $('#hojeBanner').innerHTML = ban + comprasBanner();
@@ -1809,21 +1812,20 @@ if ('serviceWorker' in navigator) {
 var QS = (function () { try { return JSON.parse(localStorage.getItem('pv_quest') || '{}') || {}; } catch (e) { return {}; } })();
 var QDRAFT = {};
 var QQ = [
-  ['fome', 'Como andou a fome esta semana?', 'Ex.: ao jantar fiquei muito cheio…'],
-  ['comer', 'Conseguiste comer tudo? O que custou mais?', 'Ex.: o arroz do jantar era muito…'],
-  ['farto', 'Há alguma comida de que estejas farto?', 'Ex.: frango…'],
-  ['treinos', 'Como te sentiste nos treinos?', 'Ex.: com força, cansado, foi fácil…'],
-  ['sono', 'Como dormiste e como te sentiste no trabalho?', 'Ex.: dormi pouco na terça…'],
-  ['outro', 'Alguma dor, queixa ou coisa que queiras dizer?', 'Escreve aqui…']
+  ['comer', 'Conseguiste comer tudo? O que custou mais ou de que estás farto?', 'Ex.: o arroz do jantar era muito, estou farto de frango…'],
+  ['treinos', 'Nos treinos, algum exercício ficou fácil demais, pesado demais ou com dor?', 'Ex.: a prensa ficou fácil, doeu-me o ombro no…'],
+  ['sono', 'Como dormiste e com que energia andaste esta semana?', 'Ex.: dormi pouco na terça, andei cansado…'],
+  ['outro', 'Há mais alguma coisa que queiras dizer?', 'Escreve aqui…']
 ];
-var QDAYS = ['2026-11-28', '2026-12-05', '2026-12-12'];
+/* Questionário: todos os sábados de pesagem desde 28/11. */
+function isQDay(s) { return isWeighDay(s) && s >= '2026-11-28'; }
 function saveQS() { try { localStorage.setItem('pv_quest', JSON.stringify(QS)); } catch (e) {} }
 function renderQuest() {
   const el = $('#qCard'); if (!el) return;
   const a = document.activeElement;
   if (a && el.contains(a) && a.tagName === 'TEXTAREA') return;
   let h = '';
-  if (QDAYS.includes(TODAY) && loggedOn(TODAY) && !QS[TODAY]) {
+  if (isQDay(TODAY) && loggedOn(TODAY) && !QS[TODAY]) {
     h += '<h3>Como correu a semana?</h3><p class="muted small">Responde com as tuas palavras. Demora 2 minutos.</p><form id="qForm">' +
       QQ.map((q, i) => `<label class="qq"><b>${i + 1}. ${q[1]}</b><textarea name="${q[0]}" rows="2" maxlength="1000" placeholder="${esc(q[2])}">${esc(QDRAFT[q[0]] || '')}</textarea></label>`).join('') +
       '<button class="btn full" type="submit">Enviar</button><p class="muted small" style="text-align:center;margin-top:6px">Depois de enviar, não dá para mudar. A Rafaela vê as tuas respostas.</p><p class="err" id="qErr"></p></form>';
@@ -1854,6 +1856,9 @@ document.addEventListener('submit', ev => {
   }).catch(() => fail('Sem internet. Tenta outra vez quando tiveres rede.'));
 }, true);
 
+
+/* o questionário só fica pronto aqui: desenhar já, sem esperar pela sincronização */
+try { renderQuest(); renderHoje(); } catch (e) {}
 
 /* ---------- compras ao domingo: destaque no Hoje ---------- */
 function comprasBanner() {
