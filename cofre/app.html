@@ -340,7 +340,7 @@ const REGRAS = [
   ['Transportes', ['careem','telpark','a8 motorway','roads and transport','ratp','lameirasparques','uber','bolt','comboios','cp-','metro','carris','rede expressos','flixbus','via verde','brisa','emel','estacionamento','parque','taxi','free now']],
   ['Subscrições', ['netflix','spotify','disney','hbo','max.com','prime video','apple.com','icloud','youtube','google one','chatgpt','openai','claude','anthropic','canva','adobe','capcut','tactiq']],
   ['Viagens', ['lastminute','trip.com','quero passagem','jumeirah','avenue hotel','five hotel','getyourguide','tryp','booking','airbnb','tap air','flytap','ryanair','easyjet','hotel','hostel','vueling','iberia','latam','azul ','gol ','airalo','holafly','expedia','hostelworld']],
-  ['Apostas', ['skrill','neteller','paysafe','betclic','betlabel','spinbetter','placard','betano','solverde','bwin','esc online','lebull','casino','numeiro']],
+  ['Apostas', ['blb','katarun','skrill','neteller','paysafe','betclic','betlabel','spinbetter','placard','betano','solverde','bwin','esc online','lebull','casino','numeiro']],
   ['Loja online', ['shopify']],
   ['Saúde', ['farmacia','farmácia','clinica','clínica','hospital','dentista','cuf','lusiadas','lusíadas','luz saude','medico','médico','otica','ótica','optica','multiopticas']],
   ['Ginásio', ['fitness','ginasio','ginásio','gym','solinca','holmes place','basic fit','myprotein','prozis','bgteam']],
@@ -361,7 +361,7 @@ function autoCat(desc) {
   if (rg[n]) return rg[n];
   for (const k in rg) if (k.length > 3 && n.includes(k)) return rg[k];
   const p = ' ' + n + ' ';
-  for (const [c, ks] of REGRAS) if (ks.some(k => p.includes(norm(k)) || p.includes(' ' + norm(k)))) return c;
+  for (const [c, ks] of REGRAS) if (ks.some(k => p.includes(' ' + norm(k).trim()))) return c;
   return 'Outros';
 }
 
@@ -496,7 +496,7 @@ function linha(m) {
   let cls = '', sinal = '', nome = m.q || m.c || (m.t === 'entrada' ? 'Entrada' : 'Gasto'), sub = [];
   if (m.t === 'entrada') { cls = 'pos'; sinal = '+'; sub.push(m.c && m.c !== m.q ? m.c : 'Recebido'); }
   else if (m.t === 'saida') { if (v < 0) { cls = 'pos'; sinal = '+'; sub.push('Reembolso'); } else { sinal = '−'; sub.push(m.c || 'Outros'); } }
-  else if (m.t === 'interna') { cls = 'int'; sinal = v < 0 ? '−' : '+'; sub.push('Não conta'); }
+  else if (m.t === 'interna') { cls = 'int'; sinal = v < 0 ? '−' : '+'; sub.push(m.n && m.n.startsWith('Passou') ? 'Passou por ti' : 'Não conta'); if (m.n && m.n.startsWith('Passou')) m = { ...m, n: m.n.replace(/^Passou por ti:?\s*/, '') ? 'de ' + m.n.replace(/^Passou por ti:?\s*/, '') : '' }; }
   else if (m.t === 'objetivo') { cls = 'obj'; const o = D.objs.find(x => x.id === m.o); nome = o ? o.nome : 'Objetivo'; sinal = v < 0 ? '−' : '+'; sub.push(v < 0 ? 'Tiraste do objetivo' : 'Guardado'); }
   if (m.n) sub.push(m.n);
   return `<button class="it" data-m="${m.id}"><span class="ic">${m.t === 'interna' ? '<b style="color:var(--mute)">⇄</b>' : emo(m.c, m.t)}</span>
@@ -542,7 +542,7 @@ function vInicio(el) {
     <div class="hrow"><span class="chip"></span><span class="marca gt">Cofre</span></div>
     <div class="hk">${mes === hj ? 'Sobra este mês' : 'Sobrou em ' + MESL[Number(mes.slice(5)) - 1]}</div>
     <div class="big tab ${R.sobra < 0 ? '' : 'gt'}" id="tot" data-v="${prev}" style="${R.sobra < 0 ? 'color:var(--neg)' : ''}"><span>0,00</span><small>€</small></div>
-    <div class="hs">${R.ent || R.gas ? (R.sobra >= 0 ? 'Recebeste mais do que gastaste' : 'Gastaste mais do que recebeste') : 'Ainda sem movimentos neste mês'}</div>
+    <div class="hs">${R.ent || R.gas ? (R.sobra >= 0 ? 'Recebeste mais do que gastaste' : 'Usaste ' + eur(-R.sobra) + ' de dinheiro que já tinhas de antes') : 'Ainda sem movimentos neste mês'}</div>
     ${lim ? `<div class="lim"><div class="lbar"><i class="${R.gas > lim ? 'over' : ''}" data-w="${pctLim}"></i></div><div class="lbl tab"><span>${R.gas > lim ? 'Passaste o limite' : 'Limite do mês'}</span><span>${eur(R.gas)} de ${eur(lim)}</span></div></div>` : ''}
     <div class="hst">
       <div class="p"><span>Recebeste</span><b class="tab">${fmt(R.ent)} €</b></div>
@@ -1015,7 +1015,7 @@ const APELIDOS = { 'nuno miguel da silva vasco': 'Pai', 'lara isabel fernandes p
 const apelido = q => APELIDOS[norm(q)] || q;
 function catEntrada(desc) {
   const n = norm(desc);
-  if (/(betclic|trustly|skrill|paysafe|mifinity|neteller|betlabel|spinbetter|betano|placard|solverde|bwin|lebull|casino)/.test(n)) return 'Apostas';
+  if (/(betclic|trustly|skrill|paysafe|mifinity|neteller|betlabel|spinbetter|betano|placard|solverde|bwin|lebull|casino|katarun|\bblb\b)/.test(n)) return 'Apostas';
   if (/(stripe|shopify|khalifa)/.test(n)) return 'Loja online';
   if (/(mangopay|vinted|wallapop|olx)/.test(n)) return 'Vendas';
   if (/(quantum ?cuts|pragmatismo lirico|salari|ordenado|vencimento)/.test(n)) return 'Salário';
