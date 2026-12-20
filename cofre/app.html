@@ -588,6 +588,7 @@ function fixos(mk) {
     if (f.modo === 'exato') tem = doMes.some(m => Math.abs(Number(m.v) - f.v) < 0.5) ? f.v : 0;
     else tem = Math.min(f.v, doMes.filter(m => m.t === 'entrada').reduce((a, m) => a + Number(m.v), 0));
     const ult = f.modo === 'exato' ? de.filter(m => Math.abs(Number(m.v) - f.v) < 0.5).map(m => m.d).sort().pop() : de.map(m => m.d).sort().pop();
+    if ((((D.cfg || {}).recebidos || {})[mk] || []).includes(f.q)) tem = f.v;
     return { ...f, tem, falta: num(f.v - tem), ult };
   });
 }
