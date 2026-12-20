@@ -292,6 +292,7 @@ input[type=date].in{min-height:52px;-webkit-appearance:none;appearance:none}
 .nota .qt{top:6px;right:6px}
 .menos{position:absolute;bottom:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:#2a251d;border:1px solid var(--line2);color:var(--ink);font:700 15px/22px 'Plus Jakarta Sans';z-index:2}
 .nota .menos{bottom:6px;right:auto;left:56px}
+.falta{display:block;margin:10px auto 0;background:none;border:0;color:var(--mute);font:500 13px 'Plus Jakarta Sans';text-decoration:underline dotted rgba(226,189,107,.5);text-underline-offset:3px}
 .mw{position:relative;display:grid;place-items:center}
 .notas .mw{display:block}
 .nota{width:100%;display:block}
@@ -577,6 +578,24 @@ function ligarMes(el) { el.querySelectorAll('[data-mn]').forEach(b => b.onclick 
 function mudarMes(n) { const novo = mesMais(mes, n); if (novo > mesK(new Date())) return; mes = novo; render(); }
 
 /* INÍCIO */
+/* dinheiro certo do mês (ex.: Mãe 60 €, Vitor 180 €) */
+function fixos(mk) {
+  const lista = ((D.cfg && D.cfg.fixos) || []);
+  return lista.map(f => {
+    const de = D.movs.filter(m => m.q === f.q && Number(m.v) > 0 && (m.t === 'entrada' || m.t === 'interna'));
+    const doMes = de.filter(m => m.d && m.d.startsWith(mk));
+    let tem;
+    if (f.modo === 'exato') tem = doMes.some(m => Math.abs(Number(m.v) - f.v) < 0.5) ? f.v : 0;
+    else tem = Math.min(f.v, doMes.filter(m => m.t === 'entrada').reduce((a, m) => a + Number(m.v), 0));
+    const ult = f.modo === 'exato' ? de.filter(m => Math.abs(Number(m.v) - f.v) < 0.5).map(m => m.d).sort().pop() : de.map(m => m.d).sort().pop();
+    return { ...f, tem, falta: num(f.v - tem), ult };
+  });
+}
+function folhaFixos() {
+  const fx = fixos(mesK(new Date()));
+  folha(`<h3>Dinheiro certo do mês</h3><div class="sub">O que recebes todos os meses</div>
+    ${fx.map(f => `<div class="op" style="cursor:default"><span class="ic">${f.falta > 0 ? '⏳' : '✅'}</span><span style="flex:1"><b>${esc(f.q)} · ${eur0(f.v)}</b><span>${f.falta <= 0 ? 'Já recebeste este mês' : f.tem > 0 ? 'Já veio ' + eur0(f.tem) + ', faltam ' + eur0(f.falta) : 'Ainda não veio este mês'}${f.ult ? ' · última vez ' + esc(dt(f.ult).toLowerCase()) : ''}</span></span></div>`).join('')}`);
+}
 function vInicio(el) {
   const R = resumo(movsMes(mes));
   const cfg = D.cfg || {}, lim = Number(cfg.limite) || 0;
@@ -604,6 +623,7 @@ function vInicio(el) {
       return `<div class="lim"><div class="lbar"><i class="${R.gas > lim ? 'over' : ''}" data-w="${pctLim}"></i></div><div class="lbl tab"><span>${R.gas > lim ? 'Passaste ' + eur0(-resto) + ' do limite' : 'Faltam ' + eur0(resto) + ' para o limite'}</span><span>limite ${eur0(lim)}</span></div></div>
       ${atual && resto > 0 ? `<div class="dia2">Podes gastar <b class="tab">${eur0(resto / faltam)}</b> por dia até ao fim do mês</div>` : ''}`; })() : `${atual ? '<button class="dia2" id="defLim" style="width:100%">＋ Define quanto queres gastar por mês</button>' : ''}`}
     <div class="pill tab">Recebeste <b>${eur0(R.ent)}</b></div>
+    ${(() => { if (!atual) return ''; const fx = fixos(mes).filter(f => f.falta > 0); return fx.length ? `<button class="falta" id="fixos">⏳ Falta receber: ${fx.map(f => esc(f.q) + ' ' + eur0(f.falta)).join(' · ')}</button>` : ''; })()}
   </div></div>
   ${offline ? '<div class="off">Sem internet. Estás a ver os últimos dados guardados.</div>' : ''}
 
@@ -631,6 +651,7 @@ function vInicio(el) {
   if ($('#vAn')) $('#vAn').onclick = () => { vib(); setTab('analise'); };
   $('#bCfg').onclick = () => { vib(); folhaCfg(); };
   $('#vivo').onclick = () => { vib(); folhaVivo(); };
+  if ($('#fixos')) $('#fixos').onclick = () => { vib(); folhaFixos(); };
   if ($('#defLim')) $('#defLim').onclick = () => { vib(); folhaLimite(); };
   if ($('#devem')) $('#devem').onclick = () => { vib(); folha(`<h3>Quem te deve</h3><div class="sub">Da tua app "Quem me deve"</div><div class="feed" style="margin-top:14px">${D.devem.map(x => `<div class="it"><span class="ic">${x.nome === 'Mãe' ? '👩' : x.nome === 'Pai' ? '👨' : '🙂'}</span><span class="tx"><b>${esc(x.nome)}</b><span>Ainda falta pagar</span></span><span class="vl tab pos">${eur(x.falta)}</span></div>`).join('')}</div><div class="note">Quando eles te pagarem, regista na app "Quem me deve" e aqui atualiza sozinho.</div>`); };
   heroVivo($('#hero'));
