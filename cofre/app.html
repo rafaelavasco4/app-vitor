@@ -452,9 +452,14 @@ function resumo(ms) {
   });
   return { ent: num(ent), gas: num(gas), gua: num(gua), sobra: num(ent - gas), cats, quem };
 }
+const COFRE_CARRO = 'Cofre / Poupança';
+const ligacao = o => ((D.cfg && D.cfg.ligacoes) || {})[o.id] || null;
+const movsCofre = (nome, depoisDe) => D.movs.filter(m => m.t === 'interna' && m.q === nome && m.id > depoisDe);
 function objConta(o) {
   const ms = D.movs.filter(m => m.t === 'objetivo' && m.o === o.id);
-  const tem = num(ms.reduce((a, m) => a + Number(m.v), 0));
+  let tem = num(ms.reduce((a, m) => a + Number(m.v), 0));
+  const lg = ligacao(o);
+  if (lg) { const fl = movsCofre(lg.cofre, lg.id || 0); tem = num(tem + Number(lg.base || 0) + fl.reduce((a, m) => a - Number(m.v), 0)); ms.push(...fl.map(m => ({ ...m, t: 'objetivo', v: -Number(m.v), n: 'Poupança Revolut' }))); }
   const alvo = Number(o.alvo) || 0, falta = num(Math.max(0, alvo - tem)), pct = alvo > 0 ? Math.min(100, tem / alvo * 100) : 0;
   let porMes = null, meses = null;
   if (o.prazo && falta > 0) { const a = new Date(), [y, m] = o.prazo.split('-').map(Number); meses = Math.max(1, (y - a.getFullYear()) * 12 + (m - 1 - a.getMonth()) + 1); porMes = num(falta / meses); }
@@ -838,20 +843,30 @@ function folhaNovoObj(o) {
     <label class="lb">Nome</label><input class="in" id="nm" placeholder="Ex.: Viagem ao Rio" value="${esc(o ? o.nome : '')}">
     <label class="lb">Quanto queres juntar</label><input class="in" id="al" inputmode="decimal" placeholder="Ex.: 1500" value="${o ? fmt(o.alvo).replace(/\s/g, '') : ''}">
     <label class="lb">Até quando (opcional)</label><input class="in" type="date" id="pz" value="${o && o.prazo ? o.prazo : ''}" min="${hoje()}">
-    ${!ed ? `<label class="lb">Já tens algum dinheiro para isto? (opcional)</label><input class="in" id="ja" inputmode="decimal" placeholder="0,00">` : ''}
+    <label class="chk"><input type="checkbox" id="lig" ${o && ligacao(o) ? 'checked' : ''}> Ligar à poupança da Revolut (conta sozinho)</label>
+    <div id="ligbox" style="display:${o && ligacao(o) ? 'block' : 'none'}"><label class="lb">Quanto tens agora na poupança</label><input class="in" id="base" inputmode="decimal" placeholder="Confirma na Revolut" value="${(() => { const lg = o && ligacao(o); if (lg) return fmt(objConta(o).tem).replace(/\s/g, ''); const est = D.movs.filter(m => m.t === 'interna' && m.q === COFRE_CARRO && m.or === 'banco').reduce((a, m) => a - Number(m.v), 0); return est > 0 ? fmt(est).replace(/\s/g, '') : ''; })()}"><div class="note">Confirma o valor na Revolut. Depois disto, sempre que puseres ou tirares dinheiro da poupança, o objetivo atualiza sozinho.</div></div>
+    ${!ed ? `<div id="jabox"><label class="lb">Já tens algum dinheiro para isto? (opcional)</label><input class="in" id="ja" inputmode="decimal" placeholder="0,00"></div>` : ''}
     <button class="btn" id="ok">${ed ? 'Guardar' : 'Criar objetivo'}</button>
     ${ed ? `<button class="btn sec2" id="ft">${o.feito ? 'Voltar a pôr como ativo' : 'Marcar como conseguido'}</button><button class="btn del" id="del">Apagar objetivo</button>` : ''}`, sh => {
     sh.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { vib(); e = b.dataset.e; sh.querySelectorAll('[data-e]').forEach(x => x.classList.toggle('on', x === b)); });
+    const lgc = sh.querySelector('#lig'); lgc.onchange = () => { sh.querySelector('#ligbox').style.display = lgc.checked ? 'block' : 'none'; if (sh.querySelector('#jabox')) sh.querySelector('#jabox').style.display = lgc.checked ? 'none' : 'block'; };
+    const gravarLig = async id => {
+      const lig = Object.assign({}, (D.cfg && D.cfg.ligacoes) || {});
+      if (lgc.checked) { const ms0 = D.movs.filter(m => m.t === 'objetivo' && m.o === id).reduce((a, m) => a + Number(m.v), 0); lig[id] = { cofre: COFRE_CARRO, base: num(lerValor(sh.querySelector('#base').value) - ms0), id: Math.max(0, ...D.movs.map(m => m.id)) }; }
+      else delete lig[id];
+      await guardar('cfg', { ligacoes: lig });
+    };
     sh.querySelector('#ok').onclick = async () => {
       const nome = sh.querySelector('#nm').value.trim(), alvo = lerValor(sh.querySelector('#al').value);
       if (!nome) { sh.querySelector('#nm').focus(); return; }
       if (!(alvo > 0)) { sh.querySelector('#al').focus(); toast('Põe o valor que queres juntar', '!'); return; }
       sh.querySelector('#ok').disabled = true;
       const p = { nome, alvo, e, prazo: sh.querySelector('#pz').value };
-      if (ed) { p.id = o.id; if (await guardar('editar_obj', p, 'Objetivo atualizado')) fechar(); return; }
+      if (ed) { p.id = o.id; if (await guardar('editar_obj', p, 'Objetivo atualizado')) { if (lgc.checked !== !!ligacao(o) || lgc.checked) await gravarLig(o.id); fechar(); } return; }
       if (!await guardar('novo_obj', p, 'Objetivo criado')) { sh.querySelector('#ok').disabled = false; return; }
       const ja = lerValor(sh.querySelector('#ja').value), novo = D.objs[D.objs.length - 1];
-      if (ja > 0 && novo) await guardar('novo_mov', { t: 'objetivo', v: ja, d: hoje(), o: novo.id, n: 'Valor inicial' });
+      if (lgc.checked && novo) await gravarLig(novo.id);
+      else if (ja > 0 && novo) await guardar('novo_mov', { t: 'objetivo', v: ja, d: hoje(), o: novo.id, n: 'Valor inicial' });
       fechar(); if (tab !== 'objs') setTab('objs');
     };
     if (ed) {
@@ -868,15 +883,14 @@ function folhaObj(id) {
     <div class="ringbig"><svg viewBox="0 0 180 180"><circle class="k" cx="90" cy="90" r="80"/><circle class="v" cx="90" cy="90" r="80" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-off="${L * (1 - c.pct / 100)}"/></svg><div class="c"><div><b class="tab gt">${Math.round(c.pct)}%</b><span class="tab">${eur0(c.tem)} de ${eur0(c.alvo)}</span></div></div></div>
     <div class="tot3"><div><span>Tens</span><b class="tab gt">${eur0(c.tem)}</b></div><div><span>Falta</span><b class="tab">${eur0(c.falta)}</b></div><div><span>${c.porMes ? 'Por mês' : 'Meta'}</span><b class="tab">${c.porMes ? eur0(c.porMes) : eur0(c.alvo)}</b></div></div>
     ${c.porMes ? `<div class="note">Para chegar lá ${c.meses === 1 ? 'este mês' : 'em ' + c.meses + ' meses'}, guarda <b>${eur(c.porMes)}</b> por mês${c.meses > 1 ? ` (cerca de <b>${eur(c.falta / (c.meses * 4.33))}</b> por semana)` : ''}.</div>` : c.falta === 0 ? '<div class="note">Já chegaste ao valor! 🎉 Podes marcar como conseguido.</div>' : ''}
-    <div class="row2"><button class="btn" id="por" style="margin-top:14px">+ Pôr</button><button class="btn sec2" id="tir" style="margin-top:14px">− Tirar</button></div>
+    ${ligacao(o) ? `<div class="note">🔗 <b>Ligado à poupança da Revolut.</b> Atualiza sozinho quando pões ou tiras dinheiro de lá.</div>` : `<div class="row2"><button class="btn" id="por" style="margin-top:14px">+ Pôr</button><button class="btn sec2" id="tir" style="margin-top:14px">− Tirar</button></div>`}
     <div class="sec" style="margin-top:22px"><h2>Histórico</h2><button id="ed">Editar</button></div>
     <div class="feed">${hist.length ? hist.map(m => `<button class="it" data-m="${m.id}"><span class="ic">${Number(m.v) < 0 ? '↘︎' : '🪙'}</span><span class="tx"><b>${Number(m.v) < 0 ? 'Tiraste' : 'Guardaste'}</b><span>${esc(dt(m.d) + (m.n ? ' · ' + m.n : ''))}</span></span><span class="vl tab ${Number(m.v) < 0 ? '' : 'obj'}">${Number(m.v) < 0 ? '−' : '+'}${eur(Math.abs(m.v))}</span></button>`).join('') : '<div class="vazio"><b>Ainda sem dinheiro guardado</b>Toca em "Pôr" para começar.</div>'}</div>`, sh => {
     barras(sh);
     const abre = dir => { vib(); trocar(() => { folhaMov('objetivo', null, o.id); const s = $('#sh'); if (dir < 0) s.querySelector('#dirT').click(); }); };
-    sh.querySelector('#por').onclick = () => abre(1);
-    sh.querySelector('#tir').onclick = () => abre(-1);
+    if (sh.querySelector('#por')) { sh.querySelector('#por').onclick = () => abre(1); sh.querySelector('#tir').onclick = () => abre(-1); }
     sh.querySelector('#ed').onclick = () => { vib(); trocar(() => folhaNovoObj(o)); };
-    sh.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { vib(); const m = D.movs.find(x => x.id === Number(b.dataset.m)); if (m) trocar(() => folhaMov('objetivo', m)); });
+    sh.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { vib(); const m = D.movs.find(x => x.id === Number(b.dataset.m)); if (m) trocar(() => folhaMov(m.t, m)); });
   });
 }
 
