@@ -220,7 +220,9 @@ function prog(l) {
 const ST = { ganha: '✓ Ganha', perdida: '✕ Perdida', curso: 'Em jogo', espera: 'Por começar' };
 function card(b) {
   const multi = b.pernas.length > 1, lucro = b.g - b.ap;
-  const ft = `<div class="cut"></div><div class="ft"><span class="st ${b.e}">${ST[b.e]}</span><div class="rt">Apostaste <b class="tab">${eur(b.ap)}</b><br>${b.e === 'ganha' ? '<span class="w">Ganhaste +' + eur(lucro) + '</span>' : b.e === 'perdida' ? 'Perdeste ' + eur(b.ap) : 'Se ganhar: <b class="tab">+' + eur(lucro) + '</b>'}</div></div>`;
+  const ft = b.sim
+    ? `<div class="cut"></div><div class="ft"><span class="st ${b.e}">${ST[b.e]}</span><div class="rt">👀 Só a ver · se apostasses <b class="tab">${eur(b.ap)}</b><br>${b.e === 'ganha' ? '<span class="w">Terias ganho +' + eur(lucro) + '</span>' : b.e === 'perdida' ? 'Terias perdido ' + eur(b.ap) : 'Recebias <b class="tab">' + eur(b.g) + '</b>'}</div></div>`
+    : `<div class="cut"></div><div class="ft"><span class="st ${b.e}">${ST[b.e]}</span><div class="rt">Apostaste <b class="tab">${eur(b.ap)}</b><br>${b.e === 'ganha' ? '<span class="w">Ganhaste +' + eur(lucro) + '</span>' : b.e === 'perdida' ? 'Perdeste ' + eur(b.ap) : 'Se ganhar: <b class="tab">+' + eur(lucro) + '</b>'}</div></div>`;
   if (!multi) {
     const l = b.pernas[0], g = jogo(l.jogo), p = prog(l), mk = (MERC[b.n] || b.mercados || [])[0] || l.txt;
     return `<article class="tk ${b.e}"><div class="tb">
@@ -278,7 +280,7 @@ function renderHist() {
       return `<details class="dia"><summary><span class="d">${WD[dt.getDay()]}, ${dt.getDate()} ${MES[dt.getMonth()].slice(0, 3)}</span><span class="l tab ${lu2 >= 0 ? 'up' : 'dn'}">${sg(lu2)}</span>
         <span class="m">${d.ganhas} ganhas · ${d.perdidas} perdidas</span><span class="m" style="text-align:right">ver apostas ›</span></summary>
         <div class="ex">${ini > 0 ? `<div><span>Começaste</span><b class="tab">${eur(ini)}</b></div>` : ''}<div><span>Apostado</span><b class="tab">${eur(d.apostado)}</b></div><div><span>Recebido</span><b class="tab">${eur(d.recebido)}</b></div>${ini > 0 ? `<div><span>Acabaste</span><b class="tab">${eur(d.saldo_final)}</b></div>` : ''}</div>
-        ${(d.apostas || []).map(a => `<div class="row"><span>${a.e === 'ganha' ? '✅' : '❌'} ${esc(a.nome)}</span><span class="${a.e === 'ganha' ? 'w' : 'x'} tab">${a.e === 'ganha' ? '+' + eur(a.g - a.ap) : '−' + eur(a.ap)}</span></div>`).join('')}
+        ${(d.apostas || []).map(a => `<div class="row"><span>${a.e === 'ganha' ? '✅' : '❌'} ${a.sim ? '👀 ' : ''}${esc(a.nome)}${a.sim ? ' (só a ver)' : ''}</span><span class="${a.e === 'ganha' ? 'w' : 'x'} tab">${a.e === 'ganha' ? '+' + eur(a.g - a.ap) : '−' + eur(a.ap)}</span></div>`).join('')}
       </details>`;
     }).join('');
   }
@@ -296,21 +298,21 @@ document.addEventListener('click', ev => {
 const GRP = { todas: 'Todas', curso: 'Ao vivo', espera: 'A seguir', ganha: 'Ganhas', perdida: 'Perdidas' };
 function render() {
   if (!D || !D.apostas) return;
-  const A = D.apostas;
-  const apo = A.reduce((s, a) => s + Number(a.ap), 0);
-  const rec = A.filter(a => a.e === 'ganha').reduce((s, a) => s + Number(a.g), 0);
-  const max = rec + A.filter(a => a.e === 'curso' || a.e === 'espera').reduce((s, a) => s + Number(a.g), 0), lucro = rec - apo;
+  const A = D.apostas, R = A.filter(a => !a.sim);
+  const apo = R.reduce((s, a) => s + Number(a.ap), 0);
+  const rec = R.filter(a => a.e === 'ganha').reduce((s, a) => s + Number(a.g), 0);
+  const max = rec + R.filter(a => a.e === 'curso' || a.e === 'espera').reduce((s, a) => s + Number(a.g), 0), lucro = rec - apo;
   const pnl = $('#pnl');
   pnl.innerHTML = (lucro > 0 ? '+' : lucro < 0 ? '−' : '') + eur(Math.abs(lucro)).replace(' €', '') + '<small>€</small>';
   pnl.className = 'pnl tab ' + (lucro >= 0 ? 'up' : 'down');
-  $('#pk').textContent = !A.length ? 'Hoje' : lucro >= 0 ? 'Estás a ganhar' : 'Estás a perder';
-  $('#ps').textContent = !A.length ? 'Ainda não apostaste hoje' : 'Apostaste ' + eur(apo) + ' hoje';
+  $('#pk').textContent = !R.length ? 'Hoje' : lucro >= 0 ? 'Estás a ganhar' : 'Estás a perder';
+  $('#ps').textContent = !R.length ? 'Ainda não apostaste hoje' : 'Apostaste ' + eur(apo) + ' hoje';
   $('#rec').textContent = eur(rec); $('#apo').textContent = eur(apo); $('#max').textContent = eur(max);
-  const abertas = A.some(a => a.e === 'curso' || a.e === 'espera');
+  const abertas = R.some(a => a.e === 'curso' || a.e === 'espera');
   $('#maxBox').hidden = !abertas; $('#stats').classList.toggle('dois', !abertas);
   const top = Math.max(max, apo, 1);
   $('#t0').style.width = (max / top * 100) + '%'; $('#t1').style.width = (rec / top * 100) + '%'; $('#mk').style.left = (apo / top * 100) + '%';
-  $('#mk').hidden = !A.length; $('#t0').parentElement.hidden = !A.length;
+  $('#mk').hidden = !R.length; $('#t0').parentElement.hidden = !R.length;
   const c = { todas: A.length, curso: 0, espera: 0, ganha: 0, perdida: 0 }; A.forEach(a => c[a.e]++);
   if (filtro !== 'todas' && !c[filtro]) filtro = 'todas';
   $('#chips').innerHTML = Object.keys(GRP).filter(k => k === 'todas' || c[k]).map(k => `<button type="button" class="chip${filtro === k ? ' on' : ''}" data-f="${k}">${GRP[k]}<em>${c[k]}</em></button>`).join('');
