@@ -101,13 +101,21 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .lm{font-size:13px;color:#d1d1d6;margin-top:2px}
 .ls{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
 .ls .need{margin:0}
+.lp{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px}
+.lp .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lp .h b{font-size:16px}.lp .h span{font-size:12px;color:var(--mute)}
+.lp .win{margin:6px 0 10px;font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--gold,#f0c75e)}
+.lp .lg{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.lp .lg small{display:block;color:var(--mute);font-size:12px}
+.lp .lg .o{font-weight:700;white-space:nowrap}
+.lp .ft{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
 .empty{color:var(--mute);text-align:center;padding:30px 0;font-size:14px}
 .foot{color:#5c5c61;font-size:11px;text-align:center;margin-top:18px}
 .toasts{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 8px);z-index:9;display:grid;gap:8px;justify-items:center;pointer-events:none;padding:0 12px}
 .toast{width:min(100%,520px);background:rgba(28,28,31,.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.5);animation:drop .35s cubic-bezier(.2,.8,.2,1)}
 .toast b{display:block;font-size:14px}.toast span{font-size:13px;color:var(--mute)}
 @keyframes drop{from{transform:translateY(-30px);opacity:0}}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:14px}
 .seg button{padding:9px 0;border-radius:10px;font-size:14px;font-weight:700;color:var(--mute)}
 .seg button.on{background:var(--ink);color:#000}
 .conta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);font-size:13px;color:#c8bfa8}
@@ -148,8 +156,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div class="stat g" id="maxBox"><span>Máximo</span><b class="tab" id="max">0,00 €</b></div>
     </div>
   </section>
-  <div class="seg"><button type="button" class="on" data-v="hoje">Hoje</button><button type="button" data-v="hist">Histórico</button></div>
+  <div class="seg"><button type="button" class="on" data-v="hoje">Hoje</button><button type="button" data-v="hist">Histórico</button><button type="button" data-v="longo">Longo prazo</button></div>
   <div id="avisos"></div>
+  <div id="vLongo" hidden></div>
   <div id="vHoje"><div class="chips" id="chips"></div><div id="list"></div></div>
   <div id="vHist" hidden></div>
   <p class="foot">Estatísticas ESPN · podem diferir ligeiramente da casa de apostas</p>
@@ -237,6 +246,16 @@ const MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agos
 const WD = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const luDia = d => d.saldo_inicial != null && d.saldo_final != null ? Number(d.saldo_final) - Number(d.saldo_inicial) : Number(d.recebido) - Number(d.apostado);
 const sg = v => (v >= 0 ? '+' : '−') + eur(Math.abs(v));
+function renderLongo() {
+  const L = D.longo || [];
+  if (!L.length) { $('#vLongo').innerHTML = '<p class="empty">Sem apostas de longo prazo.</p>'; return; }
+  const tot = L.reduce((s, a) => s + Number(a.ap), 0), maxg = L.reduce((s, a) => s + Number(a.g), 0);
+  $('#vLongo').innerHTML = `<div class="conta"><span>${L.length} apostas · apostaste <b class="tab">${eur(tot)}</b></span><span>Decidem‑se em maio/junho</span></div>` +
+    L.map(a => `<article class="lp"><div class="h"><b>${esc(a.nome)}</b><span>${esc(a.casa || '')} · ${esc(a.data || '')}</span></div>
+      <div class="win tab">${eur(a.g)}</div>
+      ${a.pernas.map(l => `<div class="lg"><div>${esc(l.equipa)}<small>${esc(l.merc)} · ${esc(l.fim)}</small></div><span class="o tab">${n2(l.o)}</span></div>`).join('')}
+      <div class="ft"><span>Apostaste <b class="tab">${eur(a.ap)}</b></span><span>Odd <b class="tab">${n2(a.odd)}</b></span></div></article>`).join('');
+}
 function renderHist() {
   const H = (D.historico || []).map(x => ({ dia: x.dia, ...x.r }));
   if (!H.length) { $('#vHist').innerHTML = '<p class="empty">Ainda não há dias fechados.</p>'; return; }
@@ -267,7 +286,7 @@ function renderHist() {
 }
 let vista = lsGet('ap-vista') || 'hoje';
 function mostrar() {
-  $('#vHoje').hidden = vista !== 'hoje'; $('#vHist').hidden = vista !== 'hist';
+  $('#vHoje').hidden = vista !== 'hoje'; $('#vHist').hidden = vista !== 'hist'; $('#vLongo').hidden = vista !== 'longo';
   document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.v === vista));
 }
 document.addEventListener('click', ev => {
@@ -299,6 +318,7 @@ function render() {
   const t = D.atualizado ? new Date(D.atualizado) : null;
   $('#upd').innerHTML = `<i${live ? '' : ' style="background:#8e8e93;animation:none"'}></i><span>${live ? 'Ao vivo' : (t ? t.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) : '')}</span>`;
   if (!document.querySelector('.dia[open]')) renderHist();
+  renderLongo();
   mostrar();
   renderAvisos();
 }
