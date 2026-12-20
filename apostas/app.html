@@ -147,8 +147,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <main class="wrap">
   <section class="hero">
     <div class="k" id="pk">Lucro</div>
-    <div class="pnl tab" id="pnl">−55,00<small>€</small></div>
-    <div class="s" id="ps">de 55,00 € apostados</div>
+    <div class="pnl tab" id="pnl">0<small>€</small></div>
+    <div class="s" id="ps"></div>
     <div class="track"><i class="t0" id="t0"></i><i class="t1" id="t1"></i><span class="mark" id="mk"></span></div>
     <div class="stats" id="stats">
       <div class="stat"><span>Apostado</span><b class="tab" id="apo">0,00 €</b></div>
@@ -277,7 +277,7 @@ function renderHist() {
       const dt = new Date(d.dia + 'T12:00:00'), lu2 = luDia(d), ini = d.saldo_inicial != null ? Number(d.saldo_inicial) : (d.saldo_final != null ? d.saldo_final - lu2 : null);
       return `<details class="dia"><summary><span class="d">${WD[dt.getDay()]}, ${dt.getDate()} ${MES[dt.getMonth()].slice(0, 3)}</span><span class="l tab ${lu2 >= 0 ? 'up' : 'dn'}">${sg(lu2)}</span>
         <span class="m">${d.ganhas} ganhas · ${d.perdidas} perdidas</span><span class="m" style="text-align:right">ver apostas ›</span></summary>
-        <div class="ex"><div><span>Começaste</span><b class="tab">${ini != null ? eur(ini) : '—'}</b></div><div><span>Apostado</span><b class="tab">${eur(d.apostado)}</b></div><div><span>Recebido</span><b class="tab">${eur(d.recebido)}</b></div><div><span>Acabaste</span><b class="tab">${d.saldo_final != null ? eur(d.saldo_final) : '—'}</b></div></div>
+        <div class="ex">${ini > 0 ? `<div><span>Começaste</span><b class="tab">${eur(ini)}</b></div>` : ''}<div><span>Apostado</span><b class="tab">${eur(d.apostado)}</b></div><div><span>Recebido</span><b class="tab">${eur(d.recebido)}</b></div>${ini > 0 ? `<div><span>Acabaste</span><b class="tab">${eur(d.saldo_final)}</b></div>` : ''}</div>
         ${(d.apostas || []).map(a => `<div class="row"><span>${a.e === 'ganha' ? '✅' : '❌'} ${esc(a.nome)}</span><span class="${a.e === 'ganha' ? 'w' : 'x'} tab">${a.e === 'ganha' ? '+' + eur(a.g - a.ap) : '−' + eur(a.ap)}</span></div>`).join('')}
       </details>`;
     }).join('');
@@ -296,18 +296,21 @@ document.addEventListener('click', ev => {
 const GRP = { todas: 'Todas', curso: 'Ao vivo', espera: 'A seguir', ganha: 'Ganhas', perdida: 'Perdidas' };
 function render() {
   if (!D || !D.apostas) return;
-  const A = D.apostas, rec = D.saldo_conta != null ? Number(D.saldo_conta) : (Number(D.saldo) || 0);
-  const max = rec + A.filter(a => a.e === 'curso' || a.e === 'espera').reduce((s, a) => s + a.g, 0), ini = D.saldo_inicio != null ? Number(D.saldo_inicio) : 55, lucro = rec - ini;
+  const A = D.apostas;
+  const apo = A.reduce((s, a) => s + Number(a.ap), 0);
+  const rec = A.filter(a => a.e === 'ganha').reduce((s, a) => s + Number(a.g), 0);
+  const max = rec + A.filter(a => a.e === 'curso' || a.e === 'espera').reduce((s, a) => s + Number(a.g), 0), lucro = rec - apo;
   const pnl = $('#pnl');
-  pnl.innerHTML = (lucro >= 0 ? '+' : '−') + n2(Math.abs(lucro)) + '<small>€</small>';
+  pnl.innerHTML = (lucro > 0 ? '+' : lucro < 0 ? '−' : '') + eur(Math.abs(lucro)).replace(' €', '') + '<small>€</small>';
   pnl.className = 'pnl tab ' + (lucro >= 0 ? 'up' : 'down');
-  $('#pk').textContent = lucro >= 0 ? 'Estás a ganhar' : 'Estás a perder';
-  $('#ps').textContent = lucro >= 0 ? 'desde os ' + eur(ini) + ' com que começaste hoje' : 'faltam ' + eur(-lucro) + ' para voltares aos ' + eur(ini);
-  $('#rec').textContent = eur(rec); $('#apo').textContent = eur(A.reduce((s, a) => s + Number(a.ap), 0)); $('#max').textContent = eur(max);
+  $('#pk').textContent = !A.length ? 'Hoje' : lucro >= 0 ? 'Estás a ganhar' : 'Estás a perder';
+  $('#ps').textContent = !A.length ? 'Ainda não apostaste hoje' : 'Apostaste ' + eur(apo) + ' hoje';
+  $('#rec').textContent = eur(rec); $('#apo').textContent = eur(apo); $('#max').textContent = eur(max);
   const abertas = A.some(a => a.e === 'curso' || a.e === 'espera');
   $('#maxBox').hidden = !abertas; $('#stats').classList.toggle('dois', !abertas);
-  const top = Math.max(max, ini, 1);
-  $('#t0').style.width = (max / top * 100) + '%'; $('#t1').style.width = (rec / top * 100) + '%'; $('#mk').style.left = (ini / top * 100) + '%';
+  const top = Math.max(max, apo, 1);
+  $('#t0').style.width = (max / top * 100) + '%'; $('#t1').style.width = (rec / top * 100) + '%'; $('#mk').style.left = (apo / top * 100) + '%';
+  $('#mk').hidden = !A.length; $('#t0').parentElement.hidden = !A.length;
   const c = { todas: A.length, curso: 0, espera: 0, ganha: 0, perdida: 0 }; A.forEach(a => c[a.e]++);
   if (filtro !== 'todas' && !c[filtro]) filtro = 'todas';
   $('#chips').innerHTML = Object.keys(GRP).filter(k => k === 'todas' || c[k]).map(k => `<button type="button" class="chip${filtro === k ? ' on' : ''}" data-f="${k}">${GRP[k]}<em>${c[k]}</em></button>`).join('');
