@@ -265,6 +265,36 @@ input[type=date].in{min-height:52px;-webkit-appearance:none;appearance:none}
 .ringbig .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
 .ringbig .c b{display:block;font:600 30px "Playfair Display",serif}
 .ringbig .c span{font-size:12px;color:var(--mute);font-weight:700}
+.ic.avc{background:linear-gradient(135deg,#3a2d14,#1a150c);border-color:rgba(226,189,107,.35)}
+.av{font:600 18px 'Playfair Display',serif;color:var(--g1)}
+/* dinheiro vivo */
+.vtot{text-align:center;margin:4px 0 2px}
+.vtot b{display:block;font:600 52px/1.05 'Playfair Display',serif}
+.vtot>span{font-size:13px;color:var(--mute)}
+.vtot b span{font:inherit;color:inherit}
+.notas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nota{position:relative;aspect-ratio:2/1.05;border-radius:12px;overflow:hidden;color:#fff;text-align:left;padding:10px 12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 8px 18px -10px rgba(0,0,0,.8);transition:transform .12s}
+.nota:active{transform:scale(.95)}
+.nota::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 2px,transparent 2px 9px),radial-gradient(circle at 78% 50%,rgba(255,255,255,.28),transparent 38%)}
+.nota::after{content:"";position:absolute;left:12px;bottom:10px;width:34px;height:22px;border-radius:4px;background:linear-gradient(135deg,#f6f0d8,#c9b98a 60%,#efe5c2);opacity:.85}
+.nota .nv{position:relative;display:block;font:800 30px/1 'Plus Jakarta Sans';letter-spacing:-.02em;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.nota .ne{position:absolute;right:12px;bottom:9px;font:700 11px 'Plus Jakarta Sans';letter-spacing:.18em;opacity:.85}
+.moedas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px}
+.moeda{position:relative;justify-self:center;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font:800 15px 'Plus Jakarta Sans';color:#3a2a0c;box-shadow:inset 0 2px 3px rgba(255,255,255,.6),inset 0 -3px 5px rgba(0,0,0,.35),0 6px 12px -6px rgba(0,0,0,.9);transition:transform .12s}
+.moeda:active{transform:scale(.92)}
+.moeda.cu{background:radial-gradient(circle at 35% 30%,#f3b48a,#b8643a 60%,#7d3d1c);color:#3b1606}
+.moeda.au{background:radial-gradient(circle at 35% 30%,#fff0b0,#d8b24c 60%,#8f6c1c)}
+.moeda.e1{background:radial-gradient(circle,#e9e9e9 0 52%,transparent 53%),radial-gradient(circle at 35% 30%,#fff0b0,#d8b24c 60%,#8f6c1c)}
+.moeda.e2{background:radial-gradient(circle,#ffe7a0 0,#d6ac44 45%,#a17a26 52%,transparent 53%),radial-gradient(circle at 35% 30%,#ffffff,#cfcfcf 60%,#8d8d8d)}
+.moeda.p{width:54px;height:54px;font-size:13px}
+.moeda.m{width:60px;height:60px}
+.qt{position:absolute;top:-6px;right:-6px;min-width:24px;height:24px;padding:0 6px;border-radius:99px;background:var(--gold);color:#1a1307;font:800 12px/24px 'Plus Jakarta Sans';text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.5);z-index:2}
+.nota .qt{top:6px;right:6px}
+.menos{position:absolute;bottom:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:#2a251d;border:1px solid var(--line2);color:var(--ink);font:700 15px/22px 'Plus Jakarta Sans';z-index:2}
+.nota .menos{bottom:6px;right:auto;left:56px}
+.mw{position:relative;display:grid;place-items:center}
+.notas .mw{display:block}
+.nota{width:100%;display:block}
 .dia2{display:block;margin-top:12px;text-align:center;font-size:13px;color:#cdb98e;font-weight:600}
 .dia2 b{color:var(--g1);font-weight:800}
 .mesb{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:rgba(255,240,200,.06);color:var(--g2)}
@@ -521,7 +551,9 @@ function linha(m) {
   else if (m.t === 'interna') { cls = 'int'; sinal = v < 0 ? '−' : '+'; sub.push(m.n && m.n.startsWith('Passou') ? 'Passou por ti' : 'Não conta'); if (m.n && m.n.startsWith('Passou')) m = { ...m, n: m.n.replace(/^Passou por ti:?\s*/, '') ? 'de ' + m.n.replace(/^Passou por ti:?\s*/, '') : '' }; }
   else if (m.t === 'objetivo') { cls = 'obj'; const o = D.objs.find(x => x.id === m.o); nome = o ? o.nome : 'Objetivo'; sinal = v < 0 ? '−' : '+'; sub.push(v < 0 ? 'Tiraste do objetivo' : 'Guardado'); }
   if (m.n) sub.push(m.n);
-  return `<button class="it" data-m="${m.id}"><span class="ic">${m.t === 'interna' ? '<b style="color:var(--mute)">⇄</b>' : emo(m.c, m.t)}</span>
+  const pessoa = ['Família', 'Transferência', 'Transferências'].includes(m.c) && m.q && /^[\p{L} .'-]+$/u.test(m.q) && !/(ltd|lda|s\.a|sa$|technolog|payment|transfer)/i.test(m.q);
+  const ico = m.t === 'interna' ? '<b style="color:var(--mute)">⇄</b>' : pessoa ? `<b class="av">${esc(m.q.trim()[0].toUpperCase())}</b>` : emo(m.c, m.t);
+  return `<button class="it" data-m="${m.id}"><span class="ic${pessoa && m.t !== 'interna' ? ' avc' : ''}">${ico}</span>
     <span class="tx"><b>${esc(nome)}</b><span>${esc(sub.join(' · '))}</span></span>
     <span class="vl tab ${cls}">${sinal}${eur(Math.abs(v))}${tab !== 'movs' ? `<small>${esc(dt(m.d))}</small>` : ''}</span></button>`;
 }
@@ -582,6 +614,8 @@ function vInicio(el) {
 
   ${(D.devem || []).length ? `<button class="op" id="devem" style="margin-top:12px"><span class="ic">🤝</span><span style="flex:1"><b>Devem-te ${eur0(D.devem.reduce((a, x) => a + Number(x.falta), 0))}</b><span>${D.devem.map(x => esc(x.nome) + ' ' + eur0(x.falta)).join(' · ')}</span></span><span style="color:var(--g2)">${ICO.r}</span></button>` : ''}
 
+  <button class="op" id="vivo" style="margin-top:12px"><span class="ic">💶</span><span style="flex:1"><b>${cfg.vivo && cfg.vivo.total ? 'Dinheiro vivo: ' + eur(cfg.vivo.total) : 'Dinheiro vivo'}</b><span>${cfg.vivo && cfg.vivo.d ? 'Contado ' + esc(dt(cfg.vivo.d).toLowerCase()) + ' · toca para contar de novo' : 'Conta as notas e moedas que tens'}</span></span><span style="color:var(--g2)">${ICO.r}</span></button>
+
   ${top.length ? `<div class="sec"><h2>Para onde foi</h2><button id="vAn">Ver mais</button></div>
   <div class="tiles">${top.map(([c, v]) => `<button class="tile" data-cat="${esc(c)}"><span class="te">${emo(c, 'saida')}</span><span class="tn">${esc(c)}</span><b class="tab">${eur0(v)}</b><span class="tp tab">${Math.round(v / R.gas * 100)}%</span></button>`).join('')}</div>` : ''}
 
@@ -596,6 +630,7 @@ function vInicio(el) {
   $('#vMov').onclick = () => { vib(); setTab('movs'); };
   if ($('#vAn')) $('#vAn').onclick = () => { vib(); setTab('analise'); };
   $('#bCfg').onclick = () => { vib(); folhaCfg(); };
+  $('#vivo').onclick = () => { vib(); folhaVivo(); };
   if ($('#defLim')) $('#defLim').onclick = () => { vib(); folhaLimite(); };
   if ($('#devem')) $('#devem').onclick = () => { vib(); folha(`<h3>Quem te deve</h3><div class="sub">Da tua app "Quem me deve"</div><div class="feed" style="margin-top:14px">${D.devem.map(x => `<div class="it"><span class="ic">${x.nome === 'Mãe' ? '👩' : x.nome === 'Pai' ? '👨' : '🙂'}</span><span class="tx"><b>${esc(x.nome)}</b><span>Ainda falta pagar</span></span><span class="vl tab pos">${eur(x.falta)}</span></div>`).join('')}</div><div class="note">Quando eles te pagarem, regista na app "Quem me deve" e aqui atualiza sozinho.</div>`); };
   heroVivo($('#hero'));
@@ -629,7 +664,7 @@ function vMovs(el) {
   ${mesNav('mn')}
   <div class="resumo"><div><span>Recebeste</span><b class="tab" style="color:var(--pos)">+${eur(R.ent)}</b></div><div><span>Gastaste</span><b class="tab">−${eur(R.gas)}</b></div></div>
   <div class="srch">${ICO.s}<input id="q" placeholder="Procurar loja, pessoa, valor…" value="${esc(qMov)}" autocomplete="off"></div>
-  <div class="chips">${[['tudo','Tudo'],['gastos','Gastos'],['entradas','Entradas'],['objetivos','Objetivos'],['naoconta','Não conta']].map(([k, l]) => `<button data-f="${k}" class="${fMov === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+  <div class="chips">${[['tudo','Tudo'],['gastos','Gastos'],['entradas','Entradas'],['naoconta','Não conta']].map(([k, l]) => `<button data-f="${k}" class="${fMov === k ? 'on' : ''}">${l}</button>`).join('')}</div>
   ${ks.length ? ks.map(k => { const g = dias[k].filter(m => m.t === 'saida').reduce((a, m) => a + Number(m.v), 0); return `<div class="dia"><span>${dtl(k)}</span><span class="tab">${g > 0 ? '−' + eur(g) : g < 0 ? '+' + eur(-g) : ''}</span></div><div class="feed">${dias[k].map(linha).join('')}</div>`; }).join('')
     : `<div class="feed" style="margin-top:12px"><div class="vazio"><span class="e">🔎</span><b>${qMov ? 'Nada encontrado' : 'Sem movimentos'}</b>${qMov ? 'Experimenta outra palavra.' : 'Neste mês ainda não há nada aqui.'}</div></div>`}
   </div>`;
@@ -652,7 +687,7 @@ function vObjs(el) {
     <span class="pc tab">${Math.round(c.pct)}%</span></button>`; };
   el.innerHTML = `<div class="fade">
   <div class="top"><div><div class="hi">${ativos.length} ${ativos.length === 1 ? 'objetivo ativo' : 'objetivos ativos'}</div><h1>Objetivos</h1></div><button class="round" id="novo" aria-label="Novo objetivo"><span style="font-size:24px;color:var(--g2);line-height:1">+</span></button></div>
-  <div class="tot3"><div><span>Guardado</span><b class="tab gt">${eur0(tem)}</b></div><div><span>Meta total</span><b class="tab">${eur0(alvo)}</b></div><div><span>Falta</span><b class="tab">${eur0(falta)}</b></div></div>
+  ${ativos.length > 1 ? `<div class="tot3"><div><span>Guardado</span><b class="tab gt">${eur0(tem)}</b></div><div><span>Meta total</span><b class="tab">${eur0(alvo)}</b></div><div><span>Falta</span><b class="tab">${eur0(falta)}</b></div></div>` : ''}
   ${ativos.length ? ativos.map(card).join('') : `<div class="feed"><div class="vazio"><span class="e">🎯</span><b>Ainda sem objetivos</b>Cria um objetivo, como a viagem ou um carro novo, e vê quanto falta.</div></div>`}
   <button class="btn" id="novo2">+ Novo objetivo</button>
   ${feitos.length ? `<div class="sec"><h2>Conseguidos</h2><button id="tgl">${mostrarFeitos ? 'Esconder' : 'Mostrar (' + feitos.length + ')'}</button></div>${mostrarFeitos ? feitos.map(card).join('') : ''}` : ''}
@@ -690,7 +725,7 @@ function vAnalise(el) {
   const lojas = {}; gastos.forEach(m => { const q = m.q || m.c; lojas[q] = (lojas[q] || 0) + 1; });
   let fav = Object.entries(lojas).sort((a, b) => b[1] - a[1])[0]; if (fav && fav[1] < 2) fav = null;
   el.innerHTML = `<div class="fade">
-  <div class="top"><div><div class="hi">${esc(rot)}</div><h1>Análise</h1></div></div>
+  <div class="top"><div><h1>Análise</h1></div></div>
   <div class="seg">${[['mes','Mês'],['3m','3 meses'],['ano','Ano']].map(([k, l]) => `<button data-p="${k}" class="${pAn === k ? 'on' : ''}">${l}</button>`).join('')}</div>
   ${pAn === 'mes' ? mesNav('mn') : ''}
   <div class="ins">
@@ -700,8 +735,7 @@ function vAnalise(el) {
     <div><span>Onde vais mais</span><b>${fav ? esc(fav[0]) : '—'}</b><em>${fav ? fav[1] + ' vezes' : gastos.length ? 'nenhum sítio repetido' : 'sem gastos'}</em></div>
   </div>
   <div class="sec"><h2>Por categoria</h2><span class="tab">${eur(gTot)}</span></div>
-  ${cats.length ? `<div class="card"><div class="donw"><div class="don"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="60" stroke="rgba(255,255,255,.05)"/>${arcos.join('')}</svg><div class="c"><div><b class="tab">${fmt(gTot, false)}€</b><span>gastos</span></div></div></div>
-    <div class="leg">${cats.slice(0, 5).map(([c, v], i) => `<div><i style="background:${PAL[i]}"></i><span>${esc(c)}</span><em class="tab">${Math.round(v / gTot * 100)}%</em></div>`).join('')}</div></div>
+  ${cats.length ? `<div class="card">
     ${cats.map(([c, v]) => { const n = ms.filter(m => m.t === 'saida' && (m.c || 'Outros') === c).length; return `<button class="cr" data-cat="${esc(c)}"><span class="ic">${emo(c, 'saida')}</span><span class="tx"><b><span>${esc(c)}</span><em class="tab">${eur(v)}</em></b><div class="bb"><i data-w="${v / cats[0][1] * 100}"></i></div><span>${n} ${n === 1 ? 'gasto' : 'gastos'} · ${Math.round(v / gTot * 100)}%</span></span></button>`; }).join('')}</div>`
     : `<div class="feed"><div class="vazio"><span class="e">📊</span><b>Sem gastos</b>Quando houver gastos, vês aqui onde vai o teu dinheiro.</div></div>`}
   ${(() => { const dep = ms.filter(m => m.t === 'saida' && m.c === 'Apostas').reduce((a, m) => a + Number(m.v), 0), lev = ms.filter(m => m.t === 'entrada' && m.c === 'Apostas').reduce((a, m) => a + Number(m.v), 0), res = num(lev - dep);
@@ -748,12 +782,12 @@ const lerValor = s => { s = String(s || '').replace(/\s|€/g, ''); if (/^-?\d{1
 
 $('#mais').onclick = () => {
   vib();
-  folha(`<h3>O que queres pôr?</h3><div class="sub">Escolhe uma opção</div>
+  folha(`<h3>Adicionar</h3><div class="sub">Os movimentos da Revolut já entram sozinhos. Aqui pões o resto.</div>
     <button class="op" data-a="saida"><span class="ic">💳</span><span><b>Gasto</b><span>Compraste ou pagaste alguma coisa</span></span></button>
     <button class="op" data-a="entrada"><span class="ic">💰</span><span><b>Entrada</b><span>Recebeste dinheiro de alguém</span></span></button>
-    <button class="op" data-a="objetivo"><span class="ic">🎯</span><span><b>Guardar para um objetivo</b><span>Pôr dinheiro de lado</span></span></button>
-    <button class="op" data-a="imp"><span class="ic" style="color:var(--g2)">${ICO.up}</span><span><b>Importar da Revolut</b><span>Põe tudo de uma vez a partir do extrato</span></span></button>`, sh => {
-    sh.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { vib(); const a = b.dataset.a; trocar(() => a === 'imp' ? folhaImport() : a === 'objetivo' ? escolherObj() : folhaMov(a)); });
+    <button class="op" data-a="vivo"><span class="ic">💶</span><span><b>Contar dinheiro vivo</b><span>Toca nas notas e moedas que tens</span></span></button>
+    ${D.objs.some(o => !o.feito && !ligacao(o)) ? '<button class="op" data-a="objetivo"><span class="ic">🎯</span><span><b>Guardar para um objetivo</b><span>Pôr dinheiro de lado</span></span></button>' : ''}`, sh => {
+    sh.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { vib(); const a = b.dataset.a; trocar(() => a === 'vivo' ? folhaVivo() : a === 'objetivo' ? escolherObj() : folhaMov(a)); });
   });
 };
 
@@ -939,11 +973,11 @@ function folhaCfg() {
   folha(`<h3>Definições</h3>
     <label class="lb">Limite de gastos por mês (opcional)</label><input class="in" id="lim" inputmode="decimal" placeholder="Ex.: 600" value="${cfg.limite ? fmt(cfg.limite).replace(/\s/g, '') : ''}">
     <button class="btn" id="ok">Guardar</button>
-    <div class="sec"><h2>Categorias que aprendi</h2><span>${ks.length}</span></div>
-    <div class="feed">${ks.length ? ks.map(k => `<div class="it"><span class="ic">${emo(rg[k], 'saida')}</span><span class="tx"><b>${esc(titulo(k))}</b><span>${esc(rg[k])}</span></span><button class="vl" data-k="${esc(k)}" style="color:var(--neg);font-size:13px">Tirar</button></div>`).join('') : '<div class="vazio">Quando mudas a categoria de uma loja, eu lembro-me para a próxima.</div>'}</div>
     <div class="sec"><h2>Revolut automática</h2></div><div id="banco" class="card" style="padding:16px"><div class="spin"></div></div>
     <div class="sec"><h2>Notificações</h2></div>
     <button class="op" id="notif"><span class="ic">🔔</span><span style="flex:1"><b>${lsGet('cf-avisos') === '1' ? 'Notificações ligadas' : 'Ligar notificações'}</b><span>Avisa quando entra ou sai dinheiro</span></span></button>
+    <div class="sec"><h2>Categorias que aprendi</h2><span>${ks.length}</span></div>
+    <div class="feed">${ks.length ? ks.map(k => `<div class="it"><span class="ic">${emo(rg[k], 'saida')}</span><span class="tx"><b>${esc(titulo(k))}</b><span>${esc(rg[k])}</span></span><button class="vl" data-k="${esc(k)}" style="color:var(--neg);font-size:13px">Tirar</button></div>`).join('') : '<div class="vazio">Quando mudas a categoria de uma loja, eu lembro-me para a próxima.</div>'}</div>
     <button class="btn sec2" id="imp">Importar extrato da Revolut</button>
     <button class="btn del" id="sair">Sair deste telemóvel</button>`, sh => {
     sh.querySelector('#notif').onclick = () => ligarAvisos(sh.querySelector('#notif b'));
@@ -955,6 +989,38 @@ function folhaCfg() {
   });
 }
 
+/* dinheiro vivo: contar notas e moedas */
+const NOTAS = [[5, '#9aa59d', '#68736b'], [10, '#d2625b', '#9b3a35'], [20, '#4f80c4', '#2f5590'], [50, '#e58a3a', '#ad5c1c'], [100, '#5ea56b', '#3b7547'], [200, '#d4a843', '#9c7a24'], [500, '#8b6cb2', '#5e4685']];
+const MOEDAS = [[2, 'e2', '2€'], [1, 'e1', '1€'], [0.5, 'au', '50c'], [0.2, 'au m', '20c'], [0.1, 'au p', '10c'], [0.05, 'cu', '5c'], [0.02, 'cu m', '2c'], [0.01, 'cu p', '1c']];
+function folhaVivo() {
+  const v0 = (D.cfg && D.cfg.vivo) || {};
+  const c = Object.assign({}, v0.c || {});
+  const total = () => num(Object.entries(c).reduce((a, [k, n]) => a + Number(k) * n, 0));
+  folha(`<h3 style="text-align:center">Dinheiro vivo</h3><div class="sub" style="text-align:center">Toca em cada nota ou moeda que tens</div>
+    <div class="vtot"><b class="tab gt" id="vt" data-v="0"><span>0,00</span> €</b><span id="vn"></span></div>
+    <div class="sec" style="margin-top:18px"><h2>Notas</h2></div>
+    <div class="notas">${NOTAS.map(([v, a, b]) => `<div class="mw"><button class="nota" data-v="${v}" style="background:linear-gradient(135deg,${a},${b})" aria-label="Nota de ${v} euros"><span class="nv">${v}</span><span class="ne">EURO</span></button></div>`).join('')}</div>
+    <div class="sec"><h2>Moedas</h2></div>
+    <div class="moedas">${MOEDAS.map(([v, k, l]) => `<div class="mw"><button class="moeda ${k}" data-v="${v}" aria-label="Moeda de ${l}">${l}</button></div>`).join('')}</div>
+    <button class="btn" id="ok">Guardar</button><button class="btn del" id="zero">Limpar tudo</button>
+    ${v0.d ? `<div class="sub" style="text-align:center;margin-top:6px">Última contagem: ${esc(dt(v0.d).toLowerCase())}</div>` : ''}`, sh => {
+    const pinta = () => {
+      sh.querySelectorAll('.nota,.moeda').forEach(b => {
+        const n = c[b.dataset.v] || 0, w = b.parentElement;
+        w.querySelectorAll('.qt,.menos').forEach(x => x.remove());
+        if (n) { w.insertAdjacentHTML('beforeend', `<span class="qt">${n}</span><button class="menos" aria-label="Tirar uma">−</button>`); w.querySelector('.menos').onclick = ev => { ev.stopPropagation(); vib(); c[b.dataset.v] = Math.max(0, n - 1); if (!c[b.dataset.v]) delete c[b.dataset.v]; pinta(); }; }
+      });
+      const t = total(), el = sh.querySelector('#vt'); contar(el, t);
+      const nn = Object.values(c).reduce((a, n) => a + n, 0);
+      sh.querySelector('#ok').textContent = t ? 'Guardar ' + eur(t) : 'Guardar';
+      sh.querySelector('#vn').textContent = nn ? nn + (nn === 1 ? ' nota ou moeda' : ' notas e moedas') : 'Ainda não puseste nada';
+    };
+    sh.querySelectorAll('.nota,.moeda').forEach(b => b.onclick = () => { try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} c[b.dataset.v] = (c[b.dataset.v] || 0) + 1; pinta(); });
+    sh.querySelector('#zero').onclick = () => { vib(); for (const k in c) delete c[k]; pinta(); };
+    sh.querySelector('#ok').onclick = async () => { if (await guardar('cfg', { vivo: { c, total: total(), d: hoje() } }, 'Tens ' + eur(total()) + ' em dinheiro vivo')) fechar(); };
+    pinta();
+  });
+}
 function folhaLimite() {
   const cfg = D.cfg || {};
   folha(`<h3>Quanto queres gastar por mês?</h3><div class="sub">Eu digo-te quanto podes gastar por dia e aviso-te se estiveres a passar</div>
