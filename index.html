@@ -306,7 +306,7 @@ textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid var(--l
 .tecsum h4{margin:0 0 6px;font-size:16px}
 .tecsum .tr{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
 .tecsum .tr:first-of-type{border-top:0}.tecsum .tr>span:first-child{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tecsum.good{background:light-dark(#E6F6EC,#123A23);border:2px solid light-dark(#3FA866,#2FA35C)}.tecsum.bad{background:light-dark(#FDECE9,#3D1713);border:2px solid light-dark(#E0675A,#D2483A)}.tecsum h4{font-size:17px}.tecsum .tr{border-top-color:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12))!important}.tecsum .ok,.tecsum .ko{font-weight:800;white-space:nowrap;border-radius:999px;padding:4px 11px;font-size:14px}.tecsum .ok{color:light-dark(#156B37,#8BF0AE);background:light-dark(#DDF3E4,#1E5233);border:1px solid light-dark(#A9DDBA,#2F7A4C)}.tecsum .ko{color:light-dark(#B0261B,#FFB0A6);background:light-dark(#FDE4E0,#6A211A);border:1px solid light-dark(#F3B0A7,#A23A2F)}.tecsum .tr{align-items:center}
+.tecsum.good{background:light-dark(#E6F6EC,#123A23);border:2px solid light-dark(#3FA866,#2FA35C)}.tecsum.bad{background:light-dark(#FDECE9,#3D1713);border:2px solid light-dark(#E0675A,#D2483A)}.tecsum h4{font-size:17px}.tecsum .tr{border-top-color:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12))!important}.tecsum .ok,.tecsum .ko,.tecsum .pv{font-weight:800;white-space:nowrap;border-radius:999px;padding:4px 11px;font-size:14px}.tecsum .ok{color:light-dark(#156B37,#8BF0AE);background:light-dark(#DDF3E4,#1E5233);border:1px solid light-dark(#A9DDBA,#2F7A4C)}.tecsum .ko{color:light-dark(#B0261B,#FFB0A6);background:light-dark(#FDE4E0,#6A211A);border:1px solid light-dark(#F3B0A7,#A23A2F)}.tecsum .tr{align-items:center}.tecsum .pv{color:light-dark(#4A5560,#D3DAE0);background:light-dark(#EEF1F4,rgba(255,255,255,.08));border:1px solid light-dark(#CBD3DA,rgba(255,255,255,.22))}
 .tectag{display:inline-block;margin-top:10px;border-radius:999px;padding:5px 11px;font-size:13.5px;font-weight:700;background:light-dark(#FDECEA,#3A1D1A);color:light-dark(#8E2A20,#FFB4AB)}
 .tecwin{margin-top:10px;background:linear-gradient(135deg,#1F9D55,#0E5E35);color:#fff;border-radius:14px;padding:12px 14px}
 .tecwin b{font-size:19px;display:block}.tecwin span{font-size:14px;opacity:.9}
@@ -1003,17 +1003,18 @@ function tecVezes(nome, de, ate) {
 const tecVez = (nome, t, dt) => { const dl = parseIso(dt); dl.setDate(dl.getDate() - 1); return tecVezes(nome, t.desde, iso(dl)) + 1; };
 const tecWinRecent = (t, dt) => t.s === 'corrigido' && t.ate && (parseIso(dt) - parseIso(t.ate)) / 864e5 <= 14;
 function tecSummary(d, dt) {
-  const ok = [], win = [], ko = [];
-  d.ex.forEach(e => { const t = TECN[e[0]]; if (!t) return;
+  const ok = [], win = [], ko = [], pv = [];
+  d.ex.forEach(e => { const t = TECN[e[0]]; if (!t) { pv.push(e[0]); return; }
     if (t.s === 'ok' || (t.s === 'corrigido' && !tecWinRecent(t, dt))) ok.push(e[0]);
     else if (t.s === 'corrigido') win.push(e[0]);
     else ko.push([e[0], tecVez(e[0], t, dt)]); });
-  const tot = ok.length + win.length + ko.length; if (!tot) return '';
+  const tot = ok.length + win.length + ko.length + pv.length; if (!tot) return '';
   const short = n => n.replace(' em máquina', '').replace(' com apoio no peito', '');
   let r = '';
   if (ok.length) r += `<div class="tr"><span>${esc(ok.map(short).join(', '))}</span><span class="ok">✓ ${ok.length} ${ok.length === 1 ? 'certo' : 'certos'}</span></div>`;
   win.forEach(n => { r += `<div class="tr"><span>${esc(short(n))}</span><span class="ok">🎉 Corrigido!</span></div>`; });
   ko.forEach(([n, v]) => { r += `<div class="tr"><span>${esc(short(n))}</span><span class="ko">✗ ${v}.ª vez a corrigir</span></div>`; });
+  pv.forEach(n => { r += `<div class="tr"><span>${esc(short(n))}</span><span class="pv">📹 Ainda por ver</span></div>`; });
   return `<div class="tecsum ${ko.length ? 'bad' : 'good'}"><h4>${ko.length ? '⚠️' : '🏆'} A tua técnica hoje · ${ok.length + win.length} de ${tot} ${tot === 1 ? 'certo' : 'certos'}</h4>${r}</div>`;
 }
 const REF_WK = {
