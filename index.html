@@ -306,7 +306,7 @@ textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid var(--l
 .tecsum h4{margin:0 0 6px;font-size:16px}
 .tecsum .tr{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
 .tecsum .tr:first-of-type{border-top:0}.tecsum .tr>span:first-child{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tecsum.good{background:light-dark(#E6F6EC,#123A23);border:2px solid light-dark(#3FA866,#2FA35C)}.tecsum.bad{background:light-dark(#FDECE9,#3D1713);border:2px solid light-dark(#E0675A,#D2483A)}.tecsum h4{font-size:17px}.tecsum .tr{border-top-color:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12))!important}.tecsum .ok,.tecsum .ko,.tecsum .pv{font-weight:800;white-space:nowrap;border-radius:999px;padding:4px 11px;font-size:14px}.tecsum .ok{color:light-dark(#156B37,#8BF0AE);background:light-dark(#DDF3E4,#1E5233);border:1px solid light-dark(#A9DDBA,#2F7A4C)}.tecsum .ko{color:light-dark(#B0261B,#FFB0A6);background:light-dark(#FDE4E0,#6A211A);border:1px solid light-dark(#F3B0A7,#A23A2F)}.tecsum .tr{align-items:center}.tecsum .pv{color:light-dark(#4A5560,#D3DAE0);background:light-dark(#EEF1F4,rgba(255,255,255,.08));border:1px solid light-dark(#CBD3DA,rgba(255,255,255,.22))}
+.tecsum.good{background:light-dark(#E6F6EC,#123A23);border:2px solid light-dark(#3FA866,#2FA35C)}.tecsum.bad{background:light-dark(#FDECE9,#3D1713);border:2px solid light-dark(#E0675A,#D2483A)}.tecsum h4{font-size:17px}.tecsum .tr{border-top-color:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12))!important}.tecsum .ok,.tecsum .ko,.tecsum .pv{font-weight:800;white-space:nowrap;border-radius:999px;padding:4px 11px;font-size:14px}.tecsum .ok{color:light-dark(#156B37,#8BF0AE);background:light-dark(#DDF3E4,#1E5233);border:1px solid light-dark(#A9DDBA,#2F7A4C)}.tecsum .ko{color:light-dark(#B0261B,#FFB0A6);background:light-dark(#FDE4E0,#6A211A);border:1px solid light-dark(#F3B0A7,#A23A2F)}.tecsum .tr{align-items:center}.tecfix.pv{color:light-dark(#3A4650,#E3E8EC);background:light-dark(#EEF1F4,rgba(255,255,255,.07));border-color:light-dark(#CBD3DA,rgba(255,255,255,.2))}.tecfix{margin:8px 0 4px;padding:10px 12px;border-radius:12px;font-weight:700;font-size:15px;line-height:1.35;color:light-dark(#8A1F16,#FFD3CC);background:light-dark(#FDECE9,#3D1713);border:1px solid light-dark(#F3B0A7,#A23A2F)}.tecsum .pv{color:light-dark(#4A5560,#D3DAE0);background:light-dark(#EEF1F4,rgba(255,255,255,.08));border:1px solid light-dark(#CBD3DA,rgba(255,255,255,.22))}
 .tectag{display:inline-block;margin-top:10px;border-radius:999px;padding:5px 11px;font-size:13.5px;font-weight:700;background:light-dark(#FDECEA,#3A1D1A);color:light-dark(#8E2A20,#FFB4AB)}
 .tecwin{margin-top:10px;background:linear-gradient(135deg,#1F9D55,#0E5E35);color:#fff;border-radius:14px;padding:12px 14px}
 .tecwin b{font-size:19px;display:block}.tecwin span{font-size:14px;opacity:.9}
@@ -974,7 +974,7 @@ const yt = id => 'https://www.youtube.com/watch?v=' + id;
 // Vídeos de correção de técnica (o Vitor a fazer + como deve ser), por dia e n.º do exercício.
 const TEC = { qui: { 0: 'tecnica/2026-12-17/extensora.mp4', 3: 'tecnica/2026-12-17/gemeos.mp4' } };
 // Estado da técnica por exercício (pelo nome), decidido pelo PT depois de rever os vídeos.
-// s: 'ok' (técnica certa) | 'corrigir' (desde = dia em que a correção entrou na app) | 'corrigido' (desde, ate = dia em que ficou certo)
+// s: 'confirmar' (erro visto no vídeo dele, ainda sem vídeo de correção; o = nota) | 'ok' (técnica certa) | 'corrigir' (desde = dia em que a correção entrou na app) | 'corrigido' (desde, ate = dia em que ficou certo)
 const TECN = {
   'Chest press em máquina': { s: 'ok' },
   'Press inclinado com halteres': { s: 'ok' },
@@ -987,7 +987,13 @@ const TECN = {
   'Curl de bíceps no cabo': { s: 'corrigido', desde: '2026-12-17', ate: '2026-12-18' },
   'Cadeira extensora': { s: 'corrigir', desde: '2026-12-18' },
   'Gémeos na máquina': { s: 'corrigir', desde: '2026-12-18' },
-  'Flexão de pernas sentada': { s: 'ok' }
+  'Flexão de pernas sentada': { s: 'ok' },
+  'Pec deck': { s: 'ok' },
+  'Lat pulldown com pega neutra': { s: 'ok' },
+  'Remada baixa sentada': { s: 'ok' },
+  'Pec deck invertida': { s: 'ok' },
+  'Extensão de tríceps acima da cabeça no cabo': { s: 'confirmar', o: 'Barriga para dentro e costas direitas: não dobres as costas para trás.' },
+  'Curl inclinado com halteres': { s: 'confirmar', o: 'Deita o encosto do banco para trás antes de começar. Não o uses direito.' }
 };
 // Quantas vezes fez o exercício (com séries apontadas) entre duas datas (inclusive), em qualquer dia da semana.
 function tecVezes(nome, de, ate) {
@@ -1005,7 +1011,7 @@ const tecVez = (nome, t, dt) => { const dl = parseIso(dt); dl.setDate(dl.getDate
 const tecWinRecent = (t, dt) => t.s === 'corrigido' && t.ate && (parseIso(dt) - parseIso(t.ate)) / 864e5 <= 14;
 function tecSummary(d, dt) {
   const ok = [], win = [], ko = [], pv = [];
-  d.ex.forEach(e => { const t = TECN[e[0]]; if (!t) { pv.push(e[0]); return; }
+  d.ex.forEach(e => { const t = TECN[e[0]]; if (!t || t.s === 'confirmar') { pv.push(e[0]); return; }
     if (t.s === 'ok' || (t.s === 'corrigido' && !tecWinRecent(t, dt))) ok.push(e[0]);
     else if (t.s === 'corrigido') win.push(e[0]);
     else ko.push([e[0], tecVez(e[0], t, dt)]); });
@@ -1253,7 +1259,8 @@ function renderTreino() {
       <a class="vid" href="${yt(e[2])}" target="_blank" rel="noopener">▶ Ver vídeo de como se faz</a></div></div>
       ${(() => { const t = TECN[e[0]], dt = dateOf(selDay);
         if (t && t.s === 'corrigido') return tecWinRecent(t, dt) ? `<div class="tecwin"><b>🎉 CORRIGIDO!</b><span>Demoraste ${tecVezes(e[0], t.desde, t.ate)} ${tecVezes(e[0], t.desde, t.ate) === 1 ? 'treino' : 'treinos'}. Já fazes bem.</span></div>` : '';
-        return t && t.s === 'corrigir' ? `<div class="tectag">A corrigir desde ${ddmm(t.desde)} · ${isToday ? 'hoje' : 'neste treino'} é a ${tecVez(e[0], t, dt)}.ª vez</div>` : ''; })()}
+        if (t && t.s === 'confirmar') return t.o ? `<div class="tecfix pv">🔎 ${esc(t.o)}</div>` : '';
+        return t && t.s === 'corrigir' ? `<div class="tectag">A corrigir desde ${ddmm(t.desde)} · ${isToday ? 'hoje' : 'neste treino'} é a ${tecVez(e[0], t, dt)}.ª vez</div>${t.o ? `<div class="tecfix">👉 ${esc(t.o)}</div>` : ''}` : ''; })()}
       ${TEC[selDay] && TEC[selDay][i] && !(TECN[e[0]] && TECN[e[0]].s === 'corrigido') ? `<button type="button" class="tecb" data-tec="${TEC[selDay][i]}"><span class="pi">▶</span><span>Vê antes de começar<small>o que corrigir neste exercício</small></span></button>` : ''}
       <div class="plan"><div class="pl"><b>${r.n} × ${r.lo}–${r.hi}</b><span>${r.n} séries de ${r.lo} a ${r.hi} repetições</span></div>
         <div class="pk"><span>Peso</span><b>${kgs(refKg(selDay, i, dateOf(selDay)))} kg</b><span>${e[8] ? 'cada halter' : 'em todas as séries'}</span></div></div>
