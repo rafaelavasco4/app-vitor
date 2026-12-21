@@ -986,7 +986,8 @@ const TECN = {
   'Remada em T com apoio no peito': { s: 'corrigido', desde: '2026-12-17', ate: '2026-12-18' },
   'Curl de bíceps no cabo': { s: 'corrigido', desde: '2026-12-17', ate: '2026-12-18' },
   'Cadeira extensora': { s: 'corrigir', desde: '2026-12-18' },
-  'Gémeos na máquina': { s: 'corrigir', desde: '2026-12-18' }
+  'Gémeos na máquina': { s: 'corrigir', desde: '2026-12-18' },
+  'Flexão de pernas sentada': { s: 'ok' }
 };
 // Quantas vezes fez o exercício (com séries apontadas) entre duas datas (inclusive), em qualquer dia da semana.
 function tecVezes(nome, de, ate) {
@@ -1014,7 +1015,7 @@ function tecSummary(d, dt) {
   if (ok.length) r += `<div class="tr"><span>${esc(ok.map(short).join(', '))}</span><span class="ok">✓ ${ok.length} ${ok.length === 1 ? 'certo' : 'certos'}</span></div>`;
   win.forEach(n => { r += `<div class="tr"><span>${esc(short(n))}</span><span class="ok">🎉 Corrigido!</span></div>`; });
   ko.forEach(([n, v]) => { r += `<div class="tr"><span>${esc(short(n))}</span><span class="ko">✗ ${v}.ª vez a corrigir</span></div>`; });
-  pv.forEach(n => { r += `<div class="tr"><span>${esc(short(n))}</span><span class="pv">📹 Ainda por ver</span></div>`; });
+  pv.forEach(n => { r += `<div class="tr"><span>${esc(short(n))}</span><span class="pv">🔎 A confirmar</span></div>`; });
   return `<div class="tecsum ${ko.length ? 'bad' : 'good'}"><h4>${ko.length ? '⚠️' : '🏆'} A tua técnica hoje · ${ok.length + win.length} de ${tot} ${tot === 1 ? 'certo' : 'certos'}</h4>${r}</div>`;
 }
 const REF_WK = {
