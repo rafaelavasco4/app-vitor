@@ -1257,7 +1257,7 @@ function renderTreino() {
         <div class="inp"><input inputmode="decimal" autocomplete="off" aria-label="${esc(e[0])}, série ${j + 1}, peso em kg" data-i="${i}" data-j="${j}" data-f="0" value="${esc(v[0])}" placeholder="—"><span>kg</span></div>
         <div class="inp"><input inputmode="numeric" autocomplete="off" aria-label="${esc(e[0])}, série ${j + 1}, repetições" data-i="${i}" data-j="${j}" data-f="1" value="${esc(v[1])}" placeholder="${r.lo}–${r.hi}"><span>reps</span></div></div>`;
     }
-    const rec = !TECN[e[0]] || TECN[e[0]].s === 'confirmar'; // falta vídeo dele: etiqueta no canto
+    const rec = !TECN[e[0]] || TECN[e[0]].s === 'confirmar' || TECN[e[0]].s === 'corrigir'; // falta vídeo dele ou ainda a corrigir (✗): etiqueta no canto
     h += `<div class="card ex${rec ? ' rec' : ''}" style="--dc:${d.c}">${rec ? '<span class="rectag">📹 Grava este</span>' : ''}<div class="hd"><span class="num">${i + 1}</span><div>
       <div class="name">${esc(e[0])}</div><div class="br">${esc(e[1])}</div>
       <a class="vid" href="${yt(e[2])}" target="_blank" rel="noopener">▶ Ver vídeo de como se faz</a></div></div>
