@@ -1071,6 +1071,9 @@ const WEEK = [
   { k: 'sab', s: 'Sáb', rest: 'O músculo cresce enquanto descansa.' }
 ];
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
+/* Semanas com os treinos noutros dias (ex.: ginásio fechado num feriado): data -> treino desse dia (null = descanso).
+   As datas que não estão aqui seguem a semana normal. O treino fica guardado com a data em que foi feito (ex.: 2026-12-23_qui). */
+const TROCAS = { '2026-12-23': 'qui', '2026-12-24': null, '2026-12-25': null, '2026-12-26': 'sex' };
 const rx = s => { const m = s.match(/(\d+)\s*×\s*(\d+)\D+(\d+)/); return { n: +m[1], lo: +m[2], hi: +m[3] }; };
 
 /* ---------- dados: guardados online (Supabase) e uma cópia neste telemóvel ---------- */
@@ -1185,7 +1188,12 @@ let selDay = WEEK[now.getDay()].k;
 const MON = (() => { const d = parseIso(TODAY); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d); })();
 const OFF = { seg: 0, ter: 1, qua: 2, qui: 3, sex: 4, sab: 5, dom: 6 };
 const dateOf = dk => { const d = parseIso(MON); d.setDate(d.getDate() + (OFF[dk] ?? 0)); return iso(d); };
-const sessKey = dk => dateOf(dk) + '_' + dk;
+// treino de uma data (chave de DAYS), ou null se for descanso
+const trainOn = date => { if (date in TROCAS) return TROCAS[date]; const k = WEEK[parseIso(date).getDay()].k; return DAYS[k] ? k : null; };
+// treino do dia escolhido na barra da semana
+const trainOf = slot => trainOn(dateOf(slot));
+const REST = 'O músculo cresce enquanto descansa.';
+const sessKey = slot => dateOf(slot) + '_' + (trainOf(slot) || slot);
 function refKg(dk, i, date) { const w = parseIso(date); w.setDate(w.getDate() - (w.getDay() + 6) % 7); const o = REF_WK[iso(w)]; return o && o[dk] && o[dk][i] != null ? o[dk][i] : DAYS[dk].ex[i][7]; }
 const SESS_RE = /^\d{4}-\d\d-\d\d_(seg|ter|qui|sex)$/;
 // cada série: [peso em kg, repetições] (a versão anterior guardava um só peso: x.kg + x.r)
@@ -1204,7 +1212,8 @@ function lastFor(dk, i) {
 }
 const totalSets = dk => DAYS[dk].ex.reduce((a, e) => a + rx(e[3]).n, 0);
 function doneSets(k) { const s = sessionOf(k); let n = 0; if (s) for (const i in s.x) n += sets(s.x[i]).filter(a => a[1]).length; return n; }
-function nextTraining() { for (let k = 1; k <= 7; k++) { const w = WEEK[(now.getDay() + k) % 7]; if (DAYS[w.k]) return w.k; } return 'seg'; }
+// próximo treino a partir de amanhã: { n: dia da semana, t: treino }
+function nextTraining() { const d = parseIso(TODAY); for (let k = 1; k <= 14; k++) { d.setDate(d.getDate() + 1); const dk = trainOn(iso(d)); if (dk) return { n: cap(WD[d.getDay()]), t: DAYS[dk].t }; } return { n: DAYS.seg.n, t: DAYS.seg.t }; }
 function fmtSets(x) {
   const ss = sets(x).filter(a => a[0] || a[1]);
   if (!ss.length) return 'nada apontado';
@@ -1229,24 +1238,24 @@ function daySummary(k) {
 function renderWeek() {
   const from = ORDER.indexOf(now.getDay());
   $('#week').innerHTML = ORDER.filter((_, p) => p >= from).map(i => {
-    const w = WEEK[i], d = DAYS[w.k];
+    const w = WEEK[i], d = DAYS[trainOf(w.k)];
     return `<button type="button" data-d="${w.k}" class="${w.k === selDay ? 'sel' : ''}" style="${d ? '--dc:' + d.c : ''}" aria-pressed="${w.k === selDay}">${w.s}<i></i><small>${i === now.getDay() ? 'hoje' : '&nbsp;'}</small></button>`;
   }).join('');
 }
 function renderTreino() {
   renderWeek();
-  const box = $('#treinoDay'), d = DAYS[selDay];
+  const box = $('#treinoDay'), dk = trainOf(selDay), d = DAYS[dk];
   $('#howTo').hidden = !d;
   if (!d) {
     const w = WEEK.find(x => x.k === selDay), nxt = nextTraining();
-    box.innerHTML = `<div class="dayhead" style="--dc:#55605A"><h3>Dia de descanso</h3><p>${esc(w.rest)}</p></div>
-      <div class="card"><p>Próximo treino: <b>${esc(DAYS[nxt].n)}</b> · ${esc(DAYS[nxt].t)}.</p><p class="muted small" style="margin:0">Toca num dia em cima para ver os exercícios.</p></div>`;
+    box.innerHTML = `<div class="dayhead" style="--dc:#55605A"><h3>Dia de descanso</h3><p>${esc(w.rest || REST)}</p></div>
+      <div class="card"><p>Próximo treino: <b>${esc(nxt.n)}</b> · ${esc(nxt.t)}.</p><p class="muted small" style="margin:0">Toca num dia em cima para ver os exercícios.</p></div>`;
     renderHist(); return;
   }
   const s = sessionOf(sessKey(selDay)) || { x: {} };
-  const isToday = selDay === WEEK[now.getDay()].k;
-  let h = `<div class="dayhead" style="--dc:${d.c}"><h3>${esc(d.n)} · ${esc(d.t)}</h3><p>${esc(d.aq)}</p>
-    <p class="small" style="opacity:.85">${isToday ? 'Treino de hoje.' : 'Treino de ' + esc(d.n.toLowerCase()) + ', ' + ddmm(dateOf(selDay)) + '.'}</p></div>`;
+  const isToday = selDay === WEEK[now.getDay()].k, dn = cap(WD[parseIso(dateOf(selDay)).getDay()]);
+  let h = `<div class="dayhead" style="--dc:${d.c}"><h3>${esc(dn)} · ${esc(d.t)}</h3><p>${esc(d.aq)}</p>
+    <p class="small" style="opacity:.85">${isToday ? 'Treino de hoje.' : 'Treino de ' + esc(dn.toLowerCase()) + ', ' + ddmm(dateOf(selDay)) + '.'}</p></div>`;
   h += tecSummary(d, dateOf(selDay));
   d.ex.forEach((e, i) => {
     const r = rx(e[3]), x = isObj(s.x[i]) ? s.x[i] : {}, ss = sets(x);
@@ -1265,9 +1274,9 @@ function renderTreino() {
         if (t && t.s === 'corrigido') return tecWinRecent(t, dt) ? `<div class="tecwin"><b>🎉 CORRIGIDO!</b><span>Demoraste ${tecVezes(e[0], t.desde, t.ate)} ${tecVezes(e[0], t.desde, t.ate) === 1 ? 'treino' : 'treinos'}. Já fazes bem.</span></div>` : '';
         if (t && t.s === 'confirmar') return t.o ? `<div class="tecfix pv">👉 ${esc(t.o)}</div>` : '';
         return t && t.s === 'corrigir' ? `<div class="tectag">A corrigir desde ${ddmm(t.desde)} · ${isToday ? 'hoje' : 'neste treino'} é a ${tecVez(e[0], t, dt)}.ª vez</div>${t.o ? `<div class="tecfix">👉 ${esc(t.o)}</div>` : ''}` : ''; })()}
-      ${TEC[selDay] && TEC[selDay][i] && !(TECN[e[0]] && TECN[e[0]].s === 'corrigido') ? `<button type="button" class="tecb" data-tec="${TEC[selDay][i]}"><span class="pi">▶</span><span>Vê antes de começar<small>o que corrigir neste exercício</small></span></button>` : ''}
+      ${TEC[dk] && TEC[dk][i] && !(TECN[e[0]] && TECN[e[0]].s === 'corrigido') ? `<button type="button" class="tecb" data-tec="${TEC[dk][i]}"><span class="pi">▶</span><span>Vê antes de começar<small>o que corrigir neste exercício</small></span></button>` : ''}
       <div class="plan"><div class="pl"><b>${r.n} × ${r.lo}–${r.hi}</b><span>${r.n} séries de ${r.lo} a ${r.hi} repetições</span></div>
-        <div class="pk"><span>Peso</span><b>${kgs(refKg(selDay, i, dateOf(selDay)))} kg</b><span>${e[8] ? 'cada halter' : 'em todas as séries'}</span></div></div>
+        <div class="pk"><span>Peso</span><b>${kgs(refKg(dk, i, dateOf(selDay)))} kg</b><span>${e[8] ? 'cada halter' : 'em todas as séries'}</span></div></div>
       <button type="button" class="restb" data-rest="${e[5]}" aria-label="Começar descanso de ${esc(e[4])}"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>Descanso: ${esc(e[4])}</button>
       <div class="tip" style="margin-top:8px">${esc(e[6])}</div>
       <div class="sets">${rows}</div>
@@ -1554,7 +1563,7 @@ document.addEventListener('click', async ev => {
 });
 function renderHoje() {
   renderAvisos();
-  const wd = now.getDay(), w = WEEK[wd], d = DAYS[w.k];
+  const wd = now.getDay(), w = WEEK[wd], dk = trainOn(TODAY), d = DAYS[dk];
   $('#v-hoje').classList.toggle('wk', wd >= 1 && wd <= 5);
   let ban = '';
   if (isWeighDay(TODAY)) {
@@ -1565,14 +1574,14 @@ function renderHoje() {
   }
   $('#hojeBanner').innerHTML = ban + comprasBanner();
   if (d) {
-    const k = sessKey(w.k), tot = totalSets(w.k), done = Math.min(doneSets(k), tot);
+    const k = sessKey(w.k), tot = totalSets(dk), done = Math.min(doneSets(k), tot);
     $('#hojeTreino').innerHTML = `<div class="card today tc" style="--dc:${d.c}"><div class="tc-top"><div class="tc-tx"><div class="k">Treino de hoje · ${d.ex.length} exercícios · ${tot} séries</div><h3>${esc(d.t)}</h3></div>
       <a class="tc-go" href="#treino">${done >= tot ? 'Ver' : done ? 'Continuar' : 'Começar'}</a></div>
       <div class="tc-pr"><div class="meter"><i style="width:${Math.round(done / tot * 100)}%"></i></div><span>${done ? done + '/' + tot + ' séries' : 'Por começar'}</span></div></div>`;
   } else {
     const nk = nextTraining();
-    $('#hojeTreino').innerHTML = `<div class="card today tc" style="--dc:#55605A"><div class="k">Hoje</div><h3>Dia de descanso</h3><div class="small">${esc(w.rest)}</div>
-      <div class="small" style="margin-top:2px;opacity:.85">Próximo treino: ${esc(DAYS[nk].n.toLowerCase())}, ${esc(DAYS[nk].t.toLowerCase())}.</div></div>`;
+    $('#hojeTreino').innerHTML = `<div class="card today tc" style="--dc:#55605A"><div class="k">Hoje</div><h3>Dia de descanso</h3><div class="small">${esc(w.rest || REST)}</div>
+      <div class="small" style="margin-top:2px;opacity:.85">Próximo treino: ${esc(nk.n.toLowerCase())}, ${esc(nk.t.toLowerCase())}.</div></div>`;
   }
   const b = Number(S.agua[TODAY]) || 0;
   const al = $('#aguaL'); if (al) al.innerHTML = `<b>${Math.round(b * 1.5)} L</b><small>de 3 L</small>`;
@@ -1700,7 +1709,7 @@ function paint(c, kind, W) {
   const rect = (x, yy, w, h, r, color) => { if (!draw) return; c.fillStyle = color; c.beginPath(); c.roundRect ? c.roundRect(x, yy, w, h, r) : c.rect(x, yy, w, h); c.fill(); };
   const para = (s, x, font, color, w, lh) => { c.font = font; const ls = wrapLines(c, s, w); ls.forEach(l => { text(l, x, y + lh * 0.78, font, color); y += lh; }); };
   // cabeçalho
-  const days = weekDays(), k = sessKey(selDay), d = DAYS[selDay];
+  const days = weekDays(), k = sessKey(selDay), dk = trainOf(selDay), d = DAYS[dk];
   const title = kind === 'day' ? 'Treino de ' + WD[parseIso(k.slice(0, 10)).getDay()] + ', ' + ddmm(k) : 'Semana de ' + ddmm(days[0]) + ' a ' + ddmm(days[6]);
   const sub = kind === 'day' ? d.t : 'Peso, água e treinos';
   rect(0, 0, W, 250, 0, '#1F2A24');
@@ -1738,7 +1747,7 @@ function paint(c, kind, W) {
     return top;
   };
   if (kind === 'day') {
-    d.ex.forEach((_, i) => exBlock(selDay, k, i));
+    d.ex.forEach((_, i) => exBlock(dk, k, i));
   } else {
     const sec = s => { y += 20; text(s, P, y + 44, '700 44px ' + FT, '#14201A'); y += 66; };
     const ps = pesos();
@@ -2233,8 +2242,10 @@ function chRender() {
   chPhotos();
 }
 const CH_DOCES = 'REGRA DOS DOCES (a mais recente, vale mais do que o perfil): o aparelho já não impede doces. Snack proteico: 1 por dia, ao lanche ou depois do jantar, não conta como doce da semana; tem de ter pelo menos 15 g de proteína por unidade e 0% açúcar adicionado (o açúcar natural do leite não conta); barras e bolachas com menos de 5 g de açúcar. Barras: máximo 1 por dia. Há a lista do Continente e do Pingo Doce no ícone Doces da app. O iogurte líquido de proteína do lanche faz parte do plano de comida e não conta como doce. Doce normal: 1 por semana. ';
+// só nas semanas com treinos trocados: diz ao Tiago o que é cada dia, para não responder com a semana normal
+const chTrocas = () => { const ds = weekDays(); return ds.some(d => d in TROCAS) ? 'Esta semana os treinos mudaram de dia: ' + ds.map(d => { const t = trainOn(d); return WD[parseIso(d).getDay()] + ' ' + (t ? DAYS[t].t.toLowerCase() : 'descanso'); }).join(', ') + '. ' : ''; };
 function chContext() {
-  try { const mode = fdMode(), d = fdDone(), M = FD[mode]; return CH_DOCES + `Modo de comida: ${mode}. Refeições já marcadas hoje: ${M.filter(m => d.includes(m.h)).map(m => m.n).join(', ') || 'nenhuma'}. Água hoje: ${Math.round((Number((S.agua || {})[TODAY]) || 0) * 15) / 10} L. Plano de hoje com as trocas dele: ${M.map(m => m.t + ' ' + fdItems(mode, m).map(x => x.n + (x.q ? ' (' + x.q + ')' : '')).join(', ')).join(' | ')}.`; } catch (e) { return CH_DOCES; }
+  try { const mode = fdMode(), d = fdDone(), M = FD[mode]; return chTrocas() + CH_DOCES + `Modo de comida: ${mode}. Refeições já marcadas hoje: ${M.filter(m => d.includes(m.h)).map(m => m.n).join(', ') || 'nenhuma'}. Água hoje: ${Math.round((Number((S.agua || {})[TODAY]) || 0) * 15) / 10} L. Plano de hoje com as trocas dele: ${M.map(m => m.t + ' ' + fdItems(mode, m).map(x => x.n + (x.q ? ' (' + x.q + ')' : '')).join(', ')).join(' | ')}.`; } catch (e) { return chTrocas() + CH_DOCES; }
 }
 async function chSend(text, img) {
   text = (text || '').trim(); if ((!text && !img) || chBusy) return;
