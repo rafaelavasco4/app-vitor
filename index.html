@@ -57,6 +57,8 @@ p{margin:0 0 8px}
 .tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tabs a.on{color:var(--ink)}.tabs a.on svg{stroke:var(--acc);stroke-width:2.3}
 body.noshop .tabs a[data-v=compras]{display:none}body.noshop .tabs .in{grid-template-columns:repeat(5,minmax(0,1fr))}
+/* pausa nos treinos: sem cartão no Hoje e sem separador Treino */
+body.pausa #hojeTreino,body.pausa .tabs a[data-v=treino]{display:none}body.pausa .tabs .in{grid-template-columns:repeat(5,minmax(0,1fr))}body.pausa.noshop .tabs .in{grid-template-columns:repeat(4,minmax(0,1fr))}
 /* hoje */
 .today{border:0;color:#fff;background:var(--dc,#55605A);padding:18px}
 .today .k{font-size:14px;font-weight:600;opacity:.9}
@@ -1158,6 +1160,11 @@ function redrawSafe() {
 }
 
 /* ---------- navegação ---------- */
+/* Pausa nos treinos (desde 24/12/2026): esconde o cartão de treino do Hoje e o separador Treino. Os registos ficam guardados.
+   Para voltar a mostrar tudo: PAUSA_TREINOS = false. */
+const PAUSA_TREINOS = true;
+document.body.classList.toggle('pausa', PAUSA_TREINOS);
+const viewOk = h => VIEWS.includes(h) && !(h === 'compras' && !isShopDay()) && !(h === 'treino' && PAUSA_TREINOS);
 const VIEWS = ['hoje', 'comida', 'doces', 'treino', 'compras', 'peso'];
 /* Compras só aparecem ao domingo, das 00:00 à meia-noite (hora de Portugal) */
 function isShopDay() { try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', weekday: 'short' }).format(new Date()) === 'Sun'; } catch (e) { return new Date().getDay() === 0; } }
@@ -1168,8 +1175,8 @@ function applyShopDay() {
 }
 function route() {
   const h = location.hash.slice(1);
-  if (h === 'compras' && !isShopDay()) history.replaceState(null, '', '#hoje');
-  const v = VIEWS.includes(h) && !(h === 'compras' && !isShopDay()) ? h : 'hoje';
+  if (VIEWS.includes(h) && !viewOk(h)) history.replaceState(null, '', '#hoje');
+  const v = viewOk(h) ? h : 'hoje';
   for (const x of VIEWS) $('#v-' + x).classList.toggle('on', x === v);
   document.querySelectorAll('.tabs a').forEach(a => { const on = a.dataset.v === v; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   window.scrollTo(0, 0);
@@ -2243,7 +2250,7 @@ function chRender() {
 }
 const CH_DOCES = 'REGRA DOS DOCES (a mais recente, vale mais do que o perfil): o aparelho já não impede doces. Snack proteico: 1 por dia, ao lanche ou depois do jantar, não conta como doce da semana; tem de ter pelo menos 15 g de proteína por unidade e 0% açúcar adicionado (o açúcar natural do leite não conta); barras e bolachas com menos de 5 g de açúcar. Barras: máximo 1 por dia. Há a lista do Continente e do Pingo Doce no ícone Doces da app. O iogurte líquido de proteína do lanche faz parte do plano de comida e não conta como doce. Doce normal: 1 por semana. ';
 // só nas semanas com treinos trocados: diz ao Tiago o que é cada dia, para não responder com a semana normal
-const chTrocas = () => { const ds = weekDays(); return ds.some(d => d in TROCAS) ? 'Esta semana os treinos mudaram de dia: ' + ds.map(d => { const t = trainOn(d); return WD[parseIso(d).getDay()] + ' ' + (t ? DAYS[t].t.toLowerCase() : 'descanso'); }).join(', ') + '. ' : ''; };
+const chTrocas = () => { if (PAUSA_TREINOS) return 'O Vitor está em pausa dos treinos por uns tempos: não há treino marcado nem página de treinos na app. Não lhe digas que hoje há treino. '; const ds = weekDays(); return ds.some(d => d in TROCAS) ? 'Esta semana os treinos mudaram de dia: ' + ds.map(d => { const t = trainOn(d); return WD[parseIso(d).getDay()] + ' ' + (t ? DAYS[t].t.toLowerCase() : 'descanso'); }).join(', ') + '. ' : ''; };
 function chContext() {
   try { const mode = fdMode(), d = fdDone(), M = FD[mode]; return chTrocas() + CH_DOCES + `Modo de comida: ${mode}. Refeições já marcadas hoje: ${M.filter(m => d.includes(m.h)).map(m => m.n).join(', ') || 'nenhuma'}. Água hoje: ${Math.round((Number((S.agua || {})[TODAY]) || 0) * 15) / 10} L. Plano de hoje com as trocas dele: ${M.map(m => m.t + ' ' + fdItems(mode, m).map(x => x.n + (x.q ? ' (' + x.q + ')' : '')).join(', ')).join(' | ')}.`; } catch (e) { return chTrocas() + CH_DOCES; }
 }
