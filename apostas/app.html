@@ -219,10 +219,10 @@ function prog(l) {
 }
 const ST = { ganha: '✓ Ganha', perdida: '✕ Perdida', curso: 'Em jogo', espera: 'Por começar' };
 function card(b) {
-  const multi = b.pernas.length > 1, lucro = b.g - b.ap;
+  const multi = b.pernas.length > 1, custo = Number(b.ap0 ?? b.ap), lucro = b.g - custo, quando = b.desde ? ' <small>(dia ' + b.desde.slice(8, 10) + '/' + b.desde.slice(5, 7) + ')</small>' : '';
   const ft = b.sim
     ? `<div class="cut"></div><div class="ft"><span class="st ${b.e}">${ST[b.e]}</span><div class="rt">👀 Só a ver · se apostasses <b class="tab">${eur(b.ap)}</b><br>${b.e === 'ganha' ? '<span class="w">Terias ganho +' + eur(lucro) + '</span>' : b.e === 'perdida' ? 'Terias perdido ' + eur(b.ap) : 'Recebias <b class="tab">' + eur(b.g) + '</b>'}</div></div>`
-    : `<div class="cut"></div><div class="ft"><span class="st ${b.e}">${ST[b.e]}</span><div class="rt">Apostaste <b class="tab">${eur(b.ap)}</b><br>${b.e === 'ganha' ? '<span class="w">Ganhaste +' + eur(lucro) + '</span>' : b.e === 'perdida' ? 'Perdeste ' + eur(b.ap) : 'Se ganhar: <b class="tab">+' + eur(lucro) + '</b>'}</div></div>`;
+    : `<div class="cut"></div><div class="ft"><span class="st ${b.e}">${ST[b.e]}</span><div class="rt">Apostaste <b class="tab">${eur(custo)}</b>${quando}<br>${b.e === 'ganha' ? '<span class="w">Ganhaste +' + eur(lucro) + '</span>' : b.e === 'perdida' ? 'Perdeste ' + eur(custo) : 'Se ganhar: <b class="tab">+' + eur(lucro) + '</b>'}</div></div>`;
   if (!multi) {
     const l = b.pernas[0], g = jogo(l.jogo), p = prog(l), mk = (MERC[b.n] || b.mercados || [])[0] || l.txt;
     return `<article class="tk ${b.e}"><div class="tb">
