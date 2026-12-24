@@ -58,7 +58,11 @@ p{margin:0 0 8px}
 .tabs a.on{color:var(--ink)}.tabs a.on svg{stroke:var(--acc);stroke-width:2.3}
 body.noshop .tabs a[data-v=compras]{display:none}body.noshop .tabs .in{grid-template-columns:repeat(5,minmax(0,1fr))}
 /* pausa nos treinos: sem cartão no Hoje e sem separador Treino */
-body.pausa #hojeTreino,body.pausa .tabs a[data-v=treino]{display:none}body.pausa .tabs .in{grid-template-columns:repeat(5,minmax(0,1fr))}body.pausa.noshop .tabs .in{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.pausa #hojeTreino,body.pausa .tabs a[data-v=treino]{display:none}
+/* sem separador Doces nem "Ler produto": fica só o Tiago */
+body.semdoces .tabs a[data-v=doces],body.semdoces .hx-a.scan{display:none}body.semdoces .hx-acts.sm{grid-template-columns:1fr}
+/* com separadores escondidos, os que ficam dividem a barra por igual */
+body.pausa .tabs .in,body.semdoces .tabs .in{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 /* hoje */
 .today{border:0;color:#fff;background:var(--dc,#55605A);padding:18px}
 .today .k{font-size:14px;font-weight:600;opacity:.9}
@@ -1164,7 +1168,10 @@ function redrawSafe() {
    Para voltar a mostrar tudo: PAUSA_TREINOS = false. */
 const PAUSA_TREINOS = true;
 document.body.classList.toggle('pausa', PAUSA_TREINOS);
-const viewOk = h => VIEWS.includes(h) && !(h === 'compras' && !isShopDay()) && !(h === 'treino' && PAUSA_TREINOS);
+/* Doces e "Ler produto" escondidos a pedido da Rafaela (24/12/2026), até ela avisar. Para voltar a mostrar: SEM_DOCES = false. */
+const SEM_DOCES = true;
+document.body.classList.toggle('semdoces', SEM_DOCES);
+const viewOk = h => VIEWS.includes(h) && !(h === 'compras' && !isShopDay()) && !(h === 'treino' && PAUSA_TREINOS) && !(h === 'doces' && SEM_DOCES);
 const VIEWS = ['hoje', 'comida', 'doces', 'treino', 'compras', 'peso'];
 /* Compras só aparecem ao domingo, das 00:00 à meia-noite (hora de Portugal) */
 function isShopDay() { try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', weekday: 'short' }).format(new Date()) === 'Sun'; } catch (e) { return new Date().getDay() === 0; } }
@@ -1704,7 +1711,10 @@ function weekTextWA() {
   const days = weekDays(), L = ['*Semana do Vitor · ' + ddmm(days[0]) + ' a ' + ddmm(days[6]) + '*'];
   const ps = pesos(); if (ps.length) L.push('', '*Peso*', ...ps.map(p => ddmm(p.d) + ': ' + kg2(p.kg) + ' kg'));
   L.push('', '*Água*', ...days.filter(d => d <= TODAY).map(d => cap(WD[parseIso(d).getDay()]) + ': ' + (Math.round((Number(S.agua[d]) || 0) * 15) / 10).toString().replace('.', ',') + ' L'));
-  weekKeys().filter(k => daySummary(k)).forEach(k => L.push('', '────────', dayTextWA(k)));
+  const ks = weekKeys().filter(k => daySummary(k));
+  ks.forEach(k => L.push('', '────────', dayTextWA(k)));
+  // na pausa: uma linha só, em vez de exercícios vazios
+  if (PAUSA_TREINOS) L.push('', ks.length ? '────────\n*Outros dias:* não treinou' : '*Treinos*\nNão treinou esta semana');
   return L.join('\n');
 }
 /* imagem */
@@ -2248,7 +2258,7 @@ function chRender() {
   list.scrollTop = list.scrollHeight;
   chPhotos();
 }
-const CH_DOCES = 'REGRA DOS DOCES (a mais recente, vale mais do que o perfil): o aparelho já não impede doces. Snack proteico: 1 por dia, ao lanche ou depois do jantar, não conta como doce da semana; tem de ter pelo menos 15 g de proteína por unidade e 0% açúcar adicionado (o açúcar natural do leite não conta); barras e bolachas com menos de 5 g de açúcar. Barras: máximo 1 por dia. Há a lista do Continente e do Pingo Doce no ícone Doces da app. O iogurte líquido de proteína do lanche faz parte do plano de comida e não conta como doce. Doce normal: 1 por semana. ';
+const CH_DOCES = 'REGRA DOS DOCES (a mais recente, vale mais do que o perfil): o aparelho já não impede doces. Snack proteico: 1 por dia, ao lanche ou depois do jantar, não conta como doce da semana; tem de ter pelo menos 15 g de proteína por unidade e 0% açúcar adicionado (o açúcar natural do leite não conta); barras e bolachas com menos de 5 g de açúcar. Barras: máximo 1 por dia.' + (SEM_DOCES ? '' : ' Há a lista do Continente e do Pingo Doce no ícone Doces da app.') + ' O iogurte líquido de proteína do lanche faz parte do plano de comida e não conta como doce. Doce normal: 1 por semana. ';
 // só nas semanas com treinos trocados: diz ao Tiago o que é cada dia, para não responder com a semana normal
 const chTrocas = () => { if (PAUSA_TREINOS) return 'O Vitor está em pausa dos treinos por uns tempos: não há treino marcado nem página de treinos na app. Não lhe digas que hoje há treino. '; const ds = weekDays(); return ds.some(d => d in TROCAS) ? 'Esta semana os treinos mudaram de dia: ' + ds.map(d => { const t = trainOn(d); return WD[parseIso(d).getDay()] + ' ' + (t ? DAYS[t].t.toLowerCase() : 'descanso'); }).join(', ') + '. ' : ''; };
 function chContext() {
