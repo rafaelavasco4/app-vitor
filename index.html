@@ -1488,13 +1488,13 @@ const GARRAFA = 1.5; // kg de uma garrafa de 1,5 L cheia
 const pgOnde = e => String((e[9] || {}).eq || '').replace(/^\d+ garrafas? /, '');
 const pgGar = n => n + (n === 1 ? ' garrafa' : ' garrafas') + ' de 1,5 L ' + (n === 1 ? 'cheia' : 'cheias') + ' de água';
 const pgUn = e => ({ 'cada braço': 'com um braço, e depois com o outro', 'cada perna': 'com uma perna, e depois com a outra' })[(e[9] || {}).un] || '';
-// o treino de casa acabou: todas as séries feitas, ou ele disse que acabou (fim: 1)
-function pgFim(dk) { const q = sessionOf(sessKey(selDay)); return !!q && (!!q.fim || doneSets(sessKey(selDay)) >= totalSets(dk)); }
+// o treino de casa só acaba com todas as séries feitas: não dá para saltar nada (pedido da Rafaela)
+const pgFim = dk => doneSets(sessKey(selDay)) >= totalSets(dk);
 function pgBtnDia(dk, c, hoje) {
   if (!hoje) return `<button type="button" class="pgo" style="--dc:${c}" data-pg="dia">${PG_PLAY}Experimentar o treino</button><p class="muted small" style="text-align:center">Este treino não é hoje. Podes ver como é, mas nada fica guardado.</p>`;
   const n = doneSets(sessKey(selDay)), t = totalSets(dk);
   if (n >= t) return `<div class="pgo ok" style="--dc:${c}">✓ Treino feito</div>`;
-  return `<button type="button" class="pgo" style="--dc:${c}" data-pg="dia">${PG_PLAY}${n ? 'Continuar o treino' : 'Começar o treino'}</button>${n && !pgFim(dk) ? '<button type="button" class="pg-l" style="display:block;margin:0 auto" data-pgfim="1">Acabar por hoje</button>' : ''}`;
+  return `<button type="button" class="pgo" style="--dc:${c}" data-pg="dia">${PG_PLAY}${n ? 'Continuar o treino' : 'Começar o treino'}</button>`;
 }
 // próximo exercício com séries por fazer, a começar depois do atual
 function pgNext(i) { const L = pg.d.ex, n = L.length; for (let q = 1; q < n; q++) { const w = (i + q) % n; if (pgFalta(L[w], pgX(w)) >= 0) return w; } return -1; }
@@ -1555,8 +1555,7 @@ function pgShow(f) {
     else h = `${topo}<p class="pg-t" id="pgC" role="timer"></p><div class="pg-1"><button type="button" class="pgo sec" data-pa="${f === 'aqx' ? 'aqcont' : 'aqpausa'}">${f === 'aqx' ? 'Continuar' : 'Pausar'}</button></div>`;
   }
   if (f === 'pronto') h = `${cab}${alvo}<p class="pg-r">${peso}</p>${!TECN[e[0]] || ['confirmar', 'corrigir'].includes(TECN[e[0]].s) ? '<p class="pg-r pg-gr">📹 Grava este</p>' : ''}<div class="pg-1"><button type="button" class="pgo" data-pa="play">${PG_PLAY}Começar a ${j + 1}ª série</button></div>
-    <details><summary>Como se faz</summary>${Array.isArray(e[6]) ? passos(e[6]) : `<p>${esc(e[6])}</p>`}<p><a class="vid" href="${yt(e[2])}" target="_blank" rel="noopener">▶ Ver vídeo</a></p></details>
-    <button type="button" class="pg-l" data-pa="saltarEx">Passar este exercício à frente</button>`;
+    <details><summary>Como se faz</summary>${Array.isArray(e[6]) ? passos(e[6]) : `<p>${esc(e[6])}</p>`}<p><a class="vid" href="${yt(e[2])}" target="_blank" rel="noopener">▶ Ver vídeo</a></p></details>`;
   if (f === 'serie' || f === 'pausa') h = `${cab}${alvo}<p class="pg-t" id="pgC" role="timer">${mmss(pgSeg())}</p>
     <div class="pg-2"><button type="button" class="pgo sec" data-pa="${f === 'pausa' ? 'continuar' : 'pausar'}">${f === 'pausa' ? 'Continuar' : 'Pausar'}</button><button type="button" class="pgo" data-pa="acabei">Terminar série</button></div>`;
   if (f === 'apontar') {
@@ -1573,7 +1572,6 @@ function pgShow(f) {
     <p class="pg-r">A seguir<b style="font-size:28px">${esc(e[0])}</b>${j + 1}ª série de ${r.n} · ${r.lo} a ${r.hi} repetições</p>
     <div class="pg-2"><button type="button" class="pgo sec" data-pa="mais15">+15 segundos</button><button type="button" class="pgo" data-pa="pronto">Já descansei</button></div>`;
   if (f === 'fim') { const a = pgFeitas(), t = totalSets(pg.dk);
-    if (!pg.mem && a) { const q = sessionOf(pg.k); if (q && !q.fim) { q.fim = 1; saveTreino(); } }
     const linhas = pg.d.ex.map((x, q) => `<div class="pg-li"><b>${esc(x[0])}</b><span>${esc(fmtSets(pgX(q), x))}</span></div>`).join('');
     h = `<p class="pg-t">${a >= t ? '💪' : '👍'}</p><h3>${a >= t ? 'Treino feito!' : 'Por agora é tudo'}</h3><p class="pg-r">Fizeste ${a} de ${t} séries. ${pg.mem ? 'Foi só para experimentar, nada ficou guardado.' : 'Está tudo guardado.'}</p><div class="card" style="margin:0"><h3 style="text-align:left;font-size:21px">${esc(pg.d.t)}</h3>${linhas}</div><div class="pg-1"><button type="button" class="pgo" data-pa="voltar">Fechar</button></div>`; }
   $('#pgB').innerHTML = h; $('#pg .pg-in').scrollTop = 0; pgGarT(); pgTick();
@@ -1600,7 +1598,6 @@ function pgGuarda() {
   else { pg.j = pgFalta(e, x); pg.ate = Date.now() + seg * 1000; pgShow('descanso'); }
 }
 document.addEventListener('click', ev => {
-  if (ev.target.closest('[data-pgfim]')) { const q = sessionOf(sessKey(selDay)); if (q) { q.fim = 1; saveTreino(); renderTreino(); } return; }
   const b = ev.target.closest('[data-pg]'); if (b) { pgOpen(b.dataset.pg); return; }
   const a = ev.target.closest('[data-pa]'); if (!a || !pg) return;
   const k = a.dataset.pa, R = $('#pgR');
@@ -1620,7 +1617,6 @@ document.addEventListener('click', ev => {
   else if (k === 'gmais' || k === 'gmenos') { const g = $('#pgG'); g.value = Math.min(12, Math.max(1, +g.value + (k === 'gmais' ? 1 : -1))); pgGarT(); }
   else if (k === 'guardar') pgGuarda();
   else if (k === 'mais15') { pg.ate += 15000; pgTick(); }
-  else if (k === 'saltarEx') { const w = pgNext(pg.i); if (w < 0 || w < pg.i) pgShow('fim'); else pgEx(w, 'pronto'); }
 });
 window.addEventListener('popstate', pgClose);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && pg) { pgAwake(true); const v = $('#pgA video'); if (v && pg.f !== 'pausa' && pg.f !== 'aqx' && pg.f !== 'apontar') v.play().catch(() => {}); pgTick(); } });
