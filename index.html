@@ -863,9 +863,9 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
   <details class="card" id="howTo">
     <summary>Como funciona</summary>
     <div class="rule"><b>Mesmo peso</b><span>Usa o mesmo peso em todas as séries. Não mudes a meio.</span></div>
-    <div class="rule so-casa"><b>Repetições</b><span>Desce sempre a contar 3 segundos. Para quando só conseguias fazer mais 1 ou 2 bem feitas.</span></div>
-    <div class="rule so-casa"><b>Fácil demais</b><span>Se chegares ao máximo em todas as séries, escreve isso na nota e junta mais uma garrafa, se couber.</span></div>
-    <div class="rule so-casa"><b>Cuidado</b><span>Antes de começar, levanta a mochila cheia e vê se a pega aguenta. Se sentires uma dor forte, para.</span></div>
+    <div class="rule so-casa"><b>Repetições</b><span>Desce sempre devagar. Para quando sentires que só conseguias fazer mais 1 ou 2.</span></div>
+    <div class="rule so-casa"><b>Fácil demais</b><span>Se for fácil, escreve isso em “Como correu?”.</span></div>
+    <div class="rule so-casa"><b>Cuidado</b><span>Se sentires uma dor forte, para.</span></div>
     <div class="rule so-gin"><b>Repetições</b><span>Faz o máximo que conseguires bem feito, até 12 (ou até 15 nos exercícios que dizem 15). É normal fazer menos de série para série.</span></div>
     <div class="rule"><b>Apontar</b><span>Escreve o peso e as repetições de cada série e, por baixo, alguma nota que aches importante.</span></div>
     <div class="rule"><b>Descanso</b><span>Toca no tempo de descanso e o cronómetro começa a contar.</span></div>
@@ -1083,36 +1083,35 @@ const EM_CASA = { de: '2026-12-26', ate: null };
 const emCasa = date => date >= EM_CASA.de && (!EM_CASA.ate || date <= EM_CASA.ate);
 const MOCH = '6 garrafas na mochila';
 const CASA = {
-  flex: n => ['Flexões', 'flexão de braço', 'RRi0-tvte6A', n + ' × 8–15', '1 min e meio', 90, 'Corpo direito, da cabeça aos pés. Desce devagar até o peito quase tocar no chão. Se não chegares às 8, põe as mãos no assento de uma cadeira encostada à parede.', 0, 0, {}],
-  bulg: n => ['Agachamento com um pé na cadeira', 'agachamento búlgaro', '9Y4z9XPAGl0', n + ' × 8–12', '1 min e meio', 90, 'Cadeira encostada à parede. De costas para ela, põe um pé atrás em cima do assento. Desce a direito com a perna da frente. Se perderes o equilíbrio, segura-te a outra cadeira.', 0, 0, { un: 'cada perna' }],
-  remada: n => ['Remada com a mochila', 'remada unilateral com mochila', 'DFGp6wvtaoU', n + ' × 12–20', '1 min', 60, 'Uma mão e um joelho em cima da cama, costas direitas. Puxa a mochila até à anca e para 1 segundo em cima.', 9, 0, { eq: MOCH, un: 'cada braço' }],
-  pull: n => ['Pullover com a mochila', 'pullover no chão', 'u_l8IqKn4HY', n + ' × 10–15', '1 min', 60, 'Deitado de costas no chão, mochila por cima do peito. Leva-a devagar para trás da cabeça, com os braços quase esticados, e volta.', 6, 0, { eq: '4 garrafas na mochila' }],
-  ombro: n => ['Press de ombros com a mochila', 'desenvolvimento com mochila', 'rtN17U6ZMYg', n + ' × 12–20', '1 min e meio', 90, 'Em pé, mochila à frente do peito, barriga apertada. Empurra para cima até esticar os braços. Não te inclines para trás.', 9, 0, { eq: MOCH }],
-  bic: n => ['Bíceps com a mochila', 'rosca unilateral com mochila', 'Qz4JWzkyJek', n + ' × 8–15', '1 min', 60, 'Em pé, segura a mochila pela pega de cima. Cotovelo colado ao corpo; só o antebraço mexe.', 9, 0, { eq: MOCH, un: 'cada braço' }],
-  tri: n => ['Tríceps com a mochila acima da cabeça', 'tríceps francês', '3aRGwoIa9tI', n + ' × 10–20', '1 min', 60, 'Sentado na cadeira, mochila atrás da cabeça com as duas mãos. Estica os braços para cima, com os cotovelos parados.', 9, 0, { eq: MOCH }]
+  flex: n => ['Flexões', 'flexão de braço', 'RRi0-tvte6A', n + ' × 8–15', '1 min e meio', 90, 'Desce devagar até o peito quase tocar no chão. Se for muito difícil, põe os joelhos no chão.', 0, 0, {}],
+  bulg: n => ['Agachamento com um pé na cadeira', 'agachamento búlgaro', '9Y4z9XPAGl0', n + ' × 8–12', '1 min e meio', 90, 'Encosta a cadeira à parede. Fica de costas para ela e põe um pé atrás, em cima da cadeira. Dobra a perna da frente para descer. Podes segurar-te a outra cadeira.', 0, 0, { un: 'cada perna' }],
+  remada: n => ['Remada com a mochila', 'remada unilateral com mochila', 'DFGp6wvtaoU', n + ' × 12–20', '1 min', 60, 'Põe uma mão e um joelho em cima da cama. Com a outra mão, puxa a mochila do chão até à barriga.', 9, 0, { eq: MOCH, un: 'cada braço' }],
+  pull: n => ['Pullover com a mochila', 'pullover no chão', 'u_l8IqKn4HY', n + ' × 10–15', '1 min', 60, 'Tira 2 garrafas da mochila. Deita-te de costas no chão e segura a mochila por cima do peito. Leva-a devagar para trás da cabeça e volta.', 6, 0, { eq: '4 garrafas na mochila' }],
+  ombro: n => ['Press de ombros com a mochila', 'desenvolvimento com mochila', 'rtN17U6ZMYg', n + ' × 12–20', '1 min e meio', 90, 'Em pé, segura a mochila à frente do peito. Empurra-a para cima da cabeça até esticares os braços.', 9, 0, { eq: MOCH }],
+  bic: n => ['Bíceps com a mochila', 'rosca unilateral com mochila', 'Qz4JWzkyJek', n + ' × 8–15', '1 min', 60, 'Em pé, segura a mochila com uma mão, pela pega de cima. Dobra o braço para a subir. O cotovelo fica sempre encostado ao corpo.', 9, 0, { eq: MOCH, un: 'cada braço' }],
+  tri: n => ['Tríceps com a mochila acima da cabeça', 'tríceps francês', '3aRGwoIa9tI', n + ' × 10–20', '1 min', 60, 'Senta-te na cadeira e segura a mochila atrás da cabeça com as duas mãos. Estica os braços para cima e volta devagar.', 9, 0, { eq: MOCH }]
 };
-const AQ_CASA = 'Aquecer 3 minutos: marchar no lugar, círculos com os braços e 10 agachamentos.';
-const PREP_M = 'Prepara a mochila: garrafas de 1,5 L cheias (podes usar as vazias com água da torneira) e uma toalha à volta para não abanarem.';
+const AQ_CASA = 'Aquecer 3 minutos: anda sem sair do sítio, roda os braços e faz 10 agachamentos.';
+const PREP_M = 'Mete 6 garrafas de água de 1,5 L, cheias, dentro da mochila.';
 Object.assign(DAYS, {
   cseg: { n: 'Segunda', t: 'Peito, tríceps e ombros', c: DAYS.seg.c, casa: 1, aq: AQ_CASA, prep: PREP_M, ex: [
     CASA.flex(3),
-    ['Flexões com os pés na cadeira', 'flexão declinada', '62pjX7RrMp4', '3 × 6–12', '1 min e meio', 90, 'Cadeira encostada à parede. Pés em cima do assento e mãos no chão. Se não chegares às 6, faz com os pés no chão.', 0, 0, {}],
+    ['Flexões com os pés na cadeira', 'flexão declinada', '62pjX7RrMp4', '3 × 6–12', '1 min e meio', 90, 'Encosta a cadeira à parede. Põe os pés em cima da cadeira e as mãos no chão. Se for muito difícil, faz com os pés no chão.', 0, 0, {}],
     CASA.ombro(3),
-    ['Elevação lateral com o saco', 'elevação lateral', 'I9m5r2Jyn9M', '3 × 12–20', '1 min', 60, 'Sobe o saco para o lado até à altura do ombro, sem balançar o corpo.', 4.5, 0, { eq: '3 garrafas num saco forte', un: 'cada braço' }],
-    ['Flexões com as mãos juntas', 'flexão fechada', 'BDRVdke43hU', '2 × 6–12', '1 min', 60, 'Mãos à largura dos ombros, cotovelos perto do corpo. Podes pôr os joelhos no chão.', 0, 0, {}],
+    ['Elevação lateral com o saco', 'elevação lateral com garrafa', 'I9m5r2Jyn9M', '3 × 12–20', '1 min', 60, 'Mete 3 garrafas cheias num saco de compras forte. Em pé, sobe o saco para o lado, até à altura do ombro.', 4.5, 0, { eq: '3 garrafas no saco', un: 'cada braço' }],
+    ['Flexões com as mãos juntas', 'flexão fechada', 'BDRVdke43hU', '2 × 6–12', '1 min', 60, 'Igual às flexões normais, mas com as mãos mais juntas. Se for muito difícil, põe os joelhos no chão.', 0, 0, {}],
     CASA.tri(3)] },
   cter: { n: 'Terça', t: 'Costas, bíceps e ombros', c: DAYS.ter.c, casa: 1, aq: AQ_CASA, prep: PREP_M, ex: [
-    CASA.remada(4), CASA.pull(3),
-    ['Crucifixo inverso com garrafas', 'crucifixo inverso', 'r1efeCcUW-8', '3 × 12–20', '1 min', 60, 'Sentado na ponta da cadeira, uma garrafa em cada mão, tronco inclinado para a frente. Abre os braços para os lados, sem impulso.', 1.5, 0, { eq: '1 garrafa em cada mão' }],
-    CASA.bic(3),
-    ['Bíceps sentado, cotovelo na coxa', 'rosca concentrada', 'Psx0xuks7Ok', '2 × 10–15', '1 min', 60, 'Sentado na cadeira, cotovelo encostado à parte de dentro da coxa. Sobe devagar e desce devagar.', 6, 0, { eq: '4 garrafas na mochila', un: 'cada braço' }]] },
+    CASA.remada(4), CASA.bic(3), CASA.pull(3),
+    ['Crucifixo inverso com garrafas', 'crucifixo inverso', 'r1efeCcUW-8', '3 × 12–20', '1 min', 60, 'Senta-te na ponta da cadeira, com uma garrafa em cada mão. Inclina-te para a frente e abre os braços para os lados.', 1.5, 0, { eq: '1 garrafa em cada mão' }],
+    ['Bíceps sentado, cotovelo na coxa', 'rosca concentrada', 'Psx0xuks7Ok', '2 × 10–15', '1 min', 60, 'Senta-te na cadeira e encosta o cotovelo à coxa. Dobra o braço para subir a mochila.', 6, 0, { eq: '4 garrafas na mochila', un: 'cada braço' }]] },
   cqui: { n: 'Quinta', t: 'Pernas', c: DAYS.qui.c, casa: 1, aq: AQ_CASA, prep: PREP_M, ex: [
     CASA.bulg(3),
-    ['Agachamento com a mochila', 'agachamento segurando o peso à frente', 'Gl_oFJ4QuHU', '3 × 12–20', '1 min e meio', 90, 'Abraça a mochila contra o peito. Desce a contar 3 segundos, com os joelhos na direção dos pés.', 9, 0, { eq: MOCH }],
-    ['Ponte com uma perna', 'elevação pélvica unilateral', 'GuQg3k0qsm0', '3 × 10–15', '1 min', 60, 'Deitado de costas, um pé no chão e a outra perna esticada. Sobe o rabo e para 1 segundo em cima.', 0, 0, { un: 'cada perna' }],
-    ['Gémeos num degrau, uma perna', 'panturrilha unilateral no degrau', 'PPG0KXQql_4', '3 × 12–20', '1 min', 60, 'Ponta do pé no degrau e mão na parede. Sobe tudo, para 1 segundo e desce o calcanhar devagar.', 0, 0, { un: 'cada perna' }]] },
+    ['Agachamento com a mochila', 'agachamento segurando o peso à frente', 'Gl_oFJ4QuHU', '3 × 12–20', '1 min e meio', 90, 'Abraça a mochila contra o peito. Desce como se te fosses sentar numa cadeira e volta a subir.', 9, 0, { eq: MOCH }],
+    ['Ponte com uma perna', 'elevação pélvica unilateral', 'GuQg3k0qsm0', '3 × 10–15', '1 min', 60, 'Deita-te de costas, com um pé no chão e a outra perna esticada. Sobe o rabo e volta a descer.', 0, 0, { un: 'cada perna' }],
+    ['Gémeos num degrau, uma perna', 'panturrilha unilateral no degrau', 'PPG0KXQql_4', '3 × 12–20', '1 min', 60, 'Põe só a ponta do pé num degrau e segura-te à parede. Sobe em bicos de pé e desce devagar.', 0, 0, { un: 'cada perna' }]] },
   csex: { n: 'Sexta', t: 'Corpo inteiro', c: DAYS.sex.c, casa: 1, aq: AQ_CASA, prep: PREP_M, ex: [
-    CASA.bulg(3), CASA.flex(3), CASA.remada(3), CASA.pull(2), CASA.ombro(2), CASA.bic(2), CASA.tri(2)] }
+    CASA.bulg(3), CASA.flex(3), CASA.remada(3), CASA.ombro(2), CASA.bic(2), CASA.tri(2), CASA.pull(2)] }
 });
 const WEEK = [
   { k: 'dom', s: 'Dom', rest: 'Se quiseres, caminhada de 30 a 40 minutos.' },
