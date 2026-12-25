@@ -1112,7 +1112,7 @@ const EM_CASA = { de: '2026-12-26', ate: null };
 const emCasa = date => date >= EM_CASA.de && (!EM_CASA.ate || date <= EM_CASA.ate);
 const MOCH = '6 garrafas na mochila';
 const CASA = {
-  flex: n => ['Flexões', 'flexão de braço', 'RRi0-tvte6A', n + ' × 8–15', '1 min e meio', 90, ['Deita-te de barriga para baixo, com as mãos no chão ao lado do peito.', 'Estica os braços para levantar o corpo. Só as mãos e as pontas dos pés tocam no chão.', 'Dobra os braços e desce devagar, até o peito quase tocar no chão.', 'Volta a esticar os braços. Isto é 1 repetição.', 'É muito difícil? Põe os joelhos no chão.'], 0, 0, {}],
+  flex: n => ['Flexões', 'flexão de braço', 'RRi0-tvte6A', n + ' × 8–15', '1 min e meio', 90, ['Faz flexões normais. Desce até o peito quase tocar no chão.', 'É muito difícil? Põe os joelhos no chão.'], 0, 0, {}],
   bulg: n => ['Agachamento com um pé na cadeira', 'agachamento búlgaro', '9Y4z9XPAGl0', n + ' × 8–12', '1 min e meio', 90, ['Encosta uma cadeira à parede.', 'Fica de costas para a cadeira, a um passo grande de distância.', 'Põe um pé atrás, em cima da cadeira. O outro pé fica no chão.', 'Dobra a perna da frente e desce devagar.', 'Faz força com a perna da frente e volta a subir. Isto é 1 repetição.', 'Faz as repetições todas com uma perna. Depois faz com a outra. Se te desequilibrares, segura-te a outra cadeira.'], 0, 0, { un: 'cada perna' }],
   remada: n => ['Remada com a mochila', 'remada unilateral com mochila', 'DFGp6wvtaoU', n + ' × 12–20', '1 min', 60, ['Põe a mochila no chão, ao lado da cama.', 'Põe uma mão e um joelho em cima da cama. O outro pé fica no chão.', 'Com a mão que está livre, pega na mochila.', 'Puxa a mochila para cima, até tocar na barriga.', 'Desce-a devagar. Isto é 1 repetição.', 'Faz as repetições todas com um braço. Depois faz com o outro.'], 9, 0, { eq: MOCH, un: 'cada braço' }],
   pull: n => ['Levar a mochila para trás da cabeça', 'pullover, deitado no chão', 'u_l8IqKn4HY', n + ' × 10–15', '1 min', 60, ['Tira 2 garrafas da mochila. Ficam lá 4.', 'Deita-te no chão, de barriga para cima.', 'Segura a mochila com as duas mãos, por cima do peito, com os braços esticados.', 'Leva a mochila devagar para trás da cabeça, até quase tocar no chão.', 'Volta a trazê-la para cima do peito. Isto é 1 repetição.'], 6, 0, { eq: '4 garrafas na mochila' }],
@@ -1120,8 +1120,8 @@ const CASA = {
   bic: n => ['Bíceps com a mochila', 'rosca unilateral com mochila', 'Qz4JWzkyJek', n + ' × 8–15', '1 min', 60, ['Fica em pé e pega na mochila com uma mão, pela pega de cima.', 'Deixa o braço esticado para baixo, com o cotovelo encostado ao corpo.', 'Dobra o braço e sobe a mochila até perto do ombro. O cotovelo não sai do sítio.', 'Desce devagar. Isto é 1 repetição.', 'Faz as repetições todas com um braço. Depois faz com o outro.'], 9, 0, { eq: MOCH, un: 'cada braço' }],
   tri: n => ['Tríceps com a mochila', 'tríceps francês', '3aRGwoIa9tI', n + ' × 10–20', '1 min', 60, ['Senta-te na cadeira.', 'Segura a mochila com as duas mãos, por cima da cabeça, com os braços esticados.', 'Dobra os braços e desce a mochila devagar, para trás da cabeça.', 'Volta a esticar os braços para cima. Isto é 1 repetição.'], 9, 0, { eq: MOCH }]
 };
-const AQ_CASA = ['Fica em pé. Levanta um joelho e depois o outro, como um soldado a marchar. Faz isto durante 1 minuto.', 'Abre os braços para os lados e faz círculos no ar com eles. Faz isto durante 1 minuto.', 'Dobra os joelhos como se te fosses sentar numa cadeira e volta a levantar-te. Faz isto 10 vezes.'];
-const PREP_M = 'Mete 6 garrafas de água de 1,5 L, cheias, dentro da mochila.';
+const AQ_CASA = ['Levantar os joelhos, um de cada vez: 1 minuto', 'Rodar os braços: 1 minuto', 'Agachamentos: 10'];
+const PREP_M = 'Põe lá dentro 6 garrafas de água cheias (1,5 L).';
 Object.assign(DAYS, {
   cseg: { n: 'Segunda', t: 'Peito, tríceps e ombros', c: DAYS.seg.c, casa: 1, aq: AQ_CASA, prep: PREP_M, ex: [
     CASA.flex(3),
@@ -1136,7 +1136,7 @@ Object.assign(DAYS, {
     ['Bíceps sentado, cotovelo na coxa', 'rosca concentrada', 'Psx0xuks7Ok', '2 × 10–15', '1 min', 60, ['A mochila continua com 4 garrafas.', 'Senta-te na cadeira com as pernas abertas e a mochila no chão, entre os pés.', 'Pega na mochila com uma mão e encosta o cotovelo à parte de dentro da perna.', 'Dobra o braço e sobe a mochila. O cotovelo não sai do sítio.', 'Desce devagar. Isto é 1 repetição.', 'Faz as repetições todas com um braço. Depois faz com o outro.'], 6, 0, { eq: '4 garrafas na mochila', un: 'cada braço' }]] },
   cqui: { n: 'Quinta', t: 'Pernas', c: DAYS.qui.c, casa: 1, aq: AQ_CASA, prep: PREP_M, ex: [
     CASA.bulg(3),
-    ['Agachamento com a mochila', 'agachamento segurando o peso à frente', 'Gl_oFJ4QuHU', '3 × 12–20', '1 min e meio', 90, ['Fica em pé e abraça a mochila contra o peito.', 'Afasta um pouco os pés.', 'Desce devagar, como se te fosses sentar numa cadeira.', 'Volta a levantar-te. Isto é 1 repetição.'], 9, 0, { eq: MOCH }],
+    ['Agachamento com a mochila', 'agachamento segurando o peso à frente', 'Gl_oFJ4QuHU', '3 × 12–20', '1 min e meio', 90, ['Abraça a mochila contra o peito e faz agachamentos.'], 9, 0, { eq: MOCH }],
     ['Levantar o rabo com uma perna', 'elevação pélvica unilateral', 'GuQg3k0qsm0', '3 × 10–15', '1 min', 60, ['Deita-te no chão, de barriga para cima, com os joelhos dobrados e os pés no chão.', 'Estica uma perna no ar. O outro pé fica no chão.', 'Faz força com o pé que está no chão e levanta o rabo.', 'Desce devagar. Isto é 1 repetição.', 'Faz as repetições todas com uma perna. Depois faz com a outra.'], 0, 0, { un: 'cada perna' }],
     ['Gémeos num degrau, uma perna', 'panturrilha unilateral no degrau', 'PPG0KXQql_4', '3 × 12–20', '1 min', 60, ['Fica em pé num degrau e segura-te à parede ou ao corrimão.', 'Põe só a parte da frente de um pé no degrau. O calcanhar fica de fora. O outro pé fica no ar.', 'Sobe, até ficares em bicos de pé.', 'Desce o calcanhar devagar. Isto é 1 repetição.', 'Faz as repetições todas com um pé. Depois faz com o outro.'], 0, 0, { un: 'cada perna' }]] },
   csex: { n: 'Sexta', t: 'Corpo inteiro', c: DAYS.sex.c, casa: 1, aq: AQ_CASA, prep: PREP_M, ex: [
@@ -1351,8 +1351,7 @@ function renderTreino() {
   let h = `<div class="dayhead" style="--dc:${d.c}"><h3>${esc(dn)} · ${esc(d.t)}${d.casa ? ' · em casa' : ''}</h3>${d.casa ? '' : `<p>${esc(d.aq)}</p>`}
     <p class="small" style="opacity:.85">${isToday ? 'Treino de hoje.' : 'Treino de ' + esc(dn.toLowerCase()) + ', ' + ddmm(dateOf(selDay)) + '.'}</p></div>`;
   if (d.casa) h += pgBtnDia(dk, d.c, isToday);
-  if (d.casa) h += `<div class="card" style="--dc:${d.c}"><h3>Antes de começar</h3><p class="pt">1. Prepara a mochila</p><p class="px">${esc(d.prep)}</p><p class="pt">2. Aquece o corpo (cerca de 3 minutos)</p>${passos(d.aq)}</div>`;
-  else h += tecSummary(d, dateOf(selDay));
+  if (!d.casa) h += tecSummary(d, dateOf(selDay));
   d.ex.forEach((e, i) => {
     const r = rx(e[3]), x = isObj(s.x[i]) ? s.x[i] : {}, ss = sets(x);
     let rows = '';
@@ -1521,7 +1520,7 @@ function pgShow(f) {
   const cab = `<p class="pg-s">${j + 1}ª série de ${r.n}</p><h3>${esc(e[0])}</h3>`;
   const alvo = `<p class="pg-r"><b>${r.lo} a ${r.hi} repetições</b>${esc(pgUn(e))}</p>`;
   let h = '';
-  if (f === 'antes') h = `<div class="card" style="margin:0"><p class="pt">1. Prepara a mochila</p><p class="px">${esc(pg.d.prep)}</p><p class="pt">2. Aquece o corpo (cerca de 3 minutos)</p>${passos(pg.d.aq)}</div><div class="pg-1"><button type="button" class="pgo" data-pa="pronto">Já está, vamos</button></div>`;
+  if (f === 'antes') h = `<div class="card" style="margin:0"><p class="pt">🎒 Mochila</p><p class="px">${esc(pg.d.prep)}</p></div><div class="card" style="margin:0"><p class="pt">🔥 Aquecimento</p>${pg.d.aq.map(t => `<p class="px" style="padding:4px 0">• ${esc(t)}</p>`).join('')}</div><div class="pg-1"><button type="button" class="pgo" data-pa="pronto">Já está, vamos</button></div>`;
   if (f === 'pronto') h = `${cab}${alvo}<p class="pg-r">${esc(peso)}</p><div class="pg-1"><button type="button" class="pgo" data-pa="play">${PG_PLAY}Começar a ${j + 1}ª série</button></div>
     <details><summary>Como se faz</summary>${Array.isArray(e[6]) ? passos(e[6]) : `<p>${esc(e[6])}</p>`}<p><a class="vid" href="${yt(e[2])}" target="_blank" rel="noopener">▶ Ver vídeo</a></p></details>
     <button type="button" class="pg-l" data-pa="saltarEx">Passar este exercício à frente</button>`;
