@@ -1120,7 +1120,12 @@ const CASA = {
   bic: n => ['Bíceps com a mochila', 'rosca unilateral com mochila', 'Qz4JWzkyJek', n + ' × 8–15', '1 min', 60, ['Fica em pé e pega na mochila com uma mão, pela pega de cima.', 'Deixa o braço esticado para baixo, com o cotovelo encostado ao corpo.', 'Dobra o braço e sobe a mochila até perto do ombro. O cotovelo não sai do sítio.', 'Desce devagar. Isto é 1 repetição.', 'Faz as repetições todas com um braço. Depois faz com o outro.'], 9, 0, { eq: MOCH, un: 'cada braço' }],
   tri: n => ['Tríceps com a mochila', 'tríceps francês', '3aRGwoIa9tI', n + ' × 10–20', '1 min', 60, ['Senta-te na cadeira.', 'Segura a mochila com as duas mãos, por cima da cabeça, com os braços esticados.', 'Dobra os braços e desce a mochila devagar, para trás da cabeça.', 'Volta a esticar os braços para cima. Isto é 1 repetição.'], 9, 0, { eq: MOCH }]
 };
-const AQ_CASA = ['Levantar os joelhos, um de cada vez: 1 minuto', 'Rodar os braços: 1 minuto', 'Agachamentos: 10'];
+// aquecimento guiado: s = segundos (passa sozinho para o seguinte), r = repetições (ele diz quando acabou)
+const AQ_CASA = [
+  { n: 'Levantar os joelhos', t: 'Um joelho de cada vez, sem sair do sítio.', a: 'anim/joelhos.mp4', s: 60 },
+  { n: 'Rodar os braços', t: 'Braços abertos, a fazer círculos no ar.', a: 'anim/bracos.mp4', s: 60 },
+  { n: 'Agachamentos', t: '', a: 'anim/agacha.mp4', r: 10 }
+];
 const PREP_M = 'Põe lá dentro 6 garrafas de água cheias (1,5 L).';
 Object.assign(DAYS, {
   cseg: { n: 'Segunda', t: 'Peito, tríceps e ombros', c: DAYS.seg.c, casa: 1, aq: AQ_CASA, prep: PREP_M, ex: [
@@ -1503,24 +1508,43 @@ function pgOpen(w) {
 function pgClose() { if (!pg) return; clearInterval(pgInt); pg = null; pgAwake(false); const v = $('#pgA video'); if (v) v.pause(); ovClose('pg'); renderTreino(); renderHoje(); }
 function pgEx(i, f) {
   pg.i = i; pg.j = Math.max(0, pgFalta(pg.d.ex[i], pgX(i)));
-  const a = ANIM[pg.d.ex[i][0]], box = $('#pgA');
-  box.dataset.on = a ? '1' : '';
-  box.innerHTML = a ? `<video src="${a}" muted loop playsinline autoplay preload="auto" aria-label="Pessoa a fazer o exercício"></video>` : '';
   pgShow(f);
 }
+function pgAnim(a) {
+  const box = $('#pgA'); if (box.dataset.on === (a || '')) return;
+  box.dataset.on = a || '';
+  box.innerHTML = a ? `<video src="${a}" muted loop playsinline autoplay preload="auto" aria-label="Pessoa a fazer o exercício"></video>` : '';
+}
+// aquecimento: passa para o exercício seguinte; no fim começa o treino
+function pgAq(q) {
+  pg.q = q; const a = pg.d.aq[q];
+  if (!a) { pgShow('pronto'); return; }
+  if (q === 0) { pgShow('aqp'); return; }
+  if (a.r) { pgShow('aqr'); return; }
+  pg.ate = Date.now() + 5000; pgShow('aqd');
+}
+function pgAqGo(seg) { pg.ate = Date.now() + seg * 1000; pgShow('aqs'); }
 function pgShow(f) {
   pg.f = f;
-  const e = pg.d.ex[pg.i], r = rx(e[3]), n = pg.d.ex.length, j = pg.j, box = $('#pgA'), v = box.querySelector('video');
-  const com = f === 'pronto' || f === 'serie' || f === 'pausa' || f === 'descanso';
+  const e = pg.d.ex[pg.i], r = rx(e[3]), n = pg.d.ex.length, j = pg.j, box = $('#pgA'), aq = f.startsWith('aq');
+  pgAnim(aq ? pg.d.aq[pg.q].a : ANIM[e[0]]); const v = box.querySelector('video');
+  const com = f === 'pronto' || f === 'serie' || f === 'pausa' || f === 'descanso' || aq;
   box.classList.toggle('off', !box.dataset.on || !com);
-  if (v) { if (com && f !== 'pausa') v.play().catch(() => {}); else v.pause(); }
-  $('#pgT').textContent = f === 'antes' ? 'Antes de começar' : f === 'fim' ? 'Treino de hoje' : 'Exercício ' + (pg.i + 1) + ' de ' + n;
+  if (v) { if (com && f !== 'pausa' && f !== 'aqx') v.play().catch(() => {}); else v.pause(); }
+  $('#pgT').textContent = f === 'antes' ? 'Antes de começar' : aq ? 'Aquecimento ' + (pg.q + 1) + ' de ' + pg.d.aq.length : f === 'fim' ? 'Treino de hoje' : 'Exercício ' + (pg.i + 1) + ' de ' + n;
   $('#pgP').style.width = Math.min(100, pgFeitas() / totalSets(pg.dk) * 100) + '%';
   const peso = semKg(e) ? 'Só o teu corpo' : kgs(refKg(pg.dk, pg.i, pg.k.slice(0, 10))) + ' kg' + ((e[9] || {}).eq ? ' · ' + e[9].eq : '');
   const cab = `<p class="pg-s">${j + 1}ª série de ${r.n}</p><h3>${esc(e[0])}</h3>`;
   const alvo = `<p class="pg-r"><b>${r.lo} a ${r.hi} repetições</b>${esc(pgUn(e))}</p>`;
   let h = '';
-  if (f === 'antes') h = `<div class="card" style="margin:0"><p class="pt">🎒 Mochila</p><p class="px">${esc(pg.d.prep)}</p></div><div class="card" style="margin:0"><p class="pt">🔥 Aquecimento</p>${pg.d.aq.map(t => `<p class="px" style="padding:4px 0">• ${esc(t)}</p>`).join('')}</div><div class="pg-1"><button type="button" class="pgo" data-pa="pronto">Já está, vamos</button></div>`;
+  if (f === 'antes') h = `<p class="pg-t" style="margin-top:6vh">🎒</p><h3>Prepara a mochila</h3><p class="pg-r">${esc(pg.d.prep)}</p><div class="pg-1"><button type="button" class="pgo" data-pa="aquecer">Já está, vamos aquecer</button><button type="button" class="pg-l" data-pa="pronto">Já aqueci, passar para o treino</button></div>`;
+  if (aq) {
+    const q = pg.d.aq[pg.q], topo = `<p class="pg-s">${f === 'aqd' ? 'A seguir' : 'Aquecimento'}</p><h3>${esc(q.n)}</h3>${q.t ? `<p class="pg-r">${esc(q.t)}</p>` : ''}`, saltar = '<button type="button" class="pg-l" data-pa="pronto">Já aqueci, passar para o treino</button>';
+    if (f === 'aqp') h = `${topo}<p class="pg-r"><b>1 minuto</b></p><div class="pg-1"><button type="button" class="pgo" data-pa="aqplay">${PG_PLAY}Começar</button>${saltar}</div>`;
+    else if (f === 'aqr') h = `${topo}<p class="pg-r"><b>${q.r} vezes</b></p><div class="pg-1"><button type="button" class="pgo" data-pa="aqseg">Já fiz os ${q.r}</button></div>`;
+    else if (f === 'aqd') h = `${topo}<p class="pg-t" id="pgC" role="timer"></p><div class="pg-1"><button type="button" class="pgo" data-pa="aqja">Começar já</button></div>`;
+    else h = `${topo}<p class="pg-t" id="pgC" role="timer"></p><div class="pg-2"><button type="button" class="pgo sec" data-pa="${f === 'aqx' ? 'aqcont' : 'aqpausa'}">${f === 'aqx' ? 'Continuar' : 'Pausar'}</button><button type="button" class="pgo" data-pa="aqseg">Seguinte</button></div>`;
+  }
   if (f === 'pronto') h = `${cab}${alvo}<p class="pg-r">${esc(peso)}</p><div class="pg-1"><button type="button" class="pgo" data-pa="play">${PG_PLAY}Começar a ${j + 1}ª série</button></div>
     <details><summary>Como se faz</summary>${Array.isArray(e[6]) ? passos(e[6]) : `<p>${esc(e[6])}</p>`}<p><a class="vid" href="${yt(e[2])}" target="_blank" rel="noopener">▶ Ver vídeo</a></p></details>
     <button type="button" class="pg-l" data-pa="saltarEx">Passar este exercício à frente</button>`;
@@ -1541,9 +1565,14 @@ function pgShow(f) {
   $('#pgB').innerHTML = h; $('#pg .pg-in').scrollTop = 0; pgTick();
 }
 const pgSeg = () => (pg.ac + (pg.f === 'serie' ? Date.now() - pg.t0 : 0)) / 1000;
+function pgApita() { beep(); try { navigator.vibrate && navigator.vibrate([250, 120, 250]); } catch (e) {} }
 function pgTick() {
   if (!pg) return; const c = $('#pgC'); if (!c) return;
-  if (pg.f === 'descanso') { const s = Math.max(0, Math.ceil((pg.ate - Date.now()) / 1000)); c.textContent = mmss(s); if (!s) { beep(); try { navigator.vibrate && navigator.vibrate([250, 120, 250]); } catch (e) {} pgShow('pronto'); } }
+  if (pg.f === 'aqs' || pg.f === 'aqd') {
+    const s = Math.max(0, Math.ceil((pg.ate - Date.now()) / 1000)); c.textContent = pg.f === 'aqd' ? s : mmss(s);
+    if (!s) { pgApita(); if (pg.f === 'aqd') pgAqGo(pg.d.aq[pg.q].s); else pgAq(pg.q + 1); }
+  } else if (pg.f === 'aqx') c.textContent = mmss(pg.resta);
+  else if (pg.f === 'descanso') { const s = Math.max(0, Math.ceil((pg.ate - Date.now()) / 1000)); c.textContent = mmss(s); if (!s) { pgApita(); pgShow('pronto'); } }
   else c.textContent = mmss(pgSeg());
 }
 function pgGuarda() {
@@ -1561,6 +1590,11 @@ document.addEventListener('click', ev => {
   const k = a.dataset.pa, R = $('#pgR');
   if (k === 'voltar') history.back();
   else if (k === 'pronto') pgShow('pronto');
+  else if (k === 'aquecer') pgAq(0);
+  else if (k === 'aqplay' || k === 'aqja') pgAqGo(pg.d.aq[pg.q].s);
+  else if (k === 'aqseg') pgAq(pg.q + 1);
+  else if (k === 'aqpausa') { pg.resta = Math.max(1, Math.ceil((pg.ate - Date.now()) / 1000)); pgShow('aqx'); }
+  else if (k === 'aqcont') pgAqGo(pg.resta);
   else if (k === 'play') { pg.ac = 0; pg.t0 = Date.now(); pgShow('serie'); }
   else if (k === 'pausar') { pg.ac += Date.now() - pg.t0; pgShow('pausa'); }
   else if (k === 'continuar') { pg.t0 = Date.now(); pgShow('serie'); }
@@ -1572,7 +1606,7 @@ document.addEventListener('click', ev => {
   else if (k === 'saltarEx') { const w = pgNext(pg.i); if (w < 0 || w < pg.i) pgShow('fim'); else pgEx(w, 'pronto'); }
 });
 window.addEventListener('popstate', pgClose);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && pg) { pgAwake(true); const v = $('#pgA video'); if (v && (pg.f === 'pronto' || pg.f === 'serie' || pg.f === 'descanso')) v.play().catch(() => {}); pgTick(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && pg) { pgAwake(true); const v = $('#pgA video'); if (v && pg.f !== 'pausa' && pg.f !== 'aqx' && pg.f !== 'apontar') v.play().catch(() => {}); pgTick(); } });
 
 /* ---------- peso: só ao sábado, não dá para mudar nem apagar ---------- */
 /* Ciclos de 4 semanas: cada um acaba num sábado, com pesagem e as 4 fotos. */
