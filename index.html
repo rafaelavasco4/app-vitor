@@ -161,6 +161,7 @@ body:not(.emcasa) .so-casa,body.emcasa .so-gin{display:none}
 .inp input::placeholder{color:var(--mute);opacity:.55;font-weight:500}
 .inp span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--mute);pointer-events:none}
 .set.done .inp input{border-color:var(--dc);background:var(--card)}
+.set.fixo b{font-size:18px;padding:6px 0}
 .last{font-size:13.5px;color:var(--mute);margin-top:8px}
 .hist .r{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
 .hist .r:first-child{border-top:0}
@@ -1366,7 +1367,8 @@ function renderTreino() {
     let rows = '';
     for (let j = 0; j < r.n; j++) {
       const v = ss[j] || ['', ''];
-      rows += `<div class="set ${v[1] ? 'done' : ''}${semKg(e) ? ' nokg' : ''}"><span>${j + 1}ª série</span>
+      // em casa só se aponta no treino guiado: aqui é só para ver
+      rows += d.casa ? `<div class="set done fixo${semKg(e) ? ' nokg' : ''}"><span>${j + 1}ª série</span>${semKg(e) ? '' : `<b>${esc(v[0])} kg</b>`}<b>${esc(v[1])} reps</b></div>` : `<div class="set ${v[1] ? 'done' : ''}${semKg(e) ? ' nokg' : ''}"><span>${j + 1}ª série</span>
         ${semKg(e) ? '' : `<div class="inp"><input inputmode="decimal" autocomplete="off" aria-label="${esc(e[0])}, série ${j + 1}, peso em kg" data-i="${i}" data-j="${j}" data-f="0" value="${esc(v[0])}" placeholder="—"><span>kg</span></div>`}
         <div class="inp"><input inputmode="numeric" autocomplete="off" aria-label="${esc(e[0])}, série ${j + 1}, repetições" data-i="${i}" data-j="${j}" data-f="1" value="${esc(v[1])}" placeholder="${r.lo}–${r.hi}"><span>reps</span></div></div>`;
     }
@@ -1411,7 +1413,7 @@ $('#week').addEventListener('click', ev => { const b = ev.target.closest('button
 $('#treinoDay').addEventListener('input', ev => {
   const t = ev.target;
   if (t.dataset.nota !== undefined) { ensure(+t.dataset.nota).nota = t.value.slice(0, 500); saveTreino(); return; }
-  if (t.dataset.j === undefined) return;
+  if (t.dataset.j === undefined || (DAYS[trainOf(selDay)] || {}).casa) return;
   const f = +t.dataset.f;
   const clean = f === 0 ? t.value.replace(/[^0-9.,]/g, '').slice(0, 6) : t.value.replace(/\D/g, '').slice(0, 3);
   if (clean !== t.value) t.value = clean;
@@ -1546,7 +1548,7 @@ function pgShow(f) {
   const cab = `<p class="pg-s">${j + 1}ª série de ${r.n}</p><h3>${esc(e[0])}</h3>`;
   const alvo = `<p class="pg-r"><b>${r.lo} a ${r.hi} repetições</b>${esc(pgUn(e))}</p>`;
   let h = '';
-  if (f === 'antes') h = `<p class="pg-t" style="margin-top:6vh">🎒</p><h3>Prepara a mochila</h3><p class="pg-r">${esc(pg.d.prep)}</p><div class="pg-1"><button type="button" class="pgo" data-pa="aquecer">Já está, vamos aquecer</button></div>`;
+  if (f === 'antes') h = `<p class="pg-t" style="margin-top:6vh">🎒</p><h3>Prepara a mochila</h3><p class="pg-r">${esc(pg.d.prep)}</p><p class="pg-r pg-gr"><b style="font-size:27px">📹 Grava o treino todo</b></p><div class="pg-1"><button type="button" class="pgo" data-pa="aquecer">Já está, vamos aquecer</button></div>`;
   if (aq) {
     const q = pg.d.aq[pg.q], topo = `<p class="pg-s">${f === 'aqd' ? 'A seguir' : 'Aquecimento'}</p><h3>${esc(q.n)}</h3>${q.t ? `<p class="pg-r">${esc(q.t)}</p>` : ''}`;
     if (f === 'aqp') h = `${topo}<p class="pg-r"><b>1 minuto</b></p><div class="pg-1"><button type="button" class="pgo" data-pa="aqplay">${PG_PLAY}Começar</button></div>`;
@@ -1554,7 +1556,7 @@ function pgShow(f) {
     else if (f === 'aqd') h = `${topo}<p class="pg-t" id="pgC" role="timer"></p><div class="pg-1"><button type="button" class="pgo" data-pa="aqja">Começar já</button></div>`;
     else h = `${topo}<p class="pg-t" id="pgC" role="timer"></p><div class="pg-1"><button type="button" class="pgo sec" data-pa="${f === 'aqx' ? 'aqcont' : 'aqpausa'}">${f === 'aqx' ? 'Continuar' : 'Pausar'}</button></div>`;
   }
-  if (f === 'pronto') h = `${cab}${alvo}<p class="pg-r">${peso}</p>${!TECN[e[0]] || ['confirmar', 'corrigir'].includes(TECN[e[0]].s) ? '<p class="pg-r pg-gr">📹 Grava este</p>' : ''}<div class="pg-1"><button type="button" class="pgo" data-pa="play">${PG_PLAY}Começar a ${j + 1}ª série</button></div>
+  if (f === 'pronto') h = `${cab}${alvo}<p class="pg-r">${peso}</p><div class="pg-1"><button type="button" class="pgo" data-pa="play">${PG_PLAY}Começar a ${j + 1}ª série</button></div>
     <details><summary>Como se faz</summary>${Array.isArray(e[6]) ? passos(e[6]) : `<p>${esc(e[6])}</p>`}<p><a class="vid" href="${yt(e[2])}" target="_blank" rel="noopener">▶ Ver vídeo</a></p></details>`;
   if (f === 'serie' || f === 'pausa') h = `${cab}${alvo}<p class="pg-t" id="pgC" role="timer">${mmss(pgSeg())}</p>
     <div class="pg-2"><button type="button" class="pgo sec" data-pa="${f === 'pausa' ? 'continuar' : 'pausar'}">${f === 'pausa' ? 'Continuar' : 'Pausar'}</button><button type="button" class="pgo" data-pa="acabei">Terminar série</button></div>`;
