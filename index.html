@@ -787,6 +787,21 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 #v-hoje.wk .wcard .bopt .ck{top:10px;right:10px;transform:none;width:22px;height:22px;line-height:22px}
 #v-hoje.wk .wcard #aguaTxt.party{font-size:15px}
 #v-hoje.wk #hxActs .hx-a{border-radius:18px}
+/* água por horas */
+#v-hoje .wcard .bottles.x4{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+#v-hoje .wcard .x4 .bopt{flex-direction:column;justify-content:flex-start;gap:2px;padding:10px 2px 8px;border-radius:14px;min-height:0}
+#v-hoje .wcard .x4 .bopt .bics{height:38px}
+#v-hoje .wcard .x4 .bopt .bsv{width:19px;height:38px}
+#v-hoje .wcard .x4 .bopt b{font-size:20px}
+#v-hoje .wcard .x4 .bopt small{font-size:13px;text-transform:none;letter-spacing:0;line-height:1.15;text-align:center}
+#v-hoje .wcard .x4 .bopt .ck{top:6px;right:6px;transform:none;width:19px;height:19px;line-height:19px;font-size:12px}
+#v-hoje .wcard .x4 .bopt.late{border-color:#FFD27A;border-style:dashed}
+#v-hoje .wcard #aguaTxt{display:block;margin:4px 0 0;font-size:14.5px;line-height:1.35;padding-right:92px}
+#v-hoje .wcard #aguaTxt.atras b{color:#FFD27A}
+#v-hoje .wcard{position:relative}
+#v-hoje .wcard .aw-l{display:flex;flex-direction:column;align-items:flex-end;position:absolute;top:12px;right:16px;line-height:1}
+#v-hoje .wcard .aw-l b{font:700 34px/1 'Barlow Condensed',sans-serif}
+#v-hoje .wcard .aw-l small{font-size:13px;opacity:.85;margin-top:2px}
 /* ===== Treino guiado (botão Começar) ===== */
 .pgo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border:0;border-radius:16px;background:var(--dc);color:#fff;font:700 23px/1.1 'Barlow Condensed',sans-serif;cursor:pointer;margin:10px 0}
 .pgo.ok{background:var(--okbg);color:var(--okink);min-height:46px;font-size:19px;cursor:default}
@@ -840,7 +855,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
   <div id="hx"></div>
   <div class="card wcard">
     <span class="aw-l" id="aguaL"></span><h3>💧 Água de hoje</h3>
-    <p class="muted small" id="aguaTxt">Mínimo 2 L por dia. Meta: 3 L.</p>
+    <p class="muted small" id="aguaTxt">Meta: 3 L por dia.</p>
     <div class="bottles" id="bottles"></div>
   </div>
   <div id="hxActs"></div>
@@ -970,7 +985,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
   <div class="card" id="fotosCard"></div>
   <h2>Enviar à Rafaela</h2>
   <div class="card">
-    <p class="muted small">Resumo da semana: pesagens, água e todos os treinos, com pesos, repetições e notas.</p>
+    <p class="muted small">Resumo da semana: pesagens, água, refeições e todos os treinos, com pesos, repetições e notas.</p>
     <button class="btn full" type="button" data-send="week">Enviar à Rafaela por WhatsApp</button>
   </div>
 </section>
@@ -1797,6 +1812,15 @@ const MEALS = [
   { h: 21, n: 'Jantar', it: '450 g de arroz, massa ou batata · frango, peru ou peixe · salada · 1 colher de azeite por cima · 1 fruta' }
 ];
 /* Ao fim de semana trabalha com a pá o dia todo e só consegue comer em 4 alturas: antes de sair, no restaurante, ao chegar a casa e ao jantar. */
+/* Água: 2 garrafas de 1,5 L em 4 metas. S.agua guarda garrafas (0,5 = meia garrafa; 2 = 3 L). As horas também estão nos avisos (função aviso-sabado). */
+const AGUA_METAS = [
+  { h: 10, c: '1.ª a meio', f: 'bebe metade da 1.ª garrafa' },
+  { h: 13, c: '1.ª vazia', f: 'acaba a 1.ª garrafa' },
+  { h: 17, c: '2.ª a meio', f: 'bebe metade da 2.ª garrafa' },
+  { h: 20, c: '2.ª vazia', f: 'acaba a 2.ª garrafa' }
+];
+const aguaPassos = b => Math.min(4, Math.floor((Number(b) || 0) * 2 + 0.01));
+const litros = b => (Math.round((Number(b) || 0) * 150) / 100).toString().replace('.', ',');
 const isFds = date => [0, 6].includes(parseIso(date).getDay());
 if (isFds(TODAY)) MEALS.splice(0, MEALS.length,
   { h: 6, n: 'Pequeno-almoço', it: '3 ovos mexidos ou omelete · 2 fatias de pão · 1 sandes extra com 1 ovo · batido (300 ml de leite + 1 dose de whey + creatina)' },
@@ -1864,16 +1888,15 @@ function renderHoje() {
     $('#hojeTreino').innerHTML = `<div class="card today tc" style="--dc:#55605A"><div class="k">Hoje</div><h3>Dia de descanso</h3><div class="small">${esc(w.rest || REST)}</div>
       <div class="small" style="margin-top:2px;opacity:.85">Próximo treino: ${esc(nk.n.toLowerCase())}, ${esc(nk.t.toLowerCase())}.</div></div>`;
   }
-  const b = Number(S.agua[TODAY]) || 0;
-  const al = $('#aguaL'); if (al) al.innerHTML = `<b>${Math.round(b * 1.5)} L</b><small>de 3 L</small>`;
-  const at = $('#aguaTxt');
-  if (b >= 2) { at.className = 'party' + (justDone ? ' pop' : ''); at.innerHTML = '<span class="em">🎉</span><span>Parabéns! Bebeste os 3 litros de água hoje.</span>'; }
-  else { at.className = 'muted small'; at.textContent = b >= 1 ? '2 L: mínimo cumprido ✓ Se conseguires, chega aos 3 L.' : 'Mínimo 2 L por dia. Meta: 3 L.'; }
+  const b = Number(S.agua[TODAY]) || 0, st = aguaPassos(b), hrA = now.getHours() + now.getMinutes() / 60;
+  const al = $('#aguaL'); if (al) al.innerHTML = `<b>${litros(b)} L</b><small>de 3 L</small>`;
+  const at = $('#aguaTxt'), prox = AGUA_METAS[st], atras = AGUA_METAS.filter(x => hrA >= x.h).length > st;
+  if (st >= 4) { at.className = 'party' + (justDone ? ' pop' : ''); at.innerHTML = '<span class="em">🎉</span><span>Parabéns! Bebeste os 3 litros de água hoje.</span>'; }
+  else { at.className = 'muted small' + (atras ? ' atras' : ''); at.innerHTML = atras ? `<b>Estás atrasado.</b> Bebe aos poucos: ${prox.f}.` : `<b>Até às ${prox.h}h:</b> ${prox.f}.`; }
   justDone = false;
-  const bsvg = (f) => '<svg viewBox="0 0 28 56" class="bsv"><path class="bw" d="M11 4h6v5l3 4v38.5a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V13l3-4z" style="clip-path:inset(' + (f === 'h' ? '52%' : '0') + ' 0 0 0)"/><path d="M10 2h8v6l3 4v40a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V12l3-4z" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-  const OPTS = [[4 / 3, '2 L', 'Mínimo', ['f', 'h']], [2, '3 L', 'Meta', ['f', 'f']]];
-  $('#bottles').classList.add('x2');
-  $('#bottles').innerHTML = OPTS.map(([v, l, s, ic]) => { const on = Math.abs(b - v) < 0.01; return `<button type="button" class="bopt ${on ? 'sel' : ''}" data-b="${v}" aria-pressed="${on}"><span class="ck">✓</span><span class="bics">${ic.map(bsvg).join('')}</span><b>${l}</b><small>${s}</small></button>`; }).join('');
+  const bsvg = (f) => '<svg viewBox="0 0 28 56" class="bsv"><path class="bw" d="M11 4h6v5l3 4v38.5a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V13l3-4z" style="clip-path:inset(' + (f === 'h' ? '52%' : '100%') + ' 0 0 0)"/><path d="M10 2h8v6l3 4v40a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V12l3-4z" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  $('#bottles').className = 'bottles x4';
+  $('#bottles').innerHTML = AGUA_METAS.map((x, n) => { const on = n < st, late = !on && hrA >= x.h; return `<button type="button" class="bopt ${on ? 'sel' : ''}${late ? 'late' : ''}" data-b="${n + 1}" aria-pressed="${on}" aria-label="Até às ${x.h}h: ${x.f}"><span class="ck">✓</span><span class="bics">${bsvg(n % 2 ? 'v' : 'h')}</span><b>${x.h}h</b><small>${x.c}</small></button>`; }).join('');
   const hr = now.getHours() + now.getMinutes() / 60;
   let m = MEALS.find(x => x.h + 1 > hr), tomorrow = false;
   if (!m) { m = MEALS[0]; tomorrow = true; }
@@ -1884,8 +1907,8 @@ function renderHoje() {
 }
 $('#bottles').addEventListener('click', ev => {
   const bt = ev.target.closest('[data-b]'); if (!bt) return;
-  const n = +bt.dataset.b, b = Number(S.agua[TODAY]) || 0;
-  const nv = Math.abs(b - n) < 0.01 ? 0 : n; justDone = nv >= 2 && b < 2;
+  const n = +bt.dataset.b, b = Number(S.agua[TODAY]) || 0, st = aguaPassos(b);
+  const nv = (st === n ? n - 1 : n) / 2; justDone = nv >= 2 && b < 2; // tocar outra vez na última tira-a
   put('agua', TODAY, nv); renderHoje();
 });
 
@@ -1974,10 +1997,18 @@ function dayTextWA(k) {
   d.ex.forEach((e, i) => { const x = s && s.x[i]; L.push('', '*' + (i + 1) + '. ' + e[0] + '*', x && hasData(x) ? setsTxt(x, e).join('\n') || '—' : 'Não apontado'); if (x && String(x.nota || '').trim()) L.push('📝 ' + String(x.nota).trim()); });
   return L.join('\n');
 }
+/* refeições marcadas num dia: n de t, e as horas que faltam. Desde 26/12/2026 são 4 ao sábado e ao domingo; nos outros dias são 6. */
+const refTot = d => d >= '2026-12-26' && isFds(d) ? 4 : 6;
+function refDia(d) {
+  const v = (S.refeicoes || {})[d], m = Array.isArray(v) ? v.map(Number) : [], hs = refTot(d) === 4 ? [6, 12, 18.5, 21] : [6, 10, 12, 14.5, 16.5, 21];
+  const f = hs.filter(h => !m.includes(h));
+  return { n: hs.length - f.length, t: hs.length, f: f.map(h => Math.floor(h) + 'h' + (h % 1 ? '30' : '')) };
+}
 function weekTextWA() {
   const days = weekDays(), L = ['*Semana do Vitor · ' + ddmm(days[0]) + ' a ' + ddmm(days[6]) + '*'];
   const ps = pesos(); if (ps.length) L.push('', '*Peso*', ...ps.map(p => ddmm(p.d) + ': ' + kg2(p.kg) + ' kg'));
-  L.push('', '*Água*', ...days.filter(d => d <= TODAY).map(d => cap(WD[parseIso(d).getDay()]) + ': ' + (Math.round((Number(S.agua[d]) || 0) * 15) / 10).toString().replace('.', ',') + ' L'));
+  L.push('', '*Água*', ...days.filter(d => d <= TODAY).map(d => cap(WD[parseIso(d).getDay()]) + ': ' + litros(S.agua[d]) + ' L'));
+  L.push('', '*Refeições*', ...days.filter(d => d <= TODAY).map(d => { const r = refDia(d); return cap(WD[parseIso(d).getDay()]) + ': ' + r.n + ' de ' + r.t + (r.f.length ? ' (não marcou: ' + r.f.join(', ') + ')' : ''); }));
   const ks = weekKeys().filter(k => daySummary(k));
   ks.forEach(k => L.push('', '────────', dayTextWA(k)));
   // na pausa: uma linha só, em vez de exercícios vazios
@@ -1995,7 +2026,7 @@ function paint(c, kind, W) {
   // cabeçalho
   const days = weekDays(), k = sessKey(selDay), dk = trainOf(selDay), d = DAYS[dk];
   const title = kind === 'day' ? 'Treino de ' + WD[parseIso(k.slice(0, 10)).getDay()] + ', ' + ddmm(k) : 'Semana de ' + ddmm(days[0]) + ' a ' + ddmm(days[6]);
-  const sub = kind === 'day' ? d.t : 'Peso, água e treinos';
+  const sub = kind === 'day' ? d.t : 'Peso, água, refeições e treinos';
   rect(0, 0, W, 250, 0, '#1F2A24');
   text('PROJETO VITOR', P, 74, '700 30px ' + FB, '#7FD39A');
   text(title, P, 160, '700 76px ' + FT, '#FFFFFF');
@@ -2045,8 +2076,17 @@ function paint(c, kind, W) {
     days.forEach((dd, n) => { const past = dd <= TODAY, b = Number(S.agua[dd]) || 0, x0 = P + n * (cw + 10);
       rect(x0, y, cw, 120, 14, !past ? '#F2F5F3' : b >= 2 ? '#DCEBFB' : b >= 1 ? '#FFF1D6' : '#FBE3E0');
       text(cap(WD[parseIso(dd).getDay()]).slice(0, 3), x0 + cw / 2, y + 42, '700 26px ' + FB, '#14201A', 'center');
-      text(past ? (Math.round(b * 15) / 10).toString().replace('.', ',') + ' L' : '—', x0 + cw / 2, y + 90, '700 30px ' + FB, past && b < 2 ? '#A0352B' : '#14201A', 'center'); });
+      text(past ? litros(b) + ' L' : '—', x0 + cw / 2, y + 90, '700 30px ' + FB, past && b < 2 ? '#A0352B' : '#14201A', 'center'); });
     y += 140;
+    sec('Refeições que marcou');
+    const rs = days.map(dd => dd <= TODAY ? refDia(dd) : null);
+    rs.forEach((r, n) => { const x0 = P + n * (cw + 10), ok = r && r.n >= r.t;
+      rect(x0, y, cw, 120, 14, !r ? '#F2F5F3' : ok ? '#DDF1E3' : r.n >= r.t - 1 ? '#FFF1D6' : '#FBE3E0');
+      text(cap(WD[parseIso(days[n]).getDay()]).slice(0, 3), x0 + cw / 2, y + 42, '700 26px ' + FB, '#14201A', 'center');
+      text(r ? r.n + ' de ' + r.t : '—', x0 + cw / 2, y + 90, '700 30px ' + FB, r && !ok ? '#A0352B' : '#14201A', 'center'); });
+    y += 134;
+    rs.forEach((r, n) => { if (r && r.f.length) para(cap(WD[parseIso(days[n]).getDay()]) + ': não marcou ' + r.f.join(', '), P, '400 28px ' + FB, '#5B6660', IW, 38); });
+    y += 6;
     const ks = weekKeys().filter(kk => daySummary(kk));
     sec('Treinos');
     if (!ks.length) para('Ainda sem treinos apontados esta semana.', P, '400 30px ' + FB, '#5B6660', IW, 40);
@@ -2266,7 +2306,7 @@ const fdOptI = (mode, m, wd) => { if (!m.op) return 0; const t = fdTr()[mode + '
 /* às 14h30 e às 16h30 é a mesma opção: a caixa e a omelete dividem-se pelas duas */
 const fdSetOp = (h, i) => { const mode = fdMode(); if (mode !== 'normal') { fdSetTr(mode + '|op|' + h, i); return; } (h === 14.5 || h === 16.5 ? [14.5, 16.5] : [h]).forEach(x => fdSetTr('normal|op|' + x, { d: TODAY, i })); };
 function fdStreak() {
-  const R = fdR(); let n = 0; const full = d => Array.isArray(R[d]) && R[d].length >= (d >= '2026-12-26' && isFds(d) ? 4 : 6);
+  const R = fdR(); let n = 0; const full = d => Array.isArray(R[d]) && R[d].length >= refTot(d);
   if (full(TODAY)) n++;
   const x = parseIso(TODAY); for (let i = 0; i < 60; i++) { x.setDate(x.getDate() - 1); if (full(iso(x))) n++; else break; }
   return n;
@@ -2385,7 +2425,6 @@ function renderHx() {
   const box = $('#hx'); if (!box) return;
   let mode, M, done, nd = 0, next = null, hr;
   try { mode = fdMode(); M = fdPlan(mode); done = fdDone(); const now = new Date(); hr = now.getHours() + now.getMinutes() / 60; nd = M.filter(m => done.includes(m.h)).length; next = M.find(m => !done.includes(m.h) && hr <= m.h + 1.5); } catch (e) { return; }
-  const b = Number((S.agua || {})[TODAY]) || 0, litros = Math.round(b * 15) / 10;
   const wd = new Date().getDay(), tr = HX_TREINO[wd];
   let h = '';
   if (next) h += `<div class="hx-next" data-hx="comida"><div class="hx-np">${fdBig(next, 600)}</div><div class="hx-nt"><small>${next.h - hr > 0 ? fdWhen(next.h, hr) : 'Agora'} · ${next.t}</small><b>${esc(next.n)}</b><span>${fdItems(mode, next).map(x => esc(x.n)).join(' · ')}</span></div><button type="button" class="hx-eat" data-eat2="${next.h}">✓ Comi</button></div>`;
@@ -2549,7 +2588,7 @@ const CH_DOCES = 'REGRA DOS DOCES (a mais recente, vale mais do que o perfil): o
 // só nas semanas com treinos trocados: diz ao Tiago o que é cada dia, para não responder com a semana normal
 const chTrocas = () => { if (PAUSA_TREINOS) return 'O Vitor está em pausa dos treinos por uns tempos: não há treino marcado nem página de treinos na app. Não lhe digas que hoje há treino. '; const ds = weekDays(); if (emCasa(TODAY)) { const h = trainOn(TODAY); return 'O Vitor não está a ir ao ginásio por uns tempos: treina em casa, só com uma mochila, um saco e garrafas de água de 1,5 L. Não lhe fales de máquinas. Esta semana: ' + ds.filter(emCasa).map(d => { const t = trainOn(d); return WD[parseIso(d).getDay()] + ' ' + (t ? DAYS[t].t.toLowerCase() : 'descanso'); }).join(', ') + '. ' + (h ? 'Treino de hoje: ' + DAYS[h].ex.map(e => e[0] + ' ' + e[3]).join(', ') + '. ' : ''); } return ds.some(d => d in TROCAS) ? 'Esta semana os treinos mudaram de dia: ' + ds.map(d => { const t = trainOn(d); return WD[parseIso(d).getDay()] + ' ' + (t ? DAYS[t].t.toLowerCase() : 'descanso'); }).join(', ') + '. ' : ''; };
 function chContext() {
-  try { const mode = fdMode(), d = fdDone(), M = fdPlan(mode); return chTrocas() + CH_DOCES + `Modo de comida: ${mode}. Refeições já marcadas hoje: ${M.filter(m => d.includes(m.h)).map(m => m.n).join(', ') || 'nenhuma'}. Água hoje: ${Math.round((Number((S.agua || {})[TODAY]) || 0) * 15) / 10} L. Plano de hoje com as trocas dele: ${M.map(m => m.t + ' ' + fdItems(mode, m).map(x => x.n + (x.q ? ' (' + x.q + ')' : '')).join(', ')).join(' | ')}.`; } catch (e) { return chTrocas() + CH_DOCES; }
+  try { const mode = fdMode(), d = fdDone(), M = fdPlan(mode); return chTrocas() + CH_DOCES + `Modo de comida: ${mode}. Refeições já marcadas hoje: ${M.filter(m => d.includes(m.h)).map(m => m.n).join(', ') || 'nenhuma'}. Água hoje: ${litros((S.agua || {})[TODAY])} L (metas: ${AGUA_METAS.map(x => 'até às ' + x.h + 'h ' + x.c + ' garrafa').join(', ')}). Plano de hoje com as trocas dele: ${M.map(m => m.t + ' ' + fdItems(mode, m).map(x => x.n + (x.q ? ' (' + x.q + ')' : '')).join(', ')).join(' | ')}.`; } catch (e) { return chTrocas() + CH_DOCES; }
 }
 async function chSend(text, img) {
   text = (text || '').trim(); if ((!text && !img) || chBusy) return;
