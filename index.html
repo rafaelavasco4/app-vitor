@@ -2175,8 +2175,11 @@ var QQ = [
 /* Questionário: todos os sábados de pesagem desde 28/11. */
 function isQDay(s) { return isWeighDay(s) && s >= '2026-11-28'; }
 function saveQS() { try { localStorage.setItem('pv_quest', JSON.stringify(QS)); } catch (e) {} }
+/* Sábados já respondidos e analisados com a Rafaela: o cartão sai da página do Peso (as respostas ficam guardadas). */
+var Q_VISTOS = ['2026-12-26'];
 function renderQuest() {
   const el = $('#qCard'); if (!el) return;
+  if (Q_VISTOS.includes(TODAY)) { el.innerHTML = ''; el.hidden = true; return; }
   const a = document.activeElement;
   if (a && el.contains(a) && a.tagName === 'TEXTAREA') return;
   let h = '';
