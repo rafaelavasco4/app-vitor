@@ -1829,6 +1829,14 @@ if (isFds(TODAY)) MEALS.splice(0, MEALS.length,
   { h: 12, n: 'Almoço no restaurante', it: 'Arroz a dobrar · feijão, se houver · frango, peru ou peixe · salada · 2 colheres de azeite por cima · 1 fruta' },
   { h: 18.5, l: '18h30', n: 'Ao chegar a casa', it: (now.getDay() === 0 ? '200 g de arroz, massa ou batata com a carne que sobrou' : '2 sandes com a carne que sobrou do jantar') + ' · iogurte proteico · 1 fruta' },
   { h: 21, n: 'Jantar', it: '450 g de arroz, massa ou batata · 1 concha de feijão · frango, peru ou peixe · salada · 2 colheres de azeite por cima · 1 fruta' });
+/* Enquanto não há compras (PAUSA_COMPRAS): sem pão nem iogurtes, só o que há em casa (ovos, leite, maçãs, whey, arroz, carne). O mesmo em FD, mais abaixo, e na função aviso-sabado. */
+if (PAUSA_COMPRAS) {
+  const wd = now.getDay(), at = (h, it) => { const m = MEALS.find(x => x.h === h); if (m && it) m.it = it; };
+  at(6, `3 ovos mexidos ou omelete · ${isFds(TODAY) ? 250 : 150} g de arroz que sobrou do jantar · batido (500 ml de leite + 1 dose de whey + creatina)`);
+  at(14.5, [1, 4].includes(wd) && 'Metade da caixa: arroz com 3 ovos mexidos');
+  at(16.5, (wd === 3 ? 'O resto da omelete' : 'O resto da caixa') + ' · batido (whey + água) · 1 fruta');
+  at(18.5, (wd === 0 ? '200 g de arroz, massa ou batata com a carne que sobrou' : '300 g de arroz com 3 ovos mexidos') + ' · batido (300 ml de leite + 1 dose de whey) · 1 fruta');
+}
 const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -2279,6 +2287,19 @@ FD.normalFds = [
     ['Wraps', [F('Wraps', '🌯', '2', [['pd-wraps', 2]]), Object.assign(I('fill'), { x: 2, xl: 'em cada wrap' }), I('yog'), I('fruit')]]] },
   { h: 21, t: '21h', n: 'Jantar', e: '🍽️', it: [IX(I('carb', 450), 0), IX(I('leg'), 9), IX(I('prot'), 1), IX(I('veg'), 2), OIL2, IX(I('fruit'), 4)] }
 ];
+/* Enquanto não há compras (PAUSA_COMPRAS): sem pão nem iogurtes. Os números em IX não chocam com as trocas do plano de sempre. */
+if (PAUSA_COMPRAS) {
+  const SHAKE5 = F('Batido: leite + whey + creatina', '🥤', '500 ml + 1 dose', [['pd-leite', 0.5]]), WHEY = F('Batido: whey + água', '🥤', '1 dose: leva o pó e junta a água lá'), OVOS3 = F('Ovos mexidos', '🍳', '3', [['pd-ovos', 3]]);
+  const noite = g => IX(I('carb', g), 11);
+  const N = FD.normal, W = FD.normalFds, semIog = (l, b) => l.map(x => x.g === 'yog' ? b : x);
+  N[0].it = [I('eggs'), noite(150), SHAKE5];
+  N[3].op[0] = ['Arroz e ovos', [noite(300), OVOS3, F('Come metade agora', '🕝', 'guarda o resto para as 16h30')]];
+  N[4].op[0] = ['Arroz e ovos', [F('O resto da caixa', '📦', ''), WHEY, I('fruit')]];
+  N[4].op.forEach(o => { o[1] = semIog(o[1], WHEY); });
+  W[0].it = [I('eggs'), noite(250), SHAKE5];
+  W[2].op[0] = ['Arroz e ovos', [noite(300), OVOS3, XSHAKE, I('fruit')]];
+  W[2].op.forEach(o => { o[1] = semIog(o[1], XSHAKE); });
+}
 const fdPlan = mode => mode === 'normal' && isFds(TODAY) ? FD.normalFds : FD[mode];
 const FD_AVOID = {
   normal: 'bolachas, chocolate, batatas fritas, sumos, refrigerantes, comer do pacote, saltar refeições.',
@@ -2591,7 +2612,7 @@ const CH_DOCES = 'REGRA DOS DOCES (a mais recente, vale mais do que o perfil): o
 // só nas semanas com treinos trocados: diz ao Tiago o que é cada dia, para não responder com a semana normal
 const chTrocas = () => { if (PAUSA_TREINOS) return 'O Vitor está em pausa dos treinos por uns tempos: não há treino marcado nem página de treinos na app. Não lhe digas que hoje há treino. '; const ds = weekDays(); if (emCasa(TODAY)) { const h = trainOn(TODAY); return 'O Vitor não está a ir ao ginásio por uns tempos: treina em casa, só com uma mochila, um saco e garrafas de água de 1,5 L. Não lhe fales de máquinas. Esta semana: ' + ds.filter(emCasa).map(d => { const t = trainOn(d); return WD[parseIso(d).getDay()] + ' ' + (t ? DAYS[t].t.toLowerCase() : 'descanso'); }).join(', ') + '. ' + (h ? 'Treino de hoje: ' + DAYS[h].ex.map(e => e[0] + ' ' + e[3]).join(', ') + '. ' : ''); } return ds.some(d => d in TROCAS) ? 'Esta semana os treinos mudaram de dia: ' + ds.map(d => { const t = trainOn(d); return WD[parseIso(d).getDay()] + ' ' + (t ? DAYS[t].t.toLowerCase() : 'descanso'); }).join(', ') + '. ' : ''; };
 function chContext() {
-  try { const mode = fdMode(), d = fdDone(), M = fdPlan(mode); return chTrocas() + (PAUSA_COMPRAS ? 'Por agora não há compras da semana: sugere só trocas com o que ele tiver em casa. ' : '') + CH_DOCES + `Modo de comida: ${mode}. Refeições já marcadas hoje: ${M.filter(m => d.includes(m.h)).map(m => m.n).join(', ') || 'nenhuma'}. Água hoje: ${litros((S.agua || {})[TODAY])} L (metas: ${AGUA_METAS.map(x => 'até às ' + x.h + 'h ' + x.c + ' garrafa').join(', ')}). Plano de hoje com as trocas dele: ${M.map(m => m.t + ' ' + fdItems(mode, m).map(x => x.n + (x.q ? ' (' + x.q + ')' : '')).join(', ')).join(' | ')}.`; } catch (e) { return chTrocas() + CH_DOCES; }
+  try { const mode = fdMode(), d = fdDone(), M = fdPlan(mode); return chTrocas() + (PAUSA_COMPRAS ? 'Por agora não há compras da semana: ele não tem pão nem iogurtes, por isso segue o plano de hoje que vai aqui e não o do perfil. Tem em casa: ovos, leite, maçãs, whey, creatina, arroz, feijão e carne. ' : '') + CH_DOCES + `Modo de comida: ${mode}. Refeições já marcadas hoje: ${M.filter(m => d.includes(m.h)).map(m => m.n).join(', ') || 'nenhuma'}. Água hoje: ${litros((S.agua || {})[TODAY])} L (metas: ${AGUA_METAS.map(x => 'até às ' + x.h + 'h ' + x.c + ' garrafa').join(', ')}). Plano de hoje com as trocas dele: ${M.map(m => m.t + ' ' + fdItems(mode, m).map(x => x.n + (x.q ? ' (' + x.q + ')' : '')).join(', ')).join(' | ')}.`; } catch (e) { return chTrocas() + CH_DOCES; }
 }
 async function chSend(text, img) {
   text = (text || '').trim(); if ((!text && !img) || chBusy) return;
