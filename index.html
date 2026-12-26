@@ -1789,11 +1789,17 @@ const ro = new ResizeObserver(drawChart); ro.observe(chart);
 const MEALS = [
   { h: 6, n: 'Pequeno-almoço', it: '3 ovos mexidos ou omelete · 2 fatias de pão · batido (300 ml de leite + 1 dose de whey + creatina)' },
   { h: 10, n: 'Lanche da manhã', it: '1 peça de fruta' },
-  { h: 12, n: 'Almoço', it: '400 g de arroz, massa ou batata · 1 concha de feijão · frango, peru ou peixe · salada · 2 colheres de azeite por cima · 1 fruta' },
+  { h: 12, n: 'Almoço', it: '400 g de arroz, massa ou batata · 1 concha de feijão · frango, peru ou peixe · salada · 1 colher de azeite por cima · 1 fruta' },
   { h: 14.5, l: '14h30', n: 'Lanche', it: '1 wrap de atum + ovo mexido' },
   { h: 16.5, l: '16h30', n: 'Lanche da tarde', it: 'O outro wrap de atum + ovo mexido, iogurte proteico e fruta' },
-  { h: 21, n: 'Jantar', it: '450 g de arroz, massa ou batata · 1 concha de feijão · frango, peru ou peixe · salada · 2 colheres de azeite por cima · 1 fruta' }
+  { h: 21, n: 'Jantar', it: '450 g de arroz, massa ou batata · frango, peru ou peixe · salada · 1 colher de azeite por cima · 1 fruta' }
 ];
+/* Ao fim de semana trabalha com a pá o dia todo: gasta mais, por isso come mais nestas refeições (o resto é igual). */
+const isFds = date => [0, 6].includes(parseIso(date).getDay());
+if (isFds(TODAY)) {
+  const fds = { 10: '1 sandes de ovo (2 fatias de pão + 2 ovos mexidos) · 1 peça de fruta', 12: '400 g de arroz, massa ou batata · 1 concha de feijão · frango, peru ou peixe · salada · 2 colheres de azeite por cima · 1 fruta', 21: '450 g de arroz, massa ou batata · 1 concha de feijão · frango, peru ou peixe · salada · 2 colheres de azeite por cima · 1 fruta' };
+  MEALS.forEach(m => { if (fds[m.h]) m.it = fds[m.h]; });
+}
 const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -2199,10 +2205,10 @@ const FD = {
   normal: [
     { h: 6, t: '6h', n: 'Pequeno-almoço', e: '🍳', it: [I('eggs'), I('bread'), SHAKE] },
     { h: 10, t: '10h', n: 'Lanche da manhã', e: '🍎', it: [I('fruit')] },
-    { h: 12, t: '12h', n: 'Almoço', e: '🍛', it: [I('carb', 400), I('leg'), I('prot'), I('veg'), OIL2, I('fruit')] },
+    { h: 12, t: '12h', n: 'Almoço', e: '🍛', it: [I('carb', 400), I('leg'), I('prot'), I('veg'), OIL, I('fruit')] },
     { h: 14.5, t: '14h30', n: 'Lanche', e: '🌯', op: [['Wrap', [WRAP, I('fill')]], ['Caixa', [I('carb', 150), I('box')]]] },
     { h: 16.5, t: '16h30', n: 'Lanche da tarde', e: '🥪', op: [['Wrap', [WRAP, I('fill'), I('yog'), I('fruit')]], ['Caixa', [F('O resto da caixa', '📦', ''), I('yog')]]] },
-    { h: 21, t: '21h', n: 'Jantar', e: '🍽️', it: [I('carb', 450), I('leg'), I('prot'), I('veg'), OIL2, I('fruit')] }
+    { h: 21, t: '21h', n: 'Jantar', e: '🍽️', it: [I('carb', 450), I('prot'), I('veg'), OIL, I('fruit')] }
   ],
   aparelho: [
     { h: 6, t: '6h', n: 'Pequeno-almoço', e: '🍳', it: [I('eggsS'), I('breadS'), SHAKE] },
@@ -2213,6 +2219,12 @@ const FD = {
     { h: 21, t: '21h', n: 'Jantar', e: '🍲', it: [I('carbS', 450), I('protS'), I('vegS'), OIL, I('fruitS')] }
   ]
 };
+/* Plano normal ao sábado e ao domingo. O i fixa o número da troca, para a escolha dele (ex.: peru em vez de frango) valer a semana toda. */
+const IX = (it, i) => Object.assign({}, it, { i });
+FD.normalFds = FD.normal.map(m => m.h === 10 ? Object.assign({}, m, { e: '🥪', it: [F('Sandes de ovo', '🥪', '2 fatias de pão + 2 ovos mexidos', [['pd-pao', 2], ['pd-ovos', 2]]), IX(I('fruit'), 0)] })
+  : m.h === 12 ? Object.assign({}, m, { it: m.it.map(x => x === OIL ? OIL2 : x) })
+  : m.h === 21 ? Object.assign({}, m, { it: [IX(I('carb', 450), 0), IX(I('leg'), 9), IX(I('prot'), 1), IX(I('veg'), 2), OIL2, IX(I('fruit'), 4)] }) : m);
+const fdPlan = mode => mode === 'normal' && isFds(TODAY) ? FD.normalFds : FD[mode];
 const FD_AVOID = {
   normal: 'bolachas, chocolate, batatas fritas, sumos, refrigerantes, comer do pacote, saltar refeições.',
   aparelho: 'pastilha elástica, gomas, caramelos, pipocas, frutos secos, batatas fritas, tostas, carne rija e gelo. Podem soltar ou partir o aparelho.'
@@ -2247,7 +2259,7 @@ function fdItems(mode, m) {
   const oi = fdOptI(mode, m), list = m.op ? m.op[oi][1] : m.it;
   return list.map((it, i) => {
     if (!it.g) return it;
-    const key = mode + '|' + m.h + '|' + (m.op ? oi : 0) + '|' + i, G = FDG[it.g];
+    const key = mode + '|' + m.h + '|' + (m.op ? oi : 0) + '|' + (it.i ?? i), G = FDG[it.g];
     let k = +fdTr()[key] || 0; if (k >= G.length) k = 0;
     const [n, e, q, c] = G[k];
     return { n, e, q: q === 'g' ? it.b + ' g' : q, c, key, g: it.g, b: it.b, k };
@@ -2266,10 +2278,11 @@ var FD_PACK = { 'pd-wraps': 8, 'pd-peras': 6, 'pd-tang': 7, 'pd-melao': 10, 'pd-
 function fdSyncNeed() {
   try {
     const mode = fdMode(), tot = {};
-    FD[mode].forEach(m => fdItems(mode, m).forEach(it => (it.c || []).forEach(([id, q]) => { tot[id] = (tot[id] || 0) + q; })));
+    const soma = (M, dias) => M.forEach(m => fdItems(mode, m).forEach(it => (it.c || []).forEach(([id, q]) => { tot[id] = (tot[id] || 0) + q * dias; })));
+    soma(FD[mode], 5); soma(mode === 'normal' ? FD.normalFds : FD[mode], 2);
     Object.keys(NEED).forEach(id => {
       if (id === 'ct-saq') return;
-      const w = (tot[id] || 0) * 7;
+      const w = tot[id] || 0;
       NEED[id].n = id === 'pd-pao' ? Math.ceil(w / 20 - 1e-9) : id === 'pd-leite' ? Math.round(w * 10) / 10 : Math.ceil(w - 1e-9);
     });
   } catch (e) {}
@@ -2286,7 +2299,7 @@ function fdMealCard(mode, m, hr, done, cls) {
 }
 function renderFood() {
   const box = $('#food'); if (!box) return;
-  const mode = fdMode(), M = FD[mode], done = fdDone(), now = new Date(), hr = now.getHours() + now.getMinutes() / 60;
+  const mode = fdMode(), M = fdPlan(mode), done = fdDone(), now = new Date(), hr = now.getHours() + now.getMinutes() / 60;
   const nd = M.filter(m => done.includes(m.h)).length, st = fdStreak();
   const next = M.find(m => !done.includes(m.h) && hr <= m.h + 1.5);
   let h = `<div class="fd-head"><div><h2>Comida</h2><div class="fd-sum">${nd} de ${M.length} refeições${st ? ` · <b>🔥 ${st} ${st === 1 ? 'dia' : 'dias'} seguidos</b>` : ''}</div></div>
@@ -2329,7 +2342,7 @@ $('#food') && $('#food').addEventListener('click', ev => {
   const sw = ev.target.closest('[data-sw]');
   if (sw) { fdSheet = { key: sw.dataset.sw, g: sw.dataset.g, b: sw.dataset.b }; renderFood(); return; }
   const op = ev.target.closest('.fd-op button');
-  if (op) { const m = FD[fdMode()].find(x => x.h === +op.parentElement.dataset.h); fdSetTr(fdMode() + '|op|' + m.h, +op.dataset.i); renderFood(); fdRefresh(); return; }
+  if (op) { const m = fdPlan(fdMode()).find(x => x.h === +op.parentElement.dataset.h); fdSetTr(fdMode() + '|op|' + m.h, +op.dataset.i); renderFood(); fdRefresh(); return; }
   const eat = ev.target.closest('[data-eat]');
   if (eat) { fdEat(+eat.dataset.eat); fdOpen = null; renderFood(); try { renderHx(); } catch (e) {} return; }
   if (fdOpen !== null && ((ev.target.closest('[data-close]') && !ev.target.closest('.fd-sheet')) || ev.target.closest('.fd-x'))) { fdOpen = null; renderFood(); return; }
@@ -2355,7 +2368,7 @@ function hxRing(v, max, col) { const C = 2 * Math.PI * 20, o = C * (1 - Math.max
 function renderHx() {
   const box = $('#hx'); if (!box) return;
   let mode, M, done, nd = 0, next = null, hr;
-  try { mode = fdMode(); M = FD[mode]; done = fdDone(); const now = new Date(); hr = now.getHours() + now.getMinutes() / 60; nd = M.filter(m => done.includes(m.h)).length; next = M.find(m => !done.includes(m.h) && hr <= m.h + 1.5); } catch (e) { return; }
+  try { mode = fdMode(); M = fdPlan(mode); done = fdDone(); const now = new Date(); hr = now.getHours() + now.getMinutes() / 60; nd = M.filter(m => done.includes(m.h)).length; next = M.find(m => !done.includes(m.h) && hr <= m.h + 1.5); } catch (e) { return; }
   const b = Number((S.agua || {})[TODAY]) || 0, litros = Math.round(b * 15) / 10;
   const wd = new Date().getDay(), tr = HX_TREINO[wd];
   let h = '';
@@ -2520,7 +2533,7 @@ const CH_DOCES = 'REGRA DOS DOCES (a mais recente, vale mais do que o perfil): o
 // só nas semanas com treinos trocados: diz ao Tiago o que é cada dia, para não responder com a semana normal
 const chTrocas = () => { if (PAUSA_TREINOS) return 'O Vitor está em pausa dos treinos por uns tempos: não há treino marcado nem página de treinos na app. Não lhe digas que hoje há treino. '; const ds = weekDays(); if (emCasa(TODAY)) { const h = trainOn(TODAY); return 'O Vitor não está a ir ao ginásio por uns tempos: treina em casa, só com uma mochila, um saco e garrafas de água de 1,5 L. Não lhe fales de máquinas. Esta semana: ' + ds.filter(emCasa).map(d => { const t = trainOn(d); return WD[parseIso(d).getDay()] + ' ' + (t ? DAYS[t].t.toLowerCase() : 'descanso'); }).join(', ') + '. ' + (h ? 'Treino de hoje: ' + DAYS[h].ex.map(e => e[0] + ' ' + e[3]).join(', ') + '. ' : ''); } return ds.some(d => d in TROCAS) ? 'Esta semana os treinos mudaram de dia: ' + ds.map(d => { const t = trainOn(d); return WD[parseIso(d).getDay()] + ' ' + (t ? DAYS[t].t.toLowerCase() : 'descanso'); }).join(', ') + '. ' : ''; };
 function chContext() {
-  try { const mode = fdMode(), d = fdDone(), M = FD[mode]; return chTrocas() + CH_DOCES + `Modo de comida: ${mode}. Refeições já marcadas hoje: ${M.filter(m => d.includes(m.h)).map(m => m.n).join(', ') || 'nenhuma'}. Água hoje: ${Math.round((Number((S.agua || {})[TODAY]) || 0) * 15) / 10} L. Plano de hoje com as trocas dele: ${M.map(m => m.t + ' ' + fdItems(mode, m).map(x => x.n + (x.q ? ' (' + x.q + ')' : '')).join(', ')).join(' | ')}.`; } catch (e) { return chTrocas() + CH_DOCES; }
+  try { const mode = fdMode(), d = fdDone(), M = fdPlan(mode); return chTrocas() + CH_DOCES + `Modo de comida: ${mode}. Refeições já marcadas hoje: ${M.filter(m => d.includes(m.h)).map(m => m.n).join(', ') || 'nenhuma'}. Água hoje: ${Math.round((Number((S.agua || {})[TODAY]) || 0) * 15) / 10} L. Plano de hoje com as trocas dele: ${M.map(m => m.t + ' ' + fdItems(mode, m).map(x => x.n + (x.q ? ' (' + x.q + ')' : '')).join(', ')).join(' | ')}.`; } catch (e) { return chTrocas() + CH_DOCES; }
 }
 async function chSend(text, img) {
   text = (text || '').trim(); if ((!text && !img) || chBusy) return;
