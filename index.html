@@ -1265,12 +1265,14 @@ function redrawSafe() {
 const PAUSA_TREINOS = false;
 document.body.classList.toggle('pausa', PAUSA_TREINOS);
 /* Doces e "Ler produto" escondidos a pedido da Rafaela (24/12/2026), até ela avisar. Para voltar a mostrar: SEM_DOCES = false. */
+const PAUSA_COMPRAS = true;
 const SEM_DOCES = true;
 document.body.classList.toggle('semdoces', SEM_DOCES);
 const viewOk = h => VIEWS.includes(h) && !(h === 'compras' && !isShopDay()) && !(h === 'treino' && PAUSA_TREINOS) && !(h === 'doces' && SEM_DOCES);
 const VIEWS = ['hoje', 'comida', 'doces', 'treino', 'compras', 'peso'];
 /* Compras só aparecem ao domingo, das 00:00 à meia-noite (hora de Portugal) */
-function isShopDay() { try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', weekday: 'short' }).format(new Date()) === 'Sun'; } catch (e) { return new Date().getDay() === 0; } }
+/* Compras escondidas a pedido da Rafaela (26/12/2026), até ela avisar: sem lista nem avisos. Para voltar a mostrar: PAUSA_COMPRAS = false (e também na função aviso-sabado). */
+function isShopDay() { if (PAUSA_COMPRAS) return false; try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', weekday: 'short' }).format(new Date()) === 'Sun'; } catch (e) { return new Date().getDay() === 0; } }
 function applyShopDay() {
   const on = isShopDay();
   document.body.classList.toggle('noshop', !on);
@@ -2207,6 +2209,7 @@ try { renderQuest(); renderHoje(); } catch (e) {}
 
 /* ---------- compras ao domingo: destaque no Hoje ---------- */
 function comprasBanner() {
+  if (PAUSA_COMPRAS) return '';
   try {
     const wd = parseIso(TODAY).getDay();
     const strip = (t, sub, btn) => '<div class="shopstrip"><span class="si">🛒</span><span class="st"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (btn ? '<a href="#compras">' + btn + '</a>' : '') + '</div>';
@@ -2588,7 +2591,7 @@ const CH_DOCES = 'REGRA DOS DOCES (a mais recente, vale mais do que o perfil): o
 // só nas semanas com treinos trocados: diz ao Tiago o que é cada dia, para não responder com a semana normal
 const chTrocas = () => { if (PAUSA_TREINOS) return 'O Vitor está em pausa dos treinos por uns tempos: não há treino marcado nem página de treinos na app. Não lhe digas que hoje há treino. '; const ds = weekDays(); if (emCasa(TODAY)) { const h = trainOn(TODAY); return 'O Vitor não está a ir ao ginásio por uns tempos: treina em casa, só com uma mochila, um saco e garrafas de água de 1,5 L. Não lhe fales de máquinas. Esta semana: ' + ds.filter(emCasa).map(d => { const t = trainOn(d); return WD[parseIso(d).getDay()] + ' ' + (t ? DAYS[t].t.toLowerCase() : 'descanso'); }).join(', ') + '. ' + (h ? 'Treino de hoje: ' + DAYS[h].ex.map(e => e[0] + ' ' + e[3]).join(', ') + '. ' : ''); } return ds.some(d => d in TROCAS) ? 'Esta semana os treinos mudaram de dia: ' + ds.map(d => { const t = trainOn(d); return WD[parseIso(d).getDay()] + ' ' + (t ? DAYS[t].t.toLowerCase() : 'descanso'); }).join(', ') + '. ' : ''; };
 function chContext() {
-  try { const mode = fdMode(), d = fdDone(), M = fdPlan(mode); return chTrocas() + CH_DOCES + `Modo de comida: ${mode}. Refeições já marcadas hoje: ${M.filter(m => d.includes(m.h)).map(m => m.n).join(', ') || 'nenhuma'}. Água hoje: ${litros((S.agua || {})[TODAY])} L (metas: ${AGUA_METAS.map(x => 'até às ' + x.h + 'h ' + x.c + ' garrafa').join(', ')}). Plano de hoje com as trocas dele: ${M.map(m => m.t + ' ' + fdItems(mode, m).map(x => x.n + (x.q ? ' (' + x.q + ')' : '')).join(', ')).join(' | ')}.`; } catch (e) { return chTrocas() + CH_DOCES; }
+  try { const mode = fdMode(), d = fdDone(), M = fdPlan(mode); return chTrocas() + (PAUSA_COMPRAS ? 'Por agora não há compras da semana: sugere só trocas com o que ele tiver em casa. ' : '') + CH_DOCES + `Modo de comida: ${mode}. Refeições já marcadas hoje: ${M.filter(m => d.includes(m.h)).map(m => m.n).join(', ') || 'nenhuma'}. Água hoje: ${litros((S.agua || {})[TODAY])} L (metas: ${AGUA_METAS.map(x => 'até às ' + x.h + 'h ' + x.c + ' garrafa').join(', ')}). Plano de hoje com as trocas dele: ${M.map(m => m.t + ' ' + fdItems(mode, m).map(x => x.n + (x.q ? ' (' + x.q + ')' : '')).join(', ')).join(' | ')}.`; } catch (e) { return chTrocas() + CH_DOCES; }
 }
 async function chSend(text, img) {
   text = (text || '').trim(); if ((!text && !img) || chBusy) return;
