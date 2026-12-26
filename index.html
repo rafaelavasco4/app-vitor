@@ -1838,7 +1838,7 @@ if (isFds(TODAY)) MEALS.splice(0, MEALS.length,
    Contas de 27/12 a 5/1: 12 fatias de pão (pequeno-almoço, 6 dias), 12 wraps, 8 latas de atum e 1 iogurte proteico. O pão primeiro, porque se estraga antes.
    Cada dia: [pequeno-almoço, lanche]. Depois de 5/1 segue CASA_SEM (já sem pão, wraps nem atum). O mesmo em FD, mais abaixo, e na função aviso-sabado. */
 const CASA_DIAS = {
-  '2026-12-27': ['pao', 'massaAtum'], '2026-12-28': ['pao', 'wraps'], '2026-12-29': ['pao', 'batata'], '2026-12-30': ['pao', 'wraps'], '2026-12-31': ['pao', 'omelete'], '2027-01-01': ['pao', 'wraps'],
+  '2026-12-27': ['pao', 'massaAtum'], '2026-12-28': ['pao', 'wrapsIog'], '2026-12-29': ['pao', 'batata'], '2026-12-30': ['pao', 'wraps'], '2026-12-31': ['pao', 'omelete'], '2027-01-01': ['pao', 'wraps'],
   '2027-01-02': ['wrap', 'wrapsAtum'], '2027-01-03': ['wrap', 'omeleteFds'], '2027-01-04': ['wrap', 'massa'], '2027-01-05': ['wrap', 'batata']
 };
 const CASA_SEM = ['omeleteFds', 'massa', 'omelete', 'massa', 'omelete', 'massa', 'massaFds'].map(l => ['maca', l]); // 0 = domingo
@@ -1847,9 +1847,9 @@ const casaPeq = date => `${isFds(date) ? 4 : 3} ovos mexidos ou omelete · ${{ p
 if (PAUSA_COMPRAS) {
   const at = (h, it) => { const m = MEALS.find(x => x.h === h); if (m && it) m.it = it; }, l = casaDia(TODAY)[1], bat = ' · batido (300 ml de leite + 1 dose de whey) · 1 fruta';
   at(6, casaPeq(TODAY));
-  at(14.5, { wraps: '1 wrap com 2 ovos mexidos', omelete: 'Metade da omelete de batata', batata: 'Metade da caixa: batata cozida com atum', massa: 'Metade da caixa: massa com a carne que sobrou do jantar' }[l]);
-  at(16.5, { wraps: '1 wrap com a carne que sobrou do jantar', omelete: 'O resto da omelete', batata: 'O resto da caixa', massa: 'O resto da caixa' }[l] + ' · 1 fruta');
-  at(18.5, { massaAtum: '250 g de massa com 2 latas de atum · iogurte proteico · 1 fruta', wrapsAtum: '2 wraps, cada um com 1 lata de atum e 1 ovo mexido' + bat, omeleteFds: 'Omelete de batata inteira' + bat, massaFds: '250 g de massa com a carne que sobrou do jantar' + bat }[l]);
+  at(14.5, { wraps: '1 wrap com 2 ovos mexidos', wrapsIog: '1 wrap com 2 ovos mexidos', omelete: 'Metade da omelete de batata', batata: 'Metade da caixa: batata cozida com atum', massa: 'Metade da caixa: massa com a carne que sobrou do jantar' }[l]);
+  at(16.5, { wraps: '1 wrap com a carne que sobrou do jantar', wrapsIog: '1 wrap com a carne que sobrou do jantar · iogurte proteico', omelete: 'O resto da omelete', batata: 'O resto da caixa', massa: 'O resto da caixa' }[l] + ' · 1 fruta');
+  at(18.5, { massaAtum: '300 g de massa com 2 latas de atum · 1 fruta', wrapsAtum: '2 wraps, cada um com 1 lata de atum e 1 ovo mexido' + bat, omeleteFds: 'Omelete de batata inteira' + bat, massaFds: '250 g de massa com a carne que sobrou do jantar' + bat }[l]);
 }
 const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -2312,10 +2312,11 @@ function casaRefeicoes(date) {
   M[0].it = [ovos(fds ? 4 : 3), p === 'pao' ? PAO2 : p === 'wrap' ? WRAP : FRU, SHAKE5].concat(fds && p !== 'maca' ? [FRU] : []);
   const L = {
     wraps: [[WRAP, ovos(2)], [WRAP, F('Carne que sobrou do jantar', '🥩', 'recheio'), FRU]],
+    wrapsIog: [[WRAP, ovos(2)], [WRAP, F('Carne que sobrou do jantar', '🥩', 'recheio'), F('Iogurte proteico', '🥛', '1', [['ct-iog', 1]]), FRU]],
     omelete: [[OME, META], [F('O resto da omelete', '🍳', ''), FRU]],
     batata: [[F('Batata cozida', '🥔', '300 g'), atum(2), OL1, META], [RESTO, FRU]],
     massa: [[massa(300), SOBRA, META], [RESTO, FRU]],
-    massaAtum: [[massa(250), atum(2), OL1, F('Iogurte proteico', '🥛', '1', [['ct-iog', 1]]), FRU]],
+    massaAtum: [[massa(300), atum(2), OL1, FRU]],
     wrapsAtum: [[F('Wraps', '🌯', '2', [['pd-wraps', 2]]), F('Atum', '🥫', '1 lata em cada wrap', [['pd-atum', 2]]), F('Ovos mexidos', '🍳', '1 em cada wrap', [['pd-ovos', 2]]), XSHAKE, FRU]],
     omeleteFds: [[OME, XSHAKE, FRU]],
     massaFds: [[massa(250), SOBRA, XSHAKE, FRU]]
