@@ -1122,11 +1122,11 @@ const DAYS = {
     ['Curl de bíceps no cabo', 'rosca direta na polia', 'zqklqTcOsbo', '2 × 10–15', '1 min', 60, 'Sem balanço', 35],
     ['Tríceps com corda', 'tríceps corda', '7le1JRUUagM', '2 × 10–15', '1 min', 60, 'Braço parado e colado ao corpo; só o antebraço mexe', 30]]}
 };
-/* Treinos em casa (desde 26/12/2026, até a Rafaela dizer que ele volta ao ginásio): só mochila, saco e garrafas de 1,5 L.
+/* Treinos em casa (só a 26/12/2026; acabaram nesse dia a pedido da Rafaela): só mochila, saco e garrafas de 1,5 L.
    Mesma semana do ginásio (seg, ter, qui, sex), com chaves próprias (cseg, cter, cqui, csex): os registos do ginásio não se misturam nem se apagam.
-   Para voltar ao ginásio: EM_CASA.ate = último dia em casa ('AAAA-MM-DD'). NÃO apagar os planos de casa: são precisos para mostrar os treinos feitos.
+   Para voltar ao ginásio: PAUSA_TREINOS = false. NÃO apagar os planos de casa: são precisos para mostrar os treinos feitos.
    Peso 0 = só o peso do corpo. 10.º campo: { eq: o que pôr na mochila ou no saco, un: 'cada braço' | 'cada perna' }. */
-const EM_CASA = { de: '2026-12-26', ate: null };
+const EM_CASA = { de: '2026-12-26', ate: '2026-12-26' };
 const emCasa = date => date >= EM_CASA.de && (!EM_CASA.ate || date <= EM_CASA.ate);
 const MOCH = '6 garrafas na mochila';
 const CASA = {
@@ -1262,7 +1262,7 @@ function redrawSafe() {
 /* ---------- navegação ---------- */
 /* Pausa nos treinos (desde 24/12/2026): esconde o cartão de treino do Hoje e o separador Treino. Os registos ficam guardados.
    Para voltar a mostrar tudo: PAUSA_TREINOS = false. */
-const PAUSA_TREINOS = false;
+const PAUSA_TREINOS = true;
 document.body.classList.toggle('pausa', PAUSA_TREINOS);
 /* Doces e "Ler produto" escondidos a pedido da Rafaela (24/12/2026), até ela avisar. Para voltar a mostrar: SEM_DOCES = false. */
 const PAUSA_COMPRAS = true;
