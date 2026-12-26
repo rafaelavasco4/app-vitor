@@ -787,6 +787,24 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 #v-hoje.wk .wcard .bopt .ck{top:10px;right:10px;transform:none;width:22px;height:22px;line-height:22px}
 #v-hoje.wk .wcard #aguaTxt.party{font-size:15px}
 #v-hoje.wk #hxActs .hx-a{border-radius:18px}
+/* meta e combinado */
+.mt{padding:12px 16px!important;border-radius:20px!important;margin-bottom:10px}
+.mt summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer}
+.mt summary::-webkit-details-marker{display:none}
+.mt-t,.mt-f{display:flex;flex-direction:column;line-height:1.15}
+.mt-t{flex:1;min-width:0}.mt-f{align-items:flex-end}
+.mt small{font-size:13.5px;opacity:.8}
+.mt-t b{font:700 30px/1.1 'Barlow Condensed',sans-serif}
+.mt-f b{font-size:15.5px}
+.mt-bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+.mt-bar i{display:block;height:100%;border-radius:8px;background:#3DBE6C}
+.mt ul{list-style:none;margin:10px 0 0;padding:0}
+.mt li{display:flex;gap:12px;align-items:flex-start;padding:7px 0}
+.mt li span{font-size:20px;line-height:1.2;flex:none}
+.mt li div{display:flex;flex-direction:column;line-height:1.3}
+.mt li b{font-size:16px}
+.mt p{margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:light-dark(#FFF1D6,#3A2E12);color:light-dark(#5A4300,#FFE0A0);font-weight:600;font-size:15px;line-height:1.35}
+.mt-ok{width:100%;border:0;border-radius:14px;background:#2F7A4C;color:#fff;font-family:inherit;font-weight:700;font-size:16px;padding:14px;cursor:pointer}
 /* água por horas */
 #v-hoje .wcard .bottles.x4{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 #v-hoje .wcard .x4 .bopt{flex-direction:column;justify-content:flex-start;gap:2px;padding:10px 2px 8px;border-radius:14px;min-height:0}
@@ -851,6 +869,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 <!-- HOJE -->
 <section class="view" id="v-hoje">
   <div id="hojeBanner"></div>
+  <div id="metaCard"></div>
   <div id="hojeTreino"></div>
   <div id="hx"></div>
   <div class="card wcard">
@@ -1264,14 +1283,14 @@ function redrawSafe() {
    Para voltar a mostrar tudo: PAUSA_TREINOS = false. */
 const PAUSA_TREINOS = false;
 document.body.classList.toggle('pausa', PAUSA_TREINOS);
-/* Doces e "Ler produto" escondidos a pedido da Rafaela (24/12/2026), até ela avisar. Para voltar a mostrar: SEM_DOCES = false. */
+/* Compras escondidas a pedido da Rafaela (26/12/2026), até ela avisar: sem lista nem avisos. Para voltar a mostrar: PAUSA_COMPRAS = false (e também na função aviso-sabado). */
 const PAUSA_COMPRAS = true;
+/* Doces e "Ler produto" escondidos a pedido da Rafaela (24/12/2026), até ela avisar. Para voltar a mostrar: SEM_DOCES = false. */
 const SEM_DOCES = true;
 document.body.classList.toggle('semdoces', SEM_DOCES);
 const viewOk = h => VIEWS.includes(h) && !(h === 'compras' && !isShopDay()) && !(h === 'treino' && PAUSA_TREINOS) && !(h === 'doces' && SEM_DOCES);
 const VIEWS = ['hoje', 'comida', 'doces', 'treino', 'compras', 'peso'];
 /* Compras só aparecem ao domingo, das 00:00 à meia-noite (hora de Portugal) */
-/* Compras escondidas a pedido da Rafaela (26/12/2026), até ela avisar: sem lista nem avisos. Para voltar a mostrar: PAUSA_COMPRAS = false (e também na função aviso-sabado). */
 function isShopDay() { if (PAUSA_COMPRAS) return false; try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', weekday: 'short' }).format(new Date()) === 'Sun'; } catch (e) { return new Date().getDay() === 0; } }
 function applyShopDay() {
   const on = isShopDay();
@@ -1644,8 +1663,33 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && pg
 /* Ciclos de 4 semanas: cada um acaba num sábado, com pesagem e as 4 fotos. */
 const CYCLES = [
   { n: 1, start: '2026-11-14', end: '2026-12-12', min: 70, meta: 71 },
-  { n: 2, start: '2026-12-13', end: '2027-01-09', min: 72, meta: 72.5 }
+  { n: 2, start: '2026-12-13', end: '2027-01-09', min: 71.3, meta: 71.5 }
 ];
+/* Meta combinada com a Rafaela (26/12/2026). O cartão aparece no Hoje até ao dia da meta. */
+const META = { de: '2026-12-26', ate: '2027-01-30', ini: 70.7, kg: 72 };
+const COMBINADO = [
+  ['🍚', 'Come tudo o que está no plano', 'Tem mais arroz e lanches diferentes.'],
+  ['✅', 'Marca só o que comeste mesmo', 'Se falhaste, deixa por marcar.'],
+  ['💧', 'Bebe os 3 L de água', 'É obrigatório, todos os dias.'],
+  ['😴', 'Tenta tirar o domingo para descansar', 'O músculo cresce quando descansas.'],
+  ['💬', 'Avisa a Rafaela se mudares de horário', 'Ela muda o plano contigo.']
+];
+function renderMeta() {
+  const box = $('#metaCard'); if (!box) return;
+  if (TODAY < META.de || TODAY > META.ate) { box.innerHTML = ''; return; }
+  const ps = pesos(), last = ps.length ? ps[ps.length - 1].kg : META.ini, falta = Math.round((META.kg - last) * 100) / 100, dias = Math.round((parseIso(META.ate) - parseIso(TODAY)) / 864e5);
+  let lido = false; try { lido = localStorage.getItem('vitor-meta-lida') === META.ate; } catch (e) {}
+  box.innerHTML = `<details class="card mt"${lido ? '' : ' open'}><summary><span class="mt-t"><small>🎯 Meta até ${parseIso(META.ate).getDate()} de janeiro</small><b>${kgs(META.kg)} kg</b></span><span class="mt-f"><b>${falta > 0 ? 'Faltam ' + kgs(falta) + ' kg' : 'Conseguiste 🎉'}</b><small>${dias > 1 ? dias + ' dias' : dias === 1 ? 'É amanhã' : 'É hoje'}</small></span></summary>
+    <div class="mt-bar"><i style="width:${Math.max(3, Math.min(100, (last - META.ini) / (META.kg - META.ini) * 100))}%"></i></div>
+    <ul>${COMBINADO.map(([e, t, d]) => `<li><span>${e}</span><div><b>${t}</b><small>${d}</small></div></li>`).join('')}</ul>
+    ${falta > 0 ? '<p>Se não chegarmos lá, vemos outro personal trainer.</p>' : ''}
+    <button type="button" class="mt-ok">Percebi</button></details>`;
+}
+document.addEventListener('click', ev => {
+  if (!ev.target.closest('.mt-ok')) return;
+  try { localStorage.setItem('vitor-meta-lida', META.ate); } catch (e) {}
+  renderMeta(); window.scrollTo(0, 0);
+});
 function cycleOf(s) {
   for (const c of CYCLES) if (s >= c.start && s <= c.end) return c;
   const L = CYCLES[CYCLES.length - 1]; if (s < L.end) return null;
@@ -1880,6 +1924,7 @@ function renderHoje() {
       : `<div class="banner hb"><span class="hb-t"><b>${isPhotoDay(TODAY) ? 'Último dia do mês: pesagem e fotos' : 'Hoje é dia de te pesares'}</b><small>De manhã, em jejum, depois de ires à casa de banho.${isPhotoDay(TODAY) ? ' ' + fotos : ''}</small></span><a href="#peso">Apontar</a></div>`;
   }
   $('#hojeBanner').innerHTML = ban + comprasBanner();
+  renderMeta();
   if (d) {
     const k = sessKey(w.k), tot = totalSets(dk), done = Math.min(doneSets(k), tot);
     $('#hojeTreino').innerHTML = `<div class="card today tc" style="--dc:${d.c}"><div class="tc-top"><div class="tc-tx"><div class="k">Treino de hoje${d.casa ? ' em casa' : ''} · ${d.ex.length} exercícios · ${tot} séries</div><h3>${esc(d.t)}</h3></div>
