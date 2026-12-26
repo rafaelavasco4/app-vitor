@@ -1794,12 +1794,13 @@ const MEALS = [
   { h: 16.5, l: '16h30', n: 'Lanche da tarde', it: 'O outro wrap de atum + ovo mexido, iogurte proteico e fruta' },
   { h: 21, n: 'Jantar', it: '450 g de arroz, massa ou batata · frango, peru ou peixe · salada · 1 colher de azeite por cima · 1 fruta' }
 ];
-/* Ao fim de semana trabalha com a pá o dia todo: gasta mais, por isso come mais nestas refeições (o resto é igual). */
+/* Ao fim de semana trabalha com a pá o dia todo e só consegue comer em 4 alturas: antes de sair, no restaurante, ao chegar a casa e ao jantar. */
 const isFds = date => [0, 6].includes(parseIso(date).getDay());
-if (isFds(TODAY)) {
-  const fds = { 10: '1 sandes de ovo (2 fatias de pão + 2 ovos mexidos) · 1 peça de fruta', 12: '400 g de arroz, massa ou batata · 1 concha de feijão · frango, peru ou peixe · salada · 2 colheres de azeite por cima · 1 fruta', 21: '450 g de arroz, massa ou batata · 1 concha de feijão · frango, peru ou peixe · salada · 2 colheres de azeite por cima · 1 fruta' };
-  MEALS.forEach(m => { if (fds[m.h]) m.it = fds[m.h]; });
-}
+if (isFds(TODAY)) MEALS.splice(0, MEALS.length,
+  { h: 6, n: 'Pequeno-almoço', it: '3 ovos mexidos ou omelete · 2 fatias de pão · 1 sandes extra com 1 ovo · batido (300 ml de leite + 1 dose de whey + creatina)' },
+  { h: 12, n: 'Almoço no restaurante', it: 'Arroz a dobrar · feijão, se houver · frango, peru ou peixe · salada · 2 colheres de azeite por cima · 1 fruta' },
+  { h: 18.5, l: '18h30', n: 'Ao chegar a casa', it: '2 wraps de atum + ovo mexido · iogurte proteico · 1 fruta' },
+  { h: 21, n: 'Jantar', it: '450 g de arroz, massa ou batata · 1 concha de feijão · frango, peru ou peixe · salada · 2 colheres de azeite por cima · 1 fruta' });
 const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -2219,11 +2220,14 @@ const FD = {
     { h: 21, t: '21h', n: 'Jantar', e: '🍲', it: [I('carbS', 450), I('protS'), I('vegS'), OIL, I('fruitS')] }
   ]
 };
-/* Plano normal ao sábado e ao domingo. O i fixa o número da troca, para a escolha dele (ex.: peru em vez de frango) valer a semana toda. */
+/* Plano normal ao sábado e ao domingo: 4 refeições. O i fixa o número da troca, para a escolha dele (ex.: peru em vez de frango) valer a semana toda; x = quantas vezes leva esse recheio. */
 const IX = (it, i) => Object.assign({}, it, { i });
-FD.normalFds = FD.normal.map(m => m.h === 10 ? Object.assign({}, m, { e: '🥪', it: [F('Sandes de ovo', '🥪', '2 fatias de pão + 2 ovos mexidos', [['pd-pao', 2], ['pd-ovos', 2]]), IX(I('fruit'), 0)] })
-  : m.h === 12 ? Object.assign({}, m, { it: m.it.map(x => x === OIL ? OIL2 : x) })
-  : m.h === 21 ? Object.assign({}, m, { it: [IX(I('carb', 450), 0), IX(I('leg'), 9), IX(I('prot'), 1), IX(I('veg'), 2), OIL2, IX(I('fruit'), 4)] }) : m);
+FD.normalFds = [
+  { h: 6, t: '6h', n: 'Pequeno-almoço', e: '🍳', it: [I('eggs'), I('bread'), SHAKE, F('Sandes extra', '🥪', '2 fatias de pão + 1 ovo', [['pd-pao', 2], ['pd-ovos', 1]])] },
+  { h: 12, t: '12h', n: 'Almoço no restaurante', e: '🍛', it: [F('Arroz', '🍚', 'a dobrar'), F('Feijão', '🫘', 'se houver'), IX(I('prot'), 2), IX(I('veg'), 3), OIL2, IX(I('fruit'), 5)] },
+  { h: 18.5, t: '18h30', n: 'Ao chegar a casa', e: '🌯', it: [F('Wraps', '🌯', '2', [['pd-wraps', 2]]), Object.assign(I('fill'), { x: 2 }), I('yog'), I('fruit')] },
+  { h: 21, t: '21h', n: 'Jantar', e: '🍽️', it: [IX(I('carb', 450), 0), IX(I('leg'), 9), IX(I('prot'), 1), IX(I('veg'), 2), OIL2, IX(I('fruit'), 4)] }
+];
 const fdPlan = mode => mode === 'normal' && isFds(TODAY) ? FD.normalFds : FD[mode];
 const FD_AVOID = {
   normal: 'bolachas, chocolate, batatas fritas, sumos, refrigerantes, comer do pacote, saltar refeições.',
@@ -2249,7 +2253,7 @@ const fdDay = () => Math.floor((parseIso(TODAY) - parseIso(FD_START)) / 864e5) +
 const fdMode = () => { const v = fdR().modo; if (v && typeof v === 'object' && (v.m === 'normal' || v.m === 'aparelho') && !(String(v.d) < FD_START && TODAY >= FD_START)) return v.m; const d = fdDay(); return d >= 1 && d <= FD_DAYS ? 'aparelho' : 'normal'; };
 const fdOptI = (mode, m) => { const v = +fdTr()[mode + '|op|' + m.h] || 0; return m.op && v < m.op.length ? v : 0; };
 function fdStreak() {
-  const R = fdR(); let n = 0; const full = d => Array.isArray(R[d]) && R[d].length >= 6;
+  const R = fdR(); let n = 0; const full = d => Array.isArray(R[d]) && R[d].length >= (d >= '2026-12-26' && isFds(d) ? 4 : 6);
   if (full(TODAY)) n++;
   const x = parseIso(TODAY); for (let i = 0; i < 60; i++) { x.setDate(x.getDate() - 1); if (full(iso(x))) n++; else break; }
   return n;
@@ -2262,7 +2266,7 @@ function fdItems(mode, m) {
     const key = mode + '|' + m.h + '|' + (m.op ? oi : 0) + '|' + (it.i ?? i), G = FDG[it.g];
     let k = +fdTr()[key] || 0; if (k >= G.length) k = 0;
     const [n, e, q, c] = G[k];
-    return { n, e, q: q === 'g' ? it.b + ' g' : q, c, key, g: it.g, b: it.b, k };
+    return { n, e, q: q === 'g' ? it.b + ' g' : it.x ? q + ' em cada wrap' : q, c: it.x && c ? c.map(([id, v]) => [id, v * it.x]) : c, key, g: it.g, b: it.b, k };
   });
 }
 const fdRow = it => `<li><span class="fd-ic">${fdImg(it.n, it.e, 44)}</span><span class="fd-nm">${esc(it.n)}${it.q ? `<small>${esc(it.q)}</small>` : ''}</span>${it.g ? `<button type="button" class="fd-sw" data-sw="${esc(it.key)}" data-g="${it.g}" data-b="${it.b || ''}" aria-label="Trocar ${esc(it.n)}">Trocar</button>` : ''}</li>`;
