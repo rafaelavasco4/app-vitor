@@ -1829,13 +1829,22 @@ if (isFds(TODAY)) MEALS.splice(0, MEALS.length,
   { h: 12, n: 'Almoço no restaurante', it: 'Arroz a dobrar · feijão, se houver · frango, peru ou peixe · salada · 2 colheres de azeite por cima · 1 fruta' },
   { h: 18.5, l: '18h30', n: 'Ao chegar a casa', it: (now.getDay() === 0 ? '200 g de arroz, massa ou batata com a carne que sobrou' : '2 sandes com a carne que sobrou do jantar') + ' · iogurte proteico · 1 fruta' },
   { h: 21, n: 'Jantar', it: '450 g de arroz, massa ou batata · 1 concha de feijão · frango, peru ou peixe · salada · 2 colheres de azeite por cima · 1 fruta' });
-/* Enquanto não há compras (PAUSA_COMPRAS): sem pão nem iogurtes, só o que há em casa (ovos, leite, maçãs, whey, arroz, carne). O mesmo em FD, mais abaixo, e na função aviso-sabado. */
+/* Enquanto não há compras (PAUSA_COMPRAS): comida só com o que há em casa, dia a dia, até ele receber (4 ou 5/1/2027). Pedido da Rafaela a 26/12: nada de arroz ao pequeno-almoço nem aos lanches.
+   Contas de 27/12 a 5/1: 12 fatias de pão (pequeno-almoço, 6 dias), 12 wraps, 8 latas de atum e 1 iogurte proteico. O pão primeiro, porque se estraga antes.
+   Cada dia: [pequeno-almoço, lanche]. Depois de 5/1 segue CASA_SEM (já sem pão, wraps nem atum). O mesmo em FD, mais abaixo, e na função aviso-sabado. */
+const CASA_DIAS = {
+  '2026-12-27': ['pao', 'massaAtum'], '2026-12-28': ['pao', 'wraps'], '2026-12-29': ['pao', 'batata'], '2026-12-30': ['pao', 'wraps'], '2026-12-31': ['pao', 'omelete'], '2027-01-01': ['pao', 'wraps'],
+  '2027-01-02': ['wrap', 'wrapsAtum'], '2027-01-03': ['wrap', 'omeleteFds'], '2027-01-04': ['wrap', 'massa'], '2027-01-05': ['wrap', 'batata']
+};
+const CASA_SEM = ['omeleteFds', 'massa', 'omelete', 'massa', 'omelete', 'massa', 'massaFds'].map(l => ['maca', l]); // 0 = domingo
+const casaDia = date => CASA_DIAS[date] || CASA_SEM[parseIso(date).getDay()];
+const casaPeq = date => `${isFds(date) ? 4 : 3} ovos mexidos ou omelete · ${{ pao: '2 fatias de pão', wrap: '1 wrap', maca: '1 maçã' }[casaDia(date)[0]]}${isFds(date) && casaDia(date)[0] !== 'maca' ? ' · 1 fruta' : ''} · batido (500 ml de leite + 1 dose de whey + creatina)`;
 if (PAUSA_COMPRAS) {
-  const wd = now.getDay(), at = (h, it) => { const m = MEALS.find(x => x.h === h); if (m && it) m.it = it; };
-  at(6, `3 ovos mexidos ou omelete · ${isFds(TODAY) ? 250 : 150} g de arroz que sobrou do jantar · batido (500 ml de leite + 1 dose de whey + creatina)`);
-  at(14.5, [1, 4].includes(wd) && 'Metade da caixa: arroz com 3 ovos mexidos');
-  at(16.5, (wd === 3 ? 'O resto da omelete' : 'O resto da caixa') + ' · batido (whey + água) · 1 fruta');
-  at(18.5, (wd === 0 ? '200 g de arroz, massa ou batata com a carne que sobrou' : '300 g de arroz com 3 ovos mexidos') + ' · batido (300 ml de leite + 1 dose de whey) · 1 fruta');
+  const at = (h, it) => { const m = MEALS.find(x => x.h === h); if (m && it) m.it = it; }, l = casaDia(TODAY)[1], bat = ' · batido (300 ml de leite + 1 dose de whey) · 1 fruta';
+  at(6, casaPeq(TODAY));
+  at(14.5, { wraps: '1 wrap com 2 ovos mexidos', omelete: 'Metade da omelete de batata', batata: 'Metade da caixa: batata cozida com atum', massa: 'Metade da caixa: massa com a carne que sobrou do jantar' }[l]);
+  at(16.5, { wraps: '1 wrap com a carne que sobrou do jantar', omelete: 'O resto da omelete', batata: 'O resto da caixa', massa: 'O resto da caixa' }[l] + ' · 1 fruta');
+  at(18.5, { massaAtum: '250 g de massa com 2 latas de atum · iogurte proteico · 1 fruta', wrapsAtum: '2 wraps, cada um com 1 lata de atum e 1 ovo mexido' + bat, omeleteFds: 'Omelete de batata inteira' + bat, massaFds: '250 g de massa com a carne que sobrou do jantar' + bat }[l]);
 }
 const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1909,7 +1918,7 @@ function renderHoje() {
   $('#bottles').innerHTML = AGUA_METAS.map((x, n) => { const on = n < st, late = !on && hrA >= x.h; return `<button type="button" class="bopt ${on ? 'sel' : ''}${late ? 'late' : ''}" data-b="${n + 1}" aria-pressed="${on}" aria-label="Até às ${x.h}h: ${x.f}"><span class="ck">✓</span><span class="bics">${bsvg(n % 2 ? 'v' : 'h')}</span><b>${x.h}h</b><small>${x.c}</small></button>`; }).join('');
   const hr = now.getHours() + now.getMinutes() / 60;
   let m = MEALS.find(x => x.h + 1 > hr), tomorrow = false;
-  if (!m) { m = MEALS[0]; tomorrow = true; }
+  if (!m) { m = MEALS[0]; tomorrow = true; if (PAUSA_COMPRAS) { const t = parseIso(TODAY); t.setDate(t.getDate() + 1); m = Object.assign({}, m, { it: casaPeq(iso(t)) }); } }
   $('#hojeMeal').innerHTML = `<div class="muted small">${tomorrow ? 'Amanhã' : (hr >= m.h ? 'Agora' : 'A seguir')}</div>
     <div style="display:flex;gap:12px;align-items:baseline"><span class="h">${m.l || m.h + 'h'}</span><h3>${esc(m.n)}</h3></div>
     <p style="margin:6px 0 10px">${esc(m.it)}</p><a class="btn ghost full" href="#comida">Ver o plano do dia</a>`;
@@ -2290,18 +2299,23 @@ FD.normalFds = [
     ['Wraps', [F('Wraps', '🌯', '2', [['pd-wraps', 2]]), Object.assign(I('fill'), { x: 2, xl: 'em cada wrap' }), I('yog'), I('fruit')]]] },
   { h: 21, t: '21h', n: 'Jantar', e: '🍽️', it: [IX(I('carb', 450), 0), IX(I('leg'), 9), IX(I('prot'), 1), IX(I('veg'), 2), OIL2, IX(I('fruit'), 4)] }
 ];
-/* Enquanto não há compras (PAUSA_COMPRAS): sem pão nem iogurtes. Os números em IX não chocam com as trocas do plano de sempre. */
+/* Enquanto não há compras (PAUSA_COMPRAS): o plano dia a dia de CASA_DIAS. Os números em IX não chocam com as trocas do plano de sempre. */
 if (PAUSA_COMPRAS) {
-  const SHAKE5 = F('Batido: leite + whey + creatina', '🥤', '500 ml + 1 dose', [['pd-leite', 0.5]]), WHEY = F('Batido: whey + água', '🥤', '1 dose: leva o pó e junta a água lá'), OVOS3 = F('Ovos mexidos', '🍳', '3', [['pd-ovos', 3]]);
-  const noite = g => IX(I('carb', g), 11);
-  const N = FD.normal, W = FD.normalFds, semIog = (l, b) => l.map(x => x.g === 'yog' ? b : x);
-  N[0].it = [I('eggs'), noite(150), SHAKE5];
-  N[3].op[0] = ['Arroz e ovos', [noite(300), OVOS3, F('Come metade agora', '🕝', 'guarda o resto para as 16h30')]];
-  N[4].op[0] = ['Arroz e ovos', [F('O resto da caixa', '📦', ''), WHEY, I('fruit')]];
-  N[4].op.forEach(o => { o[1] = semIog(o[1], WHEY); });
-  W[0].it = [I('eggs'), noite(250), SHAKE5];
-  W[2].op[0] = ['Arroz e ovos', [noite(300), OVOS3, XSHAKE, I('fruit')]];
-  W[2].op.forEach(o => { o[1] = semIog(o[1], XSHAKE); });
+  const [p, l] = casaDia(TODAY), fds = isFds(TODAY), M = fds ? FD.normalFds : FD.normal, FRU = IX(I('fruit'), 25), META = F('Come metade agora', '🕝', 'guarda o resto para as 16h30');
+  const SHAKE5 = F('Batido: leite + whey + creatina', '🥤', '500 ml + 1 dose', [['pd-leite', 0.5]]), OL1 = F('Azeite por cima', '🫒', '1 colher'), SOBRA = F('Carne que sobrou do jantar', '🥩', 'à vontade'), RESTO = F('O resto da caixa', '📦', '');
+  const ovos = n => F('Ovos mexidos', '🍳', '' + n, [['pd-ovos', n]]), atum = n => F('Atum', '🥫', n + ' latas', [['pd-atum', n]]), massa = g => F('Massa cozida', '🍝', g + ' g'), OME = F('Omelete de batata', '🍳', '3 ovos + 300 g de batata cozida', [['pd-ovos', 3]]);
+  M[0].it = [ovos(fds ? 4 : 3), p === 'pao' ? PAO2 : p === 'wrap' ? WRAP : FRU, SHAKE5].concat(fds && p !== 'maca' ? [FRU] : []);
+  const L = {
+    wraps: [[WRAP, ovos(2)], [WRAP, F('Carne que sobrou do jantar', '🥩', 'recheio'), FRU]],
+    omelete: [[OME, META], [F('O resto da omelete', '🍳', ''), FRU]],
+    batata: [[F('Batata cozida', '🥔', '300 g'), atum(2), OL1, META], [RESTO, FRU]],
+    massa: [[massa(300), SOBRA, META], [RESTO, FRU]],
+    massaAtum: [[massa(250), atum(2), OL1, F('Iogurte proteico', '🥛', '1', [['ct-iog', 1]]), FRU]],
+    wrapsAtum: [[F('Wraps', '🌯', '2', [['pd-wraps', 2]]), F('Atum', '🥫', '1 lata em cada wrap', [['pd-atum', 2]]), F('Ovos mexidos', '🍳', '1 em cada wrap', [['pd-ovos', 2]]), XSHAKE, FRU]],
+    omeleteFds: [[OME, XSHAKE, FRU]],
+    massaFds: [[massa(250), SOBRA, XSHAKE, FRU]]
+  }[l];
+  (fds ? [18.5] : [14.5, 16.5]).forEach((h, i) => { const m = M.find(x => x.h === h); delete m.op; m.it = L[i]; });
 }
 const fdPlan = mode => mode === 'normal' && isFds(TODAY) ? FD.normalFds : FD[mode];
 const FD_AVOID = {
@@ -2615,7 +2629,7 @@ const CH_DOCES = 'REGRA DOS DOCES (a mais recente, vale mais do que o perfil): o
 // só nas semanas com treinos trocados: diz ao Tiago o que é cada dia, para não responder com a semana normal
 const chTrocas = () => { if (PAUSA_TREINOS) return 'O Vitor está em pausa dos treinos por uns tempos: não há treino marcado nem página de treinos na app. Não lhe digas que hoje há treino. '; const ds = weekDays(); if (emCasa(TODAY)) { const h = trainOn(TODAY); return 'O Vitor não está a ir ao ginásio por uns tempos: treina em casa, só com uma mochila, um saco e garrafas de água de 1,5 L. Não lhe fales de máquinas. Esta semana: ' + ds.filter(emCasa).map(d => { const t = trainOn(d); return WD[parseIso(d).getDay()] + ' ' + (t ? DAYS[t].t.toLowerCase() : 'descanso'); }).join(', ') + '. ' + (h ? 'Treino de hoje: ' + DAYS[h].ex.map(e => e[0] + ' ' + e[3]).join(', ') + '. ' : ''); } return ds.some(d => d in TROCAS) ? 'Esta semana os treinos mudaram de dia: ' + ds.map(d => { const t = trainOn(d); return WD[parseIso(d).getDay()] + ' ' + (t ? DAYS[t].t.toLowerCase() : 'descanso'); }).join(', ') + '. ' : ''; };
 function chContext() {
-  try { const mode = fdMode(), d = fdDone(), M = fdPlan(mode); return chTrocas() + (PAUSA_COMPRAS ? 'Por agora não há compras da semana: ele não tem pão nem iogurtes, por isso segue o plano de hoje que vai aqui e não o do perfil. Tem em casa: ovos, leite, maçãs, whey, creatina, arroz, feijão e carne. ' : '') + CH_DOCES + `Modo de comida: ${mode}. Refeições já marcadas hoje: ${M.filter(m => d.includes(m.h)).map(m => m.n).join(', ') || 'nenhuma'}. Água hoje: ${litros((S.agua || {})[TODAY])} L (metas: ${AGUA_METAS.map(x => 'até às ' + x.h + 'h ' + x.c + ' garrafa').join(', ')}). Plano de hoje com as trocas dele: ${M.map(m => m.t + ' ' + fdItems(mode, m).map(x => x.n + (x.q ? ' (' + x.q + ')' : '')).join(', ')).join(' | ')}.`; } catch (e) { return chTrocas() + CH_DOCES; }
+  try { const mode = fdMode(), d = fdDone(), M = fdPlan(mode); return chTrocas() + (PAUSA_COMPRAS ? 'Por agora não há compras da semana: segue o plano de hoje que vai aqui e não o do perfil. Tem em casa: ovos, leite, maçãs, whey, creatina, arroz, feijão, massa, batata e carne, e o pão, os wraps e o atum estão contados para os dias em que aparecem no plano. Não quer arroz ao pequeno-almoço nem aos lanches. ' : '') + CH_DOCES + `Modo de comida: ${mode}. Refeições já marcadas hoje: ${M.filter(m => d.includes(m.h)).map(m => m.n).join(', ') || 'nenhuma'}. Água hoje: ${litros((S.agua || {})[TODAY])} L (metas: ${AGUA_METAS.map(x => 'até às ' + x.h + 'h ' + x.c + ' garrafa').join(', ')}). Plano de hoje com as trocas dele: ${M.map(m => m.t + ' ' + fdItems(mode, m).map(x => x.n + (x.q ? ' (' + x.q + ')' : '')).join(', ')).join(' | ')}.`; } catch (e) { return chTrocas() + CH_DOCES; }
 }
 async function chSend(text, img) {
   text = (text || '').trim(); if ((!text && !img) || chBusy) return;
