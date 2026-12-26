@@ -1790,8 +1790,8 @@ const MEALS = [
   { h: 6, n: 'Pequeno-almoço', it: '3 ovos mexidos ou omelete · 2 fatias de pão · batido (300 ml de leite + 1 dose de whey + creatina)' },
   { h: 10, n: 'Lanche da manhã', it: '1 peça de fruta' },
   { h: 12, n: 'Almoço', it: '400 g de arroz, massa ou batata · 1 concha de feijão · frango, peru ou peixe · salada · 1 colher de azeite por cima · 1 fruta' },
-  { h: 14.5, l: '14h30', n: 'Lanche', it: '1 wrap de atum + ovo mexido' },
-  { h: 16.5, l: '16h30', n: 'Lanche da tarde', it: 'O outro wrap de atum + ovo mexido, iogurte proteico e fruta' },
+  { h: 14.5, l: '14h30', n: 'Lanche', it: '1 wrap com a carne que sobrou do jantar' },
+  { h: 16.5, l: '16h30', n: 'Lanche da tarde', it: 'O outro wrap, com 2 ovos mexidos, iogurte proteico e fruta' },
   { h: 21, n: 'Jantar', it: '450 g de arroz, massa ou batata · frango, peru ou peixe · salada · 1 colher de azeite por cima · 1 fruta' }
 ];
 /* Ao fim de semana trabalha com a pá o dia todo e só consegue comer em 4 alturas: antes de sair, no restaurante, ao chegar a casa e ao jantar. */
@@ -1799,7 +1799,7 @@ const isFds = date => [0, 6].includes(parseIso(date).getDay());
 if (isFds(TODAY)) MEALS.splice(0, MEALS.length,
   { h: 6, n: 'Pequeno-almoço', it: '3 ovos mexidos ou omelete · 2 fatias de pão · 1 sandes extra com 1 ovo · batido (300 ml de leite + 1 dose de whey + creatina)' },
   { h: 12, n: 'Almoço no restaurante', it: 'Arroz a dobrar · feijão, se houver · frango, peru ou peixe · salada · 2 colheres de azeite por cima · 1 fruta' },
-  { h: 18.5, l: '18h30', n: 'Ao chegar a casa', it: '2 wraps de atum + ovo mexido · iogurte proteico · 1 fruta' },
+  { h: 18.5, l: '18h30', n: 'Ao chegar a casa', it: '2 wraps com a carne que sobrou do jantar · iogurte proteico · 1 fruta' },
   { h: 21, n: 'Jantar', it: '450 g de arroz, massa ou batata · 1 concha de feijão · frango, peru ou peixe · salada · 2 colheres de azeite por cima · 1 fruta' });
 const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -2196,7 +2196,9 @@ const FDG = {
   eggsS: [['Ovos mexidos bem moles', '🍳', '3', [['pd-ovos', 3]]], ['Omelete mole', '🍳', '3 ovos', [['pd-ovos', 3]]]],
   bread: [['Pão de forma', '🍞', '2 fatias', [['pd-pao', 2]]], ['Papas de aveia', '🥣', '40 g de aveia', [['pd-aveia', 1]]], ['Wrap', '🌯', '1', [['pd-wraps', 1]]], ['Pão de mistura', '🥖', '1 pequeno', [['pd-paomist', 1]]]],
   breadS: [['Pão de forma sem côdea', '🍞', '2 fatias', [['pd-pao', 2]]], ['Papas de aveia', '🥣', '40 g de aveia', [['pd-aveia', 1]]]],
-  fill: [['Atum + ovo mexido', '🥫', 'recheio', [['pd-atum', 0.5], ['pd-ovos', 0.5]]], ['Frango desfiado', '🍗', 'recheio'], ['Fiambre de peru', '🥓', '3 fatias', [['pd-fiambre', 3]]], ['Ovos mexidos', '🍳', '2', [['pd-ovos', 2]]]],
+  /* recheio dos wraps: o 1.º de cada lista é o que aparece sem ele trocar nada (26/12: farto de atum) */
+  fill: [['Carne que sobrou do jantar', '🥩', 'recheio'], ['Ovos mexidos', '🍳', '2', [['pd-ovos', 2]]], ['Frango desfiado', '🍗', 'recheio'], ['Atum + ovo mexido', '🥫', 'recheio', [['pd-atum', 0.5], ['pd-ovos', 0.5]]], ['Fiambre de peru', '🥓', '3 fatias', [['pd-fiambre', 3]]]],
+  fill2: [['Ovos mexidos', '🍳', '2', [['pd-ovos', 2]]], ['Carne que sobrou do jantar', '🥩', 'recheio'], ['Frango desfiado', '🍗', 'recheio'], ['Atum + ovo mexido', '🥫', 'recheio', [['pd-atum', 0.5], ['pd-ovos', 0.5]]], ['Fiambre de peru', '🥓', '3 fatias', [['pd-fiambre', 3]]]],
   yog: [['Iogurte proteico', '🥛', '1', [['ct-iog', 1]]], ['Skyr natural', '🥄', '1', [['pd-skyr', 1]]], ['Batido: leite + whey', '🥤', '300 ml + 1 dose', [['pd-leite', 0.3]]]]
 };
 const I = (g, b) => ({ g, b }), F = (n, e, q, c) => ({ n, e, q, c });
@@ -2208,7 +2210,7 @@ const FD = {
     { h: 10, t: '10h', n: 'Lanche da manhã', e: '🍎', it: [I('fruit')] },
     { h: 12, t: '12h', n: 'Almoço', e: '🍛', it: [I('carb', 400), I('leg'), I('prot'), I('veg'), OIL, I('fruit')] },
     { h: 14.5, t: '14h30', n: 'Lanche', e: '🌯', op: [['Wrap', [WRAP, I('fill')]], ['Caixa', [I('carb', 150), I('box')]]] },
-    { h: 16.5, t: '16h30', n: 'Lanche da tarde', e: '🥪', op: [['Wrap', [WRAP, I('fill'), I('yog'), I('fruit')]], ['Caixa', [F('O resto da caixa', '📦', ''), I('yog')]]] },
+    { h: 16.5, t: '16h30', n: 'Lanche da tarde', e: '🥪', op: [['Wrap', [WRAP, I('fill2'), I('yog'), I('fruit')]], ['Caixa', [F('O resto da caixa', '📦', ''), I('yog')]]] },
     { h: 21, t: '21h', n: 'Jantar', e: '🍽️', it: [I('carb', 450), I('prot'), I('veg'), OIL, I('fruit')] }
   ],
   aparelho: [
@@ -2240,7 +2242,7 @@ const FD_TIPS = [
   ['⚖️', 'Peso', ['Pesa-te ao sábado na mesma. Perder 0,5 a 1 kg nos primeiros dias é normal: é água, não é músculo.']]
 ];
 const FD_PH = {"arroz": "1536304993881-ff6e9eefa2a6", "atum": "1622756144420-6877b1b7476e", "aveia": "1779805903328-d64e57f3f8b4", "azeite": "1474979266404-7eaacbcd87c5", "batata": "1623194911764-41740bbfec08", "batido": "1517448931760-9bf4414148c5", "bdoce": "1585443835125-d85820a16e89", "brocolos": "1685504445355-0e7bdf90d415", "caixa": "1543352632-5a4b24e4d2a6", "cenoura": "1598170845058-32b9d6a5da37", "ervilhas": "1592394533824-9440e5d68530", "espinafres": "1764306398393-089b505b8913", "feijao": "1647545401750-6dd5539879ac", "fiambre": "1609518317991-10acee259279", "frango": "1598515214211-89d3c73ae83b", "fverde": "1574963835594-61eede2070dc", "grao": "1644432757699-bb5a01e8fb0e", "iogurte": "1571212515416-fef01fc43637", "laranja": "1611080626919-7cf5a9dbab5b", "lentilhas": "1763368392508-3d4bddfdd20a", "maca": "1694614826204-0b7dd87603d6", "macaassada": "1695834917465-513b31b8171d", "massa": "1598720290281-9f26ae6d6f81", "melao": "1773487742962-987ec2f20bad", "mexidos": "1687630433653-e6c9faec95b3", "omelete": "1766146431872-a4472ccd3889", "ovos": "1498654077810-12c21d4d6dc3", "pao": "1534620808146-d33bb39128b2", "paomistura": "1596662894155-8196e1599aec", "peixe": "1666437469803-c6d5ba853a50", "pera": "1615484477778-ca3b77940c25", "peru": "1697862446317-9f7d37ff0d21", "picada": "1609183556292-f208be1a9644", "porco": "1628268909376-e8c44bb3153f", "pure": "1707616954324-99c89a78a20d", "salada": "1572357176061-7c96fd2af22f", "sopa": "1594756202469-9ff9799b2e4e", "tangerina": "1631148601579-9e20bf28ab59", "uvas": "1596363505729-4190a9506133", "vaca": "1588168333986-5078d3ae3976", "wrap": "1626700051175-6818013e1d4f"};
-const FD_PHR = [[/^Batido/, 'batido'], [/^Atum/, 'atum'], [/fiambre/i, 'fiambre'], [/^Omelete/, 'omelete'], [/^Ovos mexidos/, 'mexidos'], [/^Ovos/, 'ovos'], [/^Arroz/, 'arroz'], [/^Massa/, 'massa'], [/^Batata-doce/, 'bdoce'], [/^Batata/, 'batata'], [/^Puré/, 'pure'], [/^Frango/, 'frango'], [/^Peru/, 'peru'], [/^Peixe/, 'peixe'], [/^Carne de vaca/, 'vaca'], [/^Lombo/, 'porco'], [/^Carne picada/, 'picada'], [/^Feijão-verde/, 'fverde'], [/^Feijão/, 'feijao'], [/^Grão/, 'grao'], [/^Lentilhas/, 'lentilhas'], [/^Ervilhas/, 'ervilhas'], [/^Salada/, 'salada'], [/^Brócolos/, 'brocolos'], [/^(Cenoura|Legumes)/, 'cenoura'], [/^Espinafres/, 'espinafres'], [/^Sopa/, 'sopa'], [/^Maçã cozida/, 'macaassada'], [/^Maçã/, 'maca'], [/^Pera/, 'pera'], [/^Laranja/, 'laranja'], [/^Tangerina/, 'tangerina'], [/^Melão/, 'melao'], [/^Uvas/, 'uvas'], [/^Pão de mistura/, 'paomistura'], [/^Pão/, 'pao'], [/^Papas/, 'aveia'], [/^Wrap/, 'wrap'], [/^(Iogurte|Skyr)/, 'iogurte'], [/^Azeite/, 'azeite'], [/caixa/, 'caixa']];
+const FD_PHR = [[/^Batido/, 'batido'], [/^Atum/, 'atum'], [/fiambre/i, 'fiambre'], [/^Omelete/, 'omelete'], [/^Ovos mexidos/, 'mexidos'], [/^Ovos/, 'ovos'], [/^Arroz/, 'arroz'], [/^Massa/, 'massa'], [/^Batata-doce/, 'bdoce'], [/^Batata/, 'batata'], [/^Puré/, 'pure'], [/^Frango/, 'frango'], [/^Peru/, 'peru'], [/^Peixe/, 'peixe'], [/^Carne (de vaca|que sobrou)/, 'vaca'], [/^Lombo/, 'porco'], [/^Carne picada/, 'picada'], [/^Feijão-verde/, 'fverde'], [/^Feijão/, 'feijao'], [/^Grão/, 'grao'], [/^Lentilhas/, 'lentilhas'], [/^Ervilhas/, 'ervilhas'], [/^Salada/, 'salada'], [/^Brócolos/, 'brocolos'], [/^(Cenoura|Legumes)/, 'cenoura'], [/^Espinafres/, 'espinafres'], [/^Sopa/, 'sopa'], [/^Maçã cozida/, 'macaassada'], [/^Maçã/, 'maca'], [/^Pera/, 'pera'], [/^Laranja/, 'laranja'], [/^Tangerina/, 'tangerina'], [/^Melão/, 'melao'], [/^Uvas/, 'uvas'], [/^Pão de mistura/, 'paomistura'], [/^Pão/, 'pao'], [/^Papas/, 'aveia'], [/^Wrap/, 'wrap'], [/^(Iogurte|Skyr)/, 'iogurte'], [/^Azeite/, 'azeite'], [/caixa/, 'caixa']];
 const fdPh = (n, w) => { const r = FD_PHR.find(([re]) => re.test(n)); return r ? 'https://images.unsplash.com/photo-' + FD_PH[r[1]] + '?w=' + w + '&h=' + w + '&fit=crop&q=70&auto=format' : ''; };
 const fdImg = (n, e, w) => { const u = fdPh(n, w * 2); return u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : e; };
 let fdOpen = null, fdSheet = null;
@@ -2292,7 +2294,7 @@ function fdSyncNeed() {
   } catch (e) {}
 }
 const fdRefresh = () => { fdSyncNeed(); try { renderCompras(); } catch (e) {} };
-const fdMain = m => { const its = fdItems(fdMode(), m); return its.find(x => /^(prot|protS|fill|eggs|eggsS|box)$/.test(x.g || '')) || its.find(x => x.g) || its[0]; };
+const fdMain = m => { const its = fdItems(fdMode(), m); return its.find(x => /^(prot|protS|fill2?|eggs|eggsS|box)$/.test(x.g || '')) || its.find(x => x.g) || its[0]; };
 const fdBig = (m, w) => { const x = fdMain(m); const u = fdPh(x.n, w); return u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : `<span class="fd-emo">${m.e}</span>`; };
 function fdMealCard(mode, m, hr, done, cls) {
   const its = fdItems(mode, m), ok = done.includes(m.h);
