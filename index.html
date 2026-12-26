@@ -525,6 +525,11 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 .fd-done>span{font-size:44px}
 .fd-done h3{margin:0;font-family:"Barlow Condensed",sans-serif;font-size:28px}
 .fd-done p{margin:2px 0 0;opacity:.85}
+.fd-am h3{margin:0}.fd-am>p{margin:0 0 6px}
+.fd-al{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.fd-al>b{color:var(--mute)}.fd-al span{display:block;color:var(--mute);margin-top:2px}
+.fd-al.pr{background:#FFF4DC;margin:0 -10px 6px;padding:10px;border-radius:12px;border-top-color:transparent}.fd-al.pr>b,.fd-al.pr strong,.fd-al.pr span{color:#4A3508}
+.fd-al em{font-style:normal;font-weight:700;font-size:12px;background:#E08A00;color:#fff;border-radius:99px;padding:2px 9px;margin-left:8px;white-space:nowrap}
 .fd-msheet{padding-left:10px;padding-right:10px}
 .fd-msheet .fd-hero{margin-bottom:6px}
 /* ===== Ecrãs por cima (ler produto, treinador) ===== */
@@ -2300,8 +2305,8 @@ FD.normalFds = [
   { h: 21, t: '21h', n: 'Jantar', e: '🍽️', it: [IX(I('carb', 450), 0), IX(I('leg'), 9), IX(I('prot'), 1), IX(I('veg'), 2), OIL2, IX(I('fruit'), 4)] }
 ];
 /* Enquanto não há compras (PAUSA_COMPRAS): o plano dia a dia de CASA_DIAS. Os números em IX não chocam com as trocas do plano de sempre. */
-if (PAUSA_COMPRAS) {
-  const [p, l] = casaDia(TODAY), fds = isFds(TODAY), M = fds ? FD.normalFds : FD.normal, FRU = IX(I('fruit'), 25), META = F('Come metade agora', '🕝', 'guarda o resto para as 16h30');
+function casaRefeicoes(date) {
+  const [p, l] = casaDia(date), fds = isFds(date), M = (fds ? FD.normalFds : FD.normal).map(m => Object.assign({}, m)), FRU = IX(I('fruit'), 25), META = F('Come metade agora', '🕝', 'guarda o resto para as 16h30');
   const SHAKE5 = F('Batido: leite + whey + creatina', '🥤', '500 ml + 1 dose', [['pd-leite', 0.5]]), OL1 = F('Azeite por cima', '🫒', '1 colher'), SOBRA = F('Carne que sobrou do jantar', '🥩', 'à vontade'), RESTO = F('O resto da caixa', '📦', '');
   const ovos = n => F('Ovos mexidos', '🍳', '' + n, [['pd-ovos', n]]), atum = n => F('Atum', '🥫', n + ' latas', [['pd-atum', n]]), massa = g => F('Massa cozida', '🍝', g + ' g'), OME = F('Omelete de batata', '🍳', '3 ovos + 300 g de batata cozida', [['pd-ovos', 3]]);
   M[0].it = [ovos(fds ? 4 : 3), p === 'pao' ? PAO2 : p === 'wrap' ? WRAP : FRU, SHAKE5].concat(fds && p !== 'maca' ? [FRU] : []);
@@ -2316,8 +2321,20 @@ if (PAUSA_COMPRAS) {
     massaFds: [[massa(250), SOBRA, XSHAKE, FRU]]
   }[l];
   (fds ? [18.5] : [14.5, 16.5]).forEach((h, i) => { const m = M.find(x => x.h === h); delete m.op; m.it = L[i]; });
+  return M;
 }
-const fdPlan = mode => mode === 'normal' && isFds(TODAY) ? FD.normalFds : FD[mode];
+const fdPlanDe = (mode, date) => mode !== 'normal' ? FD[mode] : PAUSA_COMPRAS ? casaRefeicoes(date) : isFds(date) ? FD.normalFds : FD.normal;
+const fdPlan = mode => fdPlanDe(mode, TODAY);
+/* Comida de amanhã: aparece quando ele marca o jantar (mesmo com refeições saltadas) ou quando já passou a hora de jantar, para preparar o lanche na noite anterior. */
+/* curto (página Hoje): só o que é para preparar; ao fim de semana, o que come em casa */
+function fdAmanha(mode, done, next, curto) {
+  if (!done.includes(21) && next) return '';
+  const a = parseIso(TODAY); a.setDate(a.getDate() + 1);
+  const d = iso(a), leva = !isFds(d), T = fdPlanDe(mode, d), M = curto ? T.filter(m => leva ? m.h === 14.5 || m.h === 16.5 : m.h === 6 || m.h === 18.5) : T;
+  const txt = m => fdItems(mode, m, a.getDay()).filter(x => x.e !== '🕝').map(x => esc(x.n + (x.q ? ' (' + x.q + ')' : ''))).join(', ');
+  return `<div class="card fd-am"><h3>Comida de amanhã</h3><p class="muted small">${cap(WD[a.getDay()])}, ${ddmm(d)}</p>${M.map(m => { const pr = leva && (m.h === 14.5 || m.h === 16.5);
+    return `<div class="fd-al${pr ? ' pr' : ''}"><b>${m.t}</b><div><strong>${esc(m.n)}</strong>${pr ? '<em>Prepara hoje</em>' : ''}<span>${txt(m)}</span></div></div>`; }).join('')}${curto ? '<a class="btn ghost full" style="margin-top:10px" href="#comida">Ver tudo</a>' : ''}</div>`;
+}
 const FD_AVOID = {
   normal: 'bolachas, chocolate, batatas fritas, sumos, refrigerantes, comer do pacote, saltar refeições.',
   aparelho: 'pastilha elástica, gomas, caramelos, pipocas, frutos secos, batatas fritas, tostas, carne rija e gelo. Podem soltar ou partir o aparelho.'
@@ -2411,6 +2428,7 @@ function renderFood() {
   }
   if (next) h += fdMealCard(mode, next, hr, done, 'main');
   else h += `<div class="fd-done"><span>${nd === M.length ? '🎉' : '🌙'}</span><div><h3>${nd === M.length ? 'Comeste tudo hoje!' : 'Por hoje já está'}</h3><p>${nd === M.length ? 'É assim que se ganha músculo. Amanhã há mais 💪' : 'Amanhã às 6h: pequeno-almoço.'}</p></div></div>`;
+  h += fdAmanha(mode, done, next);
   if (mode === 'aparelho') h += '<h3 class="fd-sub">Dicas para o aparelho</h3><div class="fd-tips">' + FD_TIPS.map(([e, t, l], i) => `<details${i === 0 ? ' open' : ''}><summary><span>${e}</span>${esc(t)}</summary><ul>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`).join('') + '</div>';
   h += `<div class="avoid"><b>Evitar:</b> ${esc(FD_AVOID[mode])}</div>`;
   if (fdOpen !== null && !fdSheet) { const m = M.find(x => x.h === fdOpen); if (m) h += `<div class="fd-sheet-bg" data-close="1"><div class="fd-sheet fd-msheet" role="dialog"><div class="fd-grab"></div>${fdMealCard(mode, m, hr, done, '')}<button type="button" class="fd-x" data-close="1">Fechar</button></div></div>`; }
@@ -2469,6 +2487,7 @@ function renderHx() {
   const wd = new Date().getDay(), tr = HX_TREINO[wd];
   let h = '';
   if (next) h += `<div class="hx-next" data-hx="comida"><div class="hx-np">${fdBig(next, 600)}</div><div class="hx-nt"><small>${next.h - hr > 0 ? fdWhen(next.h, hr) : 'Agora'} · ${next.t}</small><b>${esc(next.n)}</b><span>${fdItems(mode, next).map(x => esc(x.n)).join(' · ')}</span></div><button type="button" class="hx-eat" data-eat2="${next.h}">✓ Comi</button></div>`;
+  h += fdAmanha(mode, done, next, 1);
   box.innerHTML = h;
   const ac = document.getElementById('hxActs');
   if (ac) ac.innerHTML = `<div class="hx-acts sm"><button type="button" class="hx-a scan" data-hx="scan"><span class="hx-ic">${HX_IC.scan}</span><span class="hx-tx"><b>Ler produto</b><small>No supermercado</small></span></button><button type="button" class="hx-a chat" data-hx="chat"><span class="hx-ic">${HX_IC.chat}</span><span class="hx-tx"><b>Falar com o Tiago</b><small>O teu treinador</small></span></button></div>`;
