@@ -1,5 +1,5 @@
 // App do Vitor: funciona sem internet e mostra o aviso de sábado.
-const CACHE = 'vitor-v24';
+const CACHE = 'vitor-v25';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
