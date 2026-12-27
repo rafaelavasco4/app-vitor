@@ -62,6 +62,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .tb{padding:14px 16px 12px 18px}
 .meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);font-weight:600}
 .meta .cl{display:flex;align-items:center;gap:6px}
+.bola{font-size:15px;line-height:1;margin-right:2px}
 .ball{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#9aa0a6);display:inline-block}
 .badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px;background:var(--card2);color:var(--mute);white-space:nowrap}
 .badge.live{background:rgba(255,59,48,.15);color:var(--live)}
@@ -101,13 +102,21 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .lm{font-size:13px;color:#d1d1d6;margin-top:2px}
 .ls{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
 .ls .need{margin:0}
+.lp{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px}
+.lp .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lp .h b{font-size:16px}.lp .h span{font-size:12px;color:var(--mute)}
+.lp .win{margin:6px 0 10px;font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--gold,#f0c75e)}
+.lp .lg{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.lp .lg small{display:block;color:var(--mute);font-size:12px}
+.lp .lg .o{font-weight:700;white-space:nowrap}
+.lp .ft{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
 .empty{color:var(--mute);text-align:center;padding:30px 0;font-size:14px}
 .foot{color:#5c5c61;font-size:11px;text-align:center;margin-top:18px}
 .toasts{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 8px);z-index:9;display:grid;gap:8px;justify-items:center;pointer-events:none;padding:0 12px}
 .toast{width:min(100%,520px);background:rgba(28,28,31,.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.5);animation:drop .35s cubic-bezier(.2,.8,.2,1)}
 .toast b{display:block;font-size:14px}.toast span{font-size:13px;color:var(--mute)}
 @keyframes drop{from{transform:translateY(-30px);opacity:0}}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:14px}
 .seg button{padding:9px 0;border-radius:10px;font-size:14px;font-weight:700;color:var(--mute)}
 .seg button.on{background:var(--ink);color:#000}
 .conta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);font-size:13px;color:#c8bfa8}
@@ -139,8 +148,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <main class="wrap">
   <section class="hero">
     <div class="k" id="pk">Lucro</div>
-    <div class="pnl tab" id="pnl">−55,00<small>€</small></div>
-    <div class="s" id="ps">de 55,00 € apostados</div>
+    <div class="pnl tab" id="pnl">0<small>€</small></div>
+    <div class="s" id="ps"></div>
     <div class="track"><i class="t0" id="t0"></i><i class="t1" id="t1"></i><span class="mark" id="mk"></span></div>
     <div class="stats" id="stats">
       <div class="stat"><span>Apostado</span><b class="tab" id="apo">0,00 €</b></div>
@@ -148,8 +157,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div class="stat g" id="maxBox"><span>Máximo</span><b class="tab" id="max">0,00 €</b></div>
     </div>
   </section>
-  <div class="seg"><button type="button" class="on" data-v="hoje">Hoje</button><button type="button" data-v="hist">Histórico</button></div>
+  <div class="seg"><button type="button" class="on" data-v="hoje">Hoje</button><button type="button" data-v="hist">Histórico</button><button type="button" data-v="longo">Longo prazo</button></div>
   <div id="avisos"></div>
+  <div id="vLongo" hidden></div>
   <div id="vHoje"><div class="chips" id="chips"></div><div id="list"></div></div>
   <div id="vHist" hidden></div>
   <p class="foot">Estatísticas ESPN · podem diferir ligeiramente da casa de apostas</p>
@@ -165,7 +175,7 @@ const PIN = '0612';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n2 = v => (Number(v) || 0).toFixed(2).replace('.', ',');
-const eur = v => n2(v) + ' €';
+const eur = v => { const t = n2(v); return (t.endsWith(',00') ? t.slice(0, -3) : t) + ' €'; };
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 let D = null, filtro = lsGet('ap-filtro') || 'todas';
@@ -188,10 +198,10 @@ async function ler() {
   return await r.json();
 }
 function jogo(k) {
-  const j = (D.jogos || {})[k] || {}, [a, b, h, lg] = D.nomes[k] || ['', '', ''];
+  const j = (D.jogos || {})[k] || {}, [a, b, h, lg, sp] = D.nomes[k] || ['', '', ''];
   const on = !!j.estado && j.estado !== 'agendado';
   const badge = !on ? `<span class="badge">Hoje ${esc(h)}</span>` : j.estado === 'terminado' ? '<span class="badge ft">Final</span>' : j.estado === 'intervalo' ? '<span class="badge live">Intervalo</span>' : `<span class="badge live">${esc(j.min)}</span>`;
-  return { j, a, b, on, badge, lg: lg || 'Champions League' };
+  return { j, a, b, on, badge, bb: sp === 'bb', lg: lg || 'Champions League' };
 }
 function prog(l) {
   const m = /vai em (\d+) de (\d+)/.exec(l.t) || /Acabou com (\d+) de (\d+)/.exec(l.t);
@@ -210,12 +220,14 @@ function prog(l) {
 }
 const ST = { ganha: '✓ Ganha', perdida: '✕ Perdida', curso: 'Em jogo', espera: 'Por começar' };
 function card(b) {
-  const multi = b.pernas.length > 1, lucro = b.g - b.ap;
-  const ft = `<div class="cut"></div><div class="ft"><span class="st ${b.e}">${ST[b.e]}</span><div class="rt">Apostaste <b class="tab">${eur(b.ap)}</b><br>${b.e === 'ganha' ? '<span class="w">Ganhaste +' + eur(lucro) + '</span>' : b.e === 'perdida' ? 'Perdeste ' + eur(b.ap) : 'Se ganhar: <b class="tab">+' + eur(lucro) + '</b>'}</div></div>`;
+  const multi = b.pernas.length > 1, custo = Number(b.ap0 ?? b.ap), lucro = b.g - custo, quando = b.desde ? ' <small>(dia ' + b.desde.slice(8, 10) + '/' + b.desde.slice(5, 7) + ')</small>' : '';
+  const ft = b.sim
+    ? `<div class="cut"></div><div class="ft"><span class="st ${b.e}">${ST[b.e]}</span><div class="rt">👀 Só a ver · se apostasses <b class="tab">${eur(b.ap)}</b><br>${b.e === 'ganha' ? '<span class="w">Terias ganho +' + eur(lucro) + '</span>' : b.e === 'perdida' ? 'Terias perdido ' + eur(b.ap) : 'Recebias <b class="tab">' + eur(b.g) + '</b>'}</div></div>`
+    : `<div class="cut"></div><div class="ft"><span class="st ${b.e}">${ST[b.e]}</span><div class="rt">Apostaste <b class="tab">${eur(custo)}</b>${quando}<br>${b.e === 'ganha' ? '<span class="w">Ganhaste +' + eur(lucro) + '</span>' : b.e === 'perdida' ? 'Perdeste ' + eur(custo) : 'Se ganhar: <b class="tab">+' + eur(lucro) + '</b>'}</div></div>`;
   if (!multi) {
     const l = b.pernas[0], g = jogo(l.jogo), p = prog(l), mk = (MERC[b.n] || b.mercados || [])[0] || l.txt;
     return `<article class="tk ${b.e}"><div class="tb">
-      <div class="meta"><span class="cl"><span class="ball"></span>${esc(g.lg)}</span>${g.badge}</div>
+      <div class="meta"><span class="cl">${g.bb ? '<span class="bola">\u{1F3C0}</span>' : '<span class="ball"></span>'}${esc(g.lg)}</span>${g.badge}</div>
       <div class="teams"><div class="tm">${crest(g.a)}${esc(g.a)}${g.on ? `<span class="sc tab">${g.j.gc}</span>` : ''}</div><div class="tm">${crest(g.b)}${esc(g.b)}${g.on ? `<span class="sc tab">${g.j.gf}</span>` : ''}</div></div>
       <div class="mk"><span class="m">${esc(mk)}</span><span class="odd"><b class="tab">${n2(b.odd)}</b><span>Odd</span></span></div>
       <div class="prog ${l.e}"><div class="pb"><i style="width:${Math.round(Math.min(1, l.p) * 100)}%"></i></div>${p.n ? `<span class="n tab">${esc(p.n)}</span>` : ''}</div>
@@ -237,6 +249,16 @@ const MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agos
 const WD = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const luDia = d => d.saldo_inicial != null && d.saldo_final != null ? Number(d.saldo_final) - Number(d.saldo_inicial) : Number(d.recebido) - Number(d.apostado);
 const sg = v => (v >= 0 ? '+' : '−') + eur(Math.abs(v));
+function renderLongo() {
+  const L = D.longo || [];
+  if (!L.length) { $('#vLongo').innerHTML = '<p class="empty">Sem apostas de longo prazo.</p>'; return; }
+  const tot = L.reduce((s, a) => s + Number(a.ap), 0), maxg = L.reduce((s, a) => s + Number(a.g), 0);
+  $('#vLongo').innerHTML = `<div class="conta"><span>${L.length} apostas · apostaste <b class="tab">${eur(tot)}</b></span><span>Decidem‑se em maio/junho</span></div>` +
+    L.map(a => `<article class="lp"><div class="h"><b>${esc(a.nome)}</b><span>${esc(a.casa || '')} · ${esc(a.data || '')}</span></div>
+      <div class="win tab">${eur(a.g)}</div>
+      ${a.pernas.map(l => `<div class="lg"><div>${esc(l.equipa)}<small>${esc(l.merc)} · ${esc(l.fim)}</small></div><span class="o tab">${n2(l.o)}</span></div>`).join('')}
+      <div class="ft"><span>Apostaste <b class="tab">${eur(a.ap)}</b></span><span>Odd <b class="tab">${n2(a.odd)}</b></span></div></article>`).join('');
+}
 function renderHist() {
   const H = (D.historico || []).map(x => ({ dia: x.dia, ...x.r }));
   if (!H.length) { $('#vHist').innerHTML = '<p class="empty">Ainda não há dias fechados.</p>'; return; }
@@ -258,8 +280,8 @@ function renderHist() {
       const dt = new Date(d.dia + 'T12:00:00'), lu2 = luDia(d), ini = d.saldo_inicial != null ? Number(d.saldo_inicial) : (d.saldo_final != null ? d.saldo_final - lu2 : null);
       return `<details class="dia"><summary><span class="d">${WD[dt.getDay()]}, ${dt.getDate()} ${MES[dt.getMonth()].slice(0, 3)}</span><span class="l tab ${lu2 >= 0 ? 'up' : 'dn'}">${sg(lu2)}</span>
         <span class="m">${d.ganhas} ganhas · ${d.perdidas} perdidas</span><span class="m" style="text-align:right">ver apostas ›</span></summary>
-        <div class="ex"><div><span>Começaste</span><b class="tab">${ini != null ? eur(ini) : '—'}</b></div><div><span>Apostado</span><b class="tab">${eur(d.apostado)}</b></div><div><span>Recebido</span><b class="tab">${eur(d.recebido)}</b></div><div><span>Acabaste</span><b class="tab">${d.saldo_final != null ? eur(d.saldo_final) : '—'}</b></div></div>
-        ${(d.apostas || []).map(a => `<div class="row"><span>${a.e === 'ganha' ? '✅' : '❌'} ${esc(a.nome)}</span><span class="${a.e === 'ganha' ? 'w' : 'x'} tab">${a.e === 'ganha' ? '+' + eur(a.g - a.ap) : '−' + eur(a.ap)}</span></div>`).join('')}
+        <div class="ex">${ini > 0 ? `<div><span>Começaste</span><b class="tab">${eur(ini)}</b></div>` : ''}<div><span>Apostado</span><b class="tab">${eur(d.apostado)}</b></div><div><span>Recebido</span><b class="tab">${eur(d.recebido)}</b></div>${ini > 0 ? `<div><span>Acabaste</span><b class="tab">${eur(d.saldo_final)}</b></div>` : ''}</div>
+        ${(d.apostas || []).map(a => `<div class="row"><span>${a.e === 'ganha' ? '✅' : '❌'} ${a.sim ? '👀 ' : ''}${esc(a.nome)}${a.sim ? ' (só a ver)' : ''}</span><span class="${a.e === 'ganha' ? 'w' : 'x'} tab">${a.e === 'ganha' ? '+' + eur(a.g - a.ap) : '−' + eur(a.ap)}</span></div>`).join('')}
       </details>`;
     }).join('');
   }
@@ -267,7 +289,7 @@ function renderHist() {
 }
 let vista = lsGet('ap-vista') || 'hoje';
 function mostrar() {
-  $('#vHoje').hidden = vista !== 'hoje'; $('#vHist').hidden = vista !== 'hist';
+  $('#vHoje').hidden = vista !== 'hoje'; $('#vHist').hidden = vista !== 'hist'; $('#vLongo').hidden = vista !== 'longo';
   document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.v === vista));
 }
 document.addEventListener('click', ev => {
@@ -277,18 +299,21 @@ document.addEventListener('click', ev => {
 const GRP = { todas: 'Todas', curso: 'Ao vivo', espera: 'A seguir', ganha: 'Ganhas', perdida: 'Perdidas' };
 function render() {
   if (!D || !D.apostas) return;
-  const A = D.apostas, rec = D.saldo_conta != null ? Number(D.saldo_conta) : (Number(D.saldo) || 0);
-  const max = rec + A.filter(a => a.e === 'curso' || a.e === 'espera').reduce((s, a) => s + a.g, 0), ini = D.saldo_inicio != null ? Number(D.saldo_inicio) : 55, lucro = rec - ini;
+  const A = D.apostas, R = A.filter(a => !a.sim);
+  const apo = R.reduce((s, a) => s + Number(a.ap), 0);
+  const rec = R.filter(a => a.e === 'ganha').reduce((s, a) => s + Number(a.g), 0);
+  const max = rec + R.filter(a => a.e === 'curso' || a.e === 'espera').reduce((s, a) => s + Number(a.g), 0), lucro = rec - apo;
   const pnl = $('#pnl');
-  pnl.innerHTML = (lucro >= 0 ? '+' : '−') + n2(Math.abs(lucro)) + '<small>€</small>';
+  pnl.innerHTML = (lucro > 0 ? '+' : lucro < 0 ? '−' : '') + eur(Math.abs(lucro)).replace(' €', '') + '<small>€</small>';
   pnl.className = 'pnl tab ' + (lucro >= 0 ? 'up' : 'down');
-  $('#pk').textContent = lucro >= 0 ? 'Estás a ganhar' : 'Estás a perder';
-  $('#ps').textContent = lucro >= 0 ? 'desde os ' + eur(ini) + ' com que começaste hoje' : 'faltam ' + eur(-lucro) + ' para voltares aos ' + eur(ini);
-  $('#rec').textContent = eur(rec); $('#apo').textContent = eur(A.reduce((s, a) => s + Number(a.ap), 0)); $('#max').textContent = eur(max);
-  const abertas = A.some(a => a.e === 'curso' || a.e === 'espera');
+  $('#pk').textContent = !R.length ? 'Hoje' : lucro >= 0 ? 'Estás a ganhar' : 'Estás a perder';
+  $('#ps').textContent = !R.length ? 'Ainda não apostaste hoje' : 'Apostaste ' + eur(apo) + ' hoje';
+  $('#rec').textContent = eur(rec); $('#apo').textContent = eur(apo); $('#max').textContent = eur(max);
+  const abertas = R.some(a => a.e === 'curso' || a.e === 'espera');
   $('#maxBox').hidden = !abertas; $('#stats').classList.toggle('dois', !abertas);
-  const top = Math.max(max, ini, 1);
-  $('#t0').style.width = (max / top * 100) + '%'; $('#t1').style.width = (rec / top * 100) + '%'; $('#mk').style.left = (ini / top * 100) + '%';
+  const top = Math.max(max, apo, 1);
+  $('#t0').style.width = (max / top * 100) + '%'; $('#t1').style.width = (rec / top * 100) + '%'; $('#mk').style.left = (apo / top * 100) + '%';
+  $('#mk').hidden = !R.length; $('#t0').parentElement.hidden = !R.length;
   const c = { todas: A.length, curso: 0, espera: 0, ganha: 0, perdida: 0 }; A.forEach(a => c[a.e]++);
   if (filtro !== 'todas' && !c[filtro]) filtro = 'todas';
   $('#chips').innerHTML = Object.keys(GRP).filter(k => k === 'todas' || c[k]).map(k => `<button type="button" class="chip${filtro === k ? ' on' : ''}" data-f="${k}">${GRP[k]}<em>${c[k]}</em></button>`).join('');
@@ -299,6 +324,7 @@ function render() {
   const t = D.atualizado ? new Date(D.atualizado) : null;
   $('#upd').innerHTML = `<i${live ? '' : ' style="background:#8e8e93;animation:none"'}></i><span>${live ? 'Ao vivo' : (t ? t.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) : '')}</span>`;
   if (!document.querySelector('.dia[open]')) renderHist();
+  renderLongo();
   mostrar();
   renderAvisos();
 }
