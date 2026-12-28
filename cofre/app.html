@@ -304,6 +304,27 @@ input[type=date].in{min-height:52px;-webkit-appearance:none;appearance:none}
 .pgv{font:700 15px 'Plus Jakarta Sans';white-space:nowrap}
 .aviso{background:rgba(255,120,120,.08);border:1px solid rgba(255,120,120,.35);color:#ffb3b3;border-radius:14px;padding:12px 14px;margin:6px 0 12px;font-size:14px}
 .aviso b{color:#fff}
+.hob{display:block;width:100%;text-align:center;color:inherit}
+.hring{position:relative;width:190px;height:190px;margin:10px auto 6px}
+.hring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.hring circle{fill:none;stroke-width:9}
+.hring .k{stroke:rgba(226,189,107,.12)}
+.hring .v{stroke:url(#gg);stroke:var(--g1);stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+.hc{position:absolute;inset:0;display:grid;place-content:center;gap:2px}
+.hc b{font:700 30px 'Plus Jakarta Sans';letter-spacing:-.03em}
+.hc span{font-size:13px;color:var(--mute)}
+.todo{display:grid;gap:8px}
+.todo button{display:flex;align-items:center;gap:10px;text-align:left;background:rgba(255,190,90,.07);border:1px solid rgba(226,189,107,.3);border-radius:16px;padding:12px 14px;color:var(--ink)}
+.todo b{flex:1;font:600 14px/1.35 'Plus Jakarta Sans'}
+.todo span{font-size:20px}
+.todo svg{width:16px;height:16px;color:var(--g2);flex:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.tl{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid var(--line);color:var(--ink);min-height:138px;transition:transform .15s}
+.tl:active{transform:scale(.96)}
+.ti{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);margin-bottom:6px}
+.tk{font-size:12.5px;color:var(--mute)}
+.tl b{font:700 22px 'Plus Jakarta Sans';letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ts{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .falta{display:block;margin:10px auto 0;background:none;border:0;color:var(--mute);font:500 13px 'Plus Jakarta Sans';text-decoration:underline dotted rgba(226,189,107,.5);text-underline-offset:3px}
 .mw{position:relative;display:grid;place-items:center}
 .notas .mw{display:block}
@@ -645,69 +666,57 @@ function folhaFixos() {
     ${fx.map(f => `<div class="op" style="cursor:default"><span class="ic">${f.falta > 0 ? '⏳' : '✅'}</span><span style="flex:1"><b>${esc(f.q)} · ${eur0(f.v)}</b><span>${f.falta <= 0 ? 'Já recebeste este mês' : f.tem > 0 ? 'Já veio ' + eur0(f.tem) + ', faltam ' + eur0(f.falta) : 'Ainda não veio este mês'}${f.ult ? ' · última vez ' + esc(dt(f.ult).toLowerCase()) : ''}</span></span></div>`).join('')}`);
 }
 function vInicio(el) {
-  const R = resumo(movsMes(mes));
-  const cfg = D.cfg || {}, lim = Number(cfg.limite) || 0;
+  const hj = mesK(new Date()); if (mes !== hj) mes = hj;
+  const R = resumo(movsMes(hj)), cfg = D.cfg || {};
   const h = new Date().getHours(), ola = h < 6 ? 'Boa noite' : h < 13 ? 'Bom dia' : h < 20 ? 'Boa tarde' : 'Boa noite';
-  const hj = mesK(new Date()), atual = mes === hj;
-  // comparar com o mês anterior até ao mesmo dia
-  const ant = mesMais(mes, -1), diaHoje = new Date().getDate();
-  const gAnt = movsMes(ant).filter(m => m.t === 'saida' && (!atual || Number(m.d.slice(8)) <= diaHoje)).reduce((a, m) => a + Number(m.v), 0);
-  const dif = num(R.gas - gAnt);
-  const comp = gAnt > 0 ? (Math.abs(dif) < 1 ? 'O mesmo que em ' + MESL[Number(ant.slice(5)) - 1] : `<b style="color:${dif < 0 ? 'var(--pos)' : 'var(--g1)'}">${eur0(Math.abs(dif))} ${dif < 0 ? 'menos' : 'mais'}</b> do que em ${MESL[Number(ant.slice(5)) - 1]}${atual ? ' até hoje' : ''}`) : '';
-  const rec = D.movs.filter(m => m.d && m.d.startsWith(mes) && m.t !== 'interna').slice(0, 5);
-  const objs = D.objs.filter(o => !o.feito);
-  const top = Object.entries(R.cats).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 4);
-  const pctLim = lim ? Math.min(100, R.gas / lim * 100) : 0;
-  const prev = el.querySelector('#tot')?.dataset.v || 0;
-  const L = 2 * Math.PI * 28;
+  const objs = D.objs.filter(o => !o.feito), o1 = objs[0], c1 = o1 && objConta(o1);
+  const devem = (D.devem || []).reduce((a, x) => a + Number(x.falta), 0);
+  const ps = proxPag(), M = mktMeses(), amanha = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  const rec = D.movs.filter(m => m.t !== 'interna').slice(0, 4);
+  // coisas a tratar: só aparecem quando há algo a fazer
+  const tarefas = [];
+  if (M && M.faltam.length) tarefas.push(['⚠️', 'A mãe ainda não pagou o marketing de ' + M.faltam.map(x => nomeMes(x.mk).toLowerCase()).join(', '), 'mkt']);
+  ps.filter(p => p.data <= amanha && p.paga !== 'Eu').forEach(p => tarefas.push(['📅', `${p.data === hoje() ? 'Hoje' : 'Amanhã'} sai ${eur(Number(p.valor))} (${esc(p.loja)}): ${p.paga === 'Mãe' ? 'pede à mãe' : 'confirma com o Vitor'}`, 'pags']));
+  if (new Date().getDate() >= 20) fixos(hj).filter(f => f.falta > 0).forEach(f => tarefas.push(['⏳', `Falta receber ${eur0(f.falta)} do ${esc(f.q)} este mês`, 'fixos']));
+  const L = 2 * Math.PI * 52;
+  const mk = M ? Object.keys(M.k.pagos || {}).sort().pop() : null;
   el.innerHTML = `<div class="fade">
-  <div class="top"><div><div class="hi">${ola}</div><h1>Rafaela</h1></div>
+  <div class="top"><div><div class="hi">${ola}, Rafaela</div><h1>O teu cofre</h1></div>
     <button class="round" id="bCfg" aria-label="Definições">${ICO.cfg}</button></div>
-  <div class="hero" id="hero"><div class="hin">
-    <div class="hrow"><button class="mesb" data-mn="-1" aria-label="Mês anterior">${ICO.l}</button><span class="hk" style="margin:0">Gastaste em ${MESL[Number(mes.slice(5)) - 1]}</span><button class="mesb" data-mn="1" aria-label="Mês seguinte" ${atual ? 'style="visibility:hidden"' : ''}>${ICO.r}</button></div>
-    <div class="big tab gt" id="tot" data-v="${prev}" style="text-align:center;margin-top:14px"><span>0,00</span><small>€</small></div>
-    <div class="hs" style="text-align:center;min-height:18px">${R.gas ? comp : 'Ainda sem gastos neste mês'}</div>
-    ${lim ? (() => { const [yy, mm] = mes.split('-').map(Number), diasMes = new Date(yy, mm, 0).getDate(), faltam = atual ? diasMes - diaHoje + 1 : 0, resto = lim - R.gas;
-      return `<div class="lim"><div class="lbar"><i class="${R.gas > lim ? 'over' : ''}" data-w="${pctLim}"></i></div><div class="lbl tab"><span>${R.gas > lim ? 'Passaste ' + eur0(-resto) + ' do limite' : 'Faltam ' + eur0(resto) + ' para o limite'}</span><span>limite ${eur0(lim)}</span></div></div>
-      ${atual && resto > 0 ? `<div class="dia2">Podes gastar <b class="tab">${eur0(resto / faltam)}</b> por dia até ao fim do mês</div>` : ''}`; })() : `${atual ? '<button class="dia2" id="defLim" style="width:100%">＋ Define quanto queres gastar por mês</button>' : ''}`}
-    <div class="pill tab">Recebeste <b>${eur0(R.ent)}</b></div>
-    ${(() => { if (!atual) return ''; const fx = fixos(mes).filter(f => f.falta > 0); return fx.length ? `<button class="falta" id="fixos">⏳ Falta receber: ${fx.map(f => esc(f.q) + ' ' + eur0(f.falta)).join(' · ')}</button>` : ''; })()}
-  </div></div>
   ${offline ? '<div class="off">Sem internet. Estás a ver os últimos dados guardados.</div>' : ''}
 
-  ${objs.map((o, i) => { const c = objConta(o), lg = ligacao(o); return `<button class="og" data-o="${o.id}" style="margin-top:12px;animation-delay:${i * 60}ms">
-    <span class="ring"><svg viewBox="0 0 64 64"><circle class="k" cx="32" cy="32" r="28"/><circle class="v" cx="32" cy="32" r="28" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-off="${L * (1 - c.pct / 100)}"/></svg><span>${esc(o.e || '🎯')}</span></span>
-    <span class="tx"><b>${esc(o.nome)}${lg ? ' <span style="display:inline;font-size:11px;color:var(--g2)">🔗 Revolut</span>' : ''}</b><div class="v tab">${eur(c.tem)} <span style="display:inline;font:600 13px 'Plus Jakarta Sans';color:var(--mute)">de ${eur0(c.alvo)}</span></div><span class="tab">${c.falta > 0 ? 'Faltam ' + eur0(c.falta) : 'Conseguiste 🎉'}</span></span>
-    <span class="pc tab">${Math.round(c.pct)}%</span></button>`; }).join('') || `<button class="op" id="novoObj"><span class="ic">🎯</span><span><b>Criar um objetivo</b><span>Para saber quanto falta para o que queres</span></span></button>`}
+  ${o1 ? `<button class="hero hob" id="hero" data-o="${o1.id}"><div class="hin">
+    <div class="hk">${esc(o1.e || '🎯')} ${esc(o1.nome)}</div>
+    <div class="hring"><svg viewBox="0 0 120 120"><circle class="k" cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-off="${L * (1 - c1.pct / 100)}"/></svg>
+      <div class="hc"><b class="tab gt">${eur(c1.tem)}</b><span class="tab">de ${eur0(c1.alvo)}</span></div></div>
+    <div class="hs">Faltam <b class="tab">${eur0(c1.falta)}</b>${ligacao(o1) ? ' · 🔗 ligado à poupança' : ''}</div>
+  </div></button>` : `<button class="op" id="novoObj"><span class="ic">🎯</span><span><b>Criar um objetivo</b><span>Para saber quanto falta</span></span></button>`}
 
-  ${(D.devem || []).length ? `<button class="op" id="devem" style="margin-top:12px"><span class="ic">🤝</span><span style="flex:1"><b>Devem-te ${eur0(D.devem.reduce((a, x) => a + Number(x.falta), 0))}</b><span>${D.devem.map(x => esc(x.nome) + ' ' + eur0(x.falta)).join(' · ')}</span></span><span style="color:var(--g2)">${ICO.r}</span></button>` : ''}
+  ${tarefas.length ? `<div class="sec"><h2>Para tratar</h2></div><div class="todo">${tarefas.map(t => `<button data-go="${t[2]}"><span>${t[0]}</span><b>${t[1]}</b>${ICO.r}</button>`).join('')}</div>` : ''}
 
-  ${(() => { const M = mktMeses(); if (!M) return ''; const pagos = Object.keys(M.k.pagos || {}).sort(); const ate = pagos.length ? nomeMes(pagos[pagos.length - 1]).toLowerCase() : '';
-    return `<button class="op" id="mkt" style="margin-top:12px"><span class="ic">${M.faltam.length ? '⚠️' : '💼'}</span><span style="flex:1"><b>Marketing da mãe</b><span style="${M.faltam.length ? 'color:#ff8a8a' : ''}">${M.faltam.length ? 'Falta pagar ' + M.faltam.map(x => nomeMes(x.mk).toLowerCase()).join(', ') : ate ? 'Pago até ' + ate + (M.atual && !M.atual.p ? '' : ' ✓') : 'Ainda não pagou'}</span></span><span style="color:var(--g2)">${ICO.r}</span></button>`; })()}
-  ${(() => { const ps = proxPag(); if (!ps.length) return ''; const p = ps[0], q = (QUEM[p.paga] || [p.paga])[0]; return `<button class="op" id="pags" style="margin-top:12px"><span class="ic">📅</span><span style="flex:1"><b>Próximo: ${esc(p.loja)} ${eur(Number(p.valor))}</b><span>${Number(p.data.slice(8))} ${MESL[Number(p.data.slice(5, 7)) - 1].slice(0, 3)} · ${q} · ${ps.length} marcados</span></span><span style="color:var(--g2)">${ICO.r}</span></button>`; })()}
-  <button class="op" id="vivo" style="margin-top:12px"><span class="ic">💶</span><span style="flex:1"><b>${cfg.vivo && cfg.vivo.total ? 'Dinheiro vivo: ' + eur(cfg.vivo.total) : 'Dinheiro vivo'}</b><span>${cfg.vivo && cfg.vivo.d ? 'Contado ' + esc(dt(cfg.vivo.d).toLowerCase()) + ' · toca para contar de novo' : 'Conta as notas e moedas que tens'}</span></span><span style="color:var(--g2)">${ICO.r}</span></button>
-
-  ${top.length ? `<div class="sec"><h2>Para onde foi</h2><button id="vAn">Ver mais</button></div>
-  <div class="tiles">${top.map(([c, v]) => `<button class="tile" data-cat="${esc(c)}"><span class="te">${emo(c, 'saida')}</span><span class="tn">${esc(c)}</span><b class="tab">${eur0(v)}</b><span class="tp tab">${Math.round(v / R.gas * 100)}%</span></button>`).join('')}</div>` : ''}
+  <div class="grid2">
+    <button class="tl" id="tGas"><span class="ti" style="--c:#e2bd6b">💸</span><span class="tk">Gastaste em ${MESL[Number(hj.slice(5)) - 1]}</span><b class="tab">${eur0(R.gas)}</b><span class="ts">Ver para onde foi</span></button>
+    <button class="tl" id="devem"><span class="ti" style="--c:#8fd3a8">🤝</span><span class="tk">Devem-te</span><b class="tab">${eur0(devem)}</b><span class="ts">${(D.devem || []).map(x => esc(x.nome)).join(' e ') || 'Ninguém'}</span></button>
+    <button class="tl" id="pags"><span class="ti" style="--c:#7fb2ff">📅</span><span class="tk">Próximo pagamento</span><b class="tab">${ps[0] ? eur(Number(ps[0].valor)) : '—'}</b><span class="ts">${ps[0] ? Number(ps[0].data.slice(8)) + ' ' + MESL[Number(ps[0].data.slice(5, 7)) - 1].slice(0, 3) + ' · ' + esc(ps[0].loja) : 'Nada marcado'}</span></button>
+    <button class="tl" id="mkt"><span class="ti" style="--c:#f3a6c8">💼</span><span class="tk">Marketing da mãe</span><b>${M && M.faltam.length ? '<span style="color:#ff8a8a">Em falta</span>' : mk ? 'Pago ✓' : '—'}</b><span class="ts">${mk ? 'até ' + nomeMes(mk).toLowerCase() : 'Ainda nada'}</span></button>
+  </div>
+  <button class="op" id="vivo" style="margin-top:10px"><span class="ic">💶</span><span style="flex:1"><b>Dinheiro vivo${cfg.vivo && cfg.vivo.total ? ': ' + eur(cfg.vivo.total) : ''}</b><span>Conta as notas e moedas que tens</span></span><span style="color:var(--g2)">${ICO.r}</span></button>
 
   <div class="sec"><h2>Últimos</h2><button id="vMov">Ver todos</button></div>
   <div class="feed">${rec.length ? rec.map(linha).join('') : `<div class="vazio"><span class="e">✨</span><b>Nada por aqui</b>Os movimentos da Revolut aparecem aqui sozinhos.</div>`}</div>
   </div>`;
-  contar($('#tot'), R.gas);
-  barras(el); ligarMes(el); ligarLinhas(el);
-  el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { vib(); folhaObj(Number(b.dataset.o)); });
-  el.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { vib(); folhaCat(b.dataset.cat, movsMes(mes)); });
+  barras(el); ligarLinhas(el);
+  el.querySelectorAll('.hring .v').forEach(c => requestAnimationFrame(() => setTimeout(() => c.style.strokeDashoffset = c.dataset.off, 60)));
+  if ($('#hero')) $('#hero').onclick = () => { vib(); folhaObj(o1.id); };
   if ($('#novoObj')) $('#novoObj').onclick = () => { vib(); folhaNovoObj(); };
   $('#vMov').onclick = () => { vib(); setTab('movs'); };
-  if ($('#vAn')) $('#vAn').onclick = () => { vib(); setTab('analise'); };
+  $('#tGas').onclick = () => { vib(); setTab('analise'); };
   $('#bCfg').onclick = () => { vib(); folhaCfg(); };
   $('#vivo').onclick = () => { vib(); folhaVivo(); };
-  if ($('#mkt')) $('#mkt').onclick = () => { vib(); folhaMkt(); };
-  if ($('#pags')) $('#pags').onclick = () => { vib(); folhaPag(); };
-  if ($('#fixos')) $('#fixos').onclick = () => { vib(); folhaFixos(); };
-  if ($('#defLim')) $('#defLim').onclick = () => { vib(); folhaLimite(); };
+  $('#mkt').onclick = () => { vib(); folhaMkt(); };
+  $('#pags').onclick = () => { vib(); folhaPag(); };
+  el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { vib(); ({ mkt: folhaMkt, pags: folhaPag, fixos: folhaFixos })[b.dataset.go](); });
   if ($('#devem')) $('#devem').onclick = () => { vib(); folha(`<h3>Quem te deve</h3><div class="sub">Da tua app "Quem me deve"</div><div class="feed" style="margin-top:14px">${D.devem.map(x => `<div class="it"><span class="ic">${x.nome === 'Mãe' ? '👩' : x.nome === 'Pai' ? '👨' : '🙂'}</span><span class="tx"><b>${esc(x.nome)}</b><span>Ainda falta pagar</span></span><span class="vl tab pos">${eur(x.falta)}</span></div>`).join('')}</div><div class="note">Quando eles te pagarem, regista na app "Quem me deve" e aqui atualiza sozinho.</div>`); };
-  heroVivo($('#hero'));
 }
 function heroVivo(h) {
   if (!h) return;
