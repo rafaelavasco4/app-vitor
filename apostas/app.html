@@ -178,13 +178,13 @@ const n2 = v => (Number(v) || 0).toFixed(2).replace('.', ',');
 const eur = v => { const t = n2(v); return (t.endsWith(',00') ? t.slice(0, -3) : t) + ' €'; };
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-let D = null, rxBase = 0, filtro = lsGet('ap-filtro') || 'todas';
+let D = null, filtro = lsGet('ap-filtro') || 'todas';
 function relogio(k) {
   const j = (D && D.jogos || {})[k] || {};
   if (j.estado !== 'ao vivo') return esc(j.min || '');
   if (String(j.min).includes('+')) return esc(String(j.min).replace(/'/g, '')); // tempo de compensação: ex. 90+3
-  if (j.seg == null) return esc(j.min || '');
-  const t = Math.max(0, Number(j.seg) + (Date.now() - rxBase) / 1000);
+  if (j.seg == null || j.segT == null) return esc(j.min || '');
+  const t = Math.max(0, Number(j.seg) + (Date.now() - Number(j.segT)) / 1000);
   const mm = Math.floor(t / 60), ss = Math.floor(t % 60);
   return mm + ":" + String(ss).padStart(2, '0');
 }
@@ -359,7 +359,7 @@ function avisosNovos(a, b) {
   }
 }
 async function ciclo() {
-  try { const d = await ler(); if (d) { D = d; rxBase = Date.now(); render(); } } catch (e) {}
+  try { const d = await ler(); if (d) { D = d; render(); } } catch (e) {}
 }
 document.addEventListener('click', ev => {
   const c = ev.target.closest('[data-f]'); if (!c) return;
