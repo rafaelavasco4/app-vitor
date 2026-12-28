@@ -677,7 +677,7 @@ function vInicio(el) {
 
   ${objs.map((o, i) => { const c = objConta(o), lg = ligacao(o); return `<button class="og" data-o="${o.id}" style="margin-top:12px;animation-delay:${i * 60}ms">
     <span class="ring"><svg viewBox="0 0 64 64"><circle class="k" cx="32" cy="32" r="28"/><circle class="v" cx="32" cy="32" r="28" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-off="${L * (1 - c.pct / 100)}"/></svg><span>${esc(o.e || '🎯')}</span></span>
-    <span class="tx"><b>${esc(o.nome)}${lg ? ' <span style="display:inline;font-size:11px;color:var(--g2)">🔗 Revolut</span>' : ''}</b><div class="v tab">${eur0(c.tem)} <span style="display:inline;font:600 13px 'Plus Jakarta Sans';color:var(--mute)">de ${eur0(c.alvo)}</span></div><span class="tab">${c.falta > 0 ? 'Faltam ' + eur0(c.falta) : 'Conseguiste 🎉'}</span></span>
+    <span class="tx"><b>${esc(o.nome)}${lg ? ' <span style="display:inline;font-size:11px;color:var(--g2)">🔗 Revolut</span>' : ''}</b><div class="v tab">${eur(c.tem)} <span style="display:inline;font:600 13px 'Plus Jakarta Sans';color:var(--mute)">de ${eur0(c.alvo)}</span></div><span class="tab">${c.falta > 0 ? 'Faltam ' + eur0(c.falta) : 'Conseguiste 🎉'}</span></span>
     <span class="pc tab">${Math.round(c.pct)}%</span></button>`; }).join('') || `<button class="op" id="novoObj"><span class="ic">🎯</span><span><b>Criar um objetivo</b><span>Para saber quanto falta para o que queres</span></span></button>`}
 
   ${(D.devem || []).length ? `<button class="op" id="devem" style="margin-top:12px"><span class="ic">🤝</span><span style="flex:1"><b>Devem-te ${eur0(D.devem.reduce((a, x) => a + Number(x.falta), 0))}</b><span>${D.devem.map(x => esc(x.nome) + ' ' + eur0(x.falta)).join(' · ')}</span></span><span style="color:var(--g2)">${ICO.r}</span></button>` : ''}
@@ -757,11 +757,11 @@ function vObjs(el) {
   const falta = num(ativos.reduce((a, o) => a + objConta(o).falta, 0));
   const card = (o, i) => { const c = objConta(o), L = 2 * Math.PI * 28; return `<button class="og${o.feito ? ' feito' : ''}" data-o="${o.id}" style="animation-delay:${i * 60}ms">
     <span class="ring"><svg viewBox="0 0 64 64"><circle class="k" cx="32" cy="32" r="28"/><circle class="v" cx="32" cy="32" r="28" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-off="${L * (1 - c.pct / 100)}"/></svg><span>${esc(o.e || '🎯')}</span></span>
-    <span class="tx"><b>${esc(o.nome)}</b><div class="v tab">${eur0(c.tem)} <span style="display:inline;font:600 13px 'Plus Jakarta Sans';color:var(--mute)">de ${eur0(c.alvo)}</span></div><span>${o.feito ? 'Conseguiste 🎉' : c.falta === 0 ? 'Chegaste ao valor 🎉' : 'Faltam ' + eur(c.falta) + (c.porMes ? ' · ' + eur0(c.porMes) + '/mês' : '')}</span></span>
+    <span class="tx"><b>${esc(o.nome)}</b><div class="v tab">${eur(c.tem)} <span style="display:inline;font:600 13px 'Plus Jakarta Sans';color:var(--mute)">de ${eur0(c.alvo)}</span></div><span>${o.feito ? 'Conseguiste 🎉' : c.falta === 0 ? 'Chegaste ao valor 🎉' : 'Faltam ' + eur(c.falta) + (c.porMes ? ' · ' + eur0(c.porMes) + '/mês' : '')}</span></span>
     <span class="pc tab">${Math.round(c.pct)}%</span></button>`; };
   el.innerHTML = `<div class="fade">
   <div class="top"><div><div class="hi">${ativos.length} ${ativos.length === 1 ? 'objetivo ativo' : 'objetivos ativos'}</div><h1>Objetivos</h1></div><button class="round" id="novo" aria-label="Novo objetivo"><span style="font-size:24px;color:var(--g2);line-height:1">+</span></button></div>
-  ${ativos.length > 1 ? `<div class="tot3"><div><span>Guardado</span><b class="tab gt">${eur0(tem)}</b></div><div><span>Meta total</span><b class="tab">${eur0(alvo)}</b></div><div><span>Falta</span><b class="tab">${eur0(falta)}</b></div></div>` : ''}
+  ${ativos.length > 1 ? `<div class="tot3"><div><span>Guardado</span><b class="tab gt">${eur(tem)}</b></div><div><span>Meta total</span><b class="tab">${eur0(alvo)}</b></div><div><span>Falta</span><b class="tab">${eur0(falta)}</b></div></div>` : ''}
   ${ativos.length ? ativos.map(card).join('') : `<div class="feed"><div class="vazio"><span class="e">🎯</span><b>Ainda sem objetivos</b>Cria um objetivo, como a viagem ou um carro novo, e vê quanto falta.</div></div>`}
   <button class="btn" id="novo2">+ Novo objetivo</button>
   ${feitos.length ? `<div class="sec"><h2>Conseguidos</h2><button id="tgl">${mostrarFeitos ? 'Esconder' : 'Mostrar (' + feitos.length + ')'}</button></div>${mostrarFeitos ? feitos.map(card).join('') : ''}` : ''}
@@ -1016,16 +1016,19 @@ function folhaObj(id) {
   const c = objConta(o), L = 2 * Math.PI * 80;
   const hist = [...c.ms].sort((a, b) => b.d.localeCompare(a.d) || b.id - a.id);
   folha(`<div class="big2"><span class="e">${esc(o.e || '🎯')}</span><b>${esc(o.nome)}</b><span>${o.prazo ? 'Até ' + dt(o.prazo) : 'Sem data limite'}</span></div>
-    <div class="ringbig"><svg viewBox="0 0 180 180"><circle class="k" cx="90" cy="90" r="80"/><circle class="v" cx="90" cy="90" r="80" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-off="${L * (1 - c.pct / 100)}"/></svg><div class="c"><div><b class="tab gt">${Math.round(c.pct)}%</b><span class="tab">${eur0(c.tem)} de ${eur0(c.alvo)}</span></div></div></div>
-    <div class="tot3"><div><span>Tens</span><b class="tab gt">${eur0(c.tem)}</b></div><div><span>Falta</span><b class="tab">${eur0(c.falta)}</b></div><div><span>${c.porMes ? 'Por mês' : 'Meta'}</span><b class="tab">${c.porMes ? eur0(c.porMes) : eur0(c.alvo)}</b></div></div>
+    <div class="ringbig"><svg viewBox="0 0 180 180"><circle class="k" cx="90" cy="90" r="80"/><circle class="v" cx="90" cy="90" r="80" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-off="${L * (1 - c.pct / 100)}"/></svg><div class="c"><div><b class="tab gt">${Math.round(c.pct)}%</b><span class="tab">${eur(c.tem)} de ${eur0(c.alvo)}</span></div></div></div>
+    <div class="tot3"><div><span>Tens</span><b class="tab gt">${eur(c.tem)}</b></div><div><span>Falta</span><b class="tab">${eur0(c.falta)}</b></div><div><span>${c.porMes ? 'Por mês' : 'Meta'}</span><b class="tab">${c.porMes ? eur0(c.porMes) : eur0(c.alvo)}</b></div></div>
     ${c.porMes ? `<div class="note">Para chegar lá ${c.meses === 1 ? 'este mês' : 'em ' + c.meses + ' meses'}, guarda <b>${eur(c.porMes)}</b> por mês${c.meses > 1 ? ` (cerca de <b>${eur(c.falta / (c.meses * 4.33))}</b> por semana)` : ''}.</div>` : c.falta === 0 ? '<div class="note">Já chegaste ao valor! 🎉 Podes marcar como conseguido.</div>' : ''}
-    ${ligacao(o) ? `<div class="note">🔗 <b>Ligado à poupança da Revolut.</b> Atualiza sozinho quando pões ou tiras dinheiro de lá.</div>` : `<div class="row2"><button class="btn" id="por" style="margin-top:14px">+ Pôr</button><button class="btn sec2" id="tir" style="margin-top:14px">− Tirar</button></div>`}
+    ${ligacao(o) ? `<div class="note">🔗 <b>Ligado à poupança da Revolut.</b> Atualiza sozinho quando pões ou tiras dinheiro de lá.</div><button class="btn sec2" id="corr" style="margin-top:10px">O valor não está certo? Corrigir</button>` : `<div class="row2"><button class="btn" id="por" style="margin-top:14px">+ Pôr</button><button class="btn sec2" id="tir" style="margin-top:14px">− Tirar</button></div>`}
     <div class="sec" style="margin-top:22px"><h2>Histórico</h2><button id="ed">Editar</button></div>
     <div class="feed">${hist.length ? hist.map(m => `<button class="it" data-m="${m.id}"><span class="ic">${Number(m.v) < 0 ? '↘︎' : '🪙'}</span><span class="tx"><b>${Number(m.v) < 0 ? 'Tiraste' : 'Guardaste'}</b><span>${esc(dt(m.d) + (m.n ? ' · ' + m.n : ''))}</span></span><span class="vl tab ${Number(m.v) < 0 ? '' : 'obj'}">${Number(m.v) < 0 ? '−' : '+'}${eur(Math.abs(m.v))}</span></button>`).join('') : '<div class="vazio"><b>Ainda sem dinheiro guardado</b>Toca em "Pôr" para começar.</div>'}</div>`, sh => {
     barras(sh);
     const abre = dir => { vib(); trocar(() => { folhaMov('objetivo', null, o.id); const s = $('#sh'); if (dir < 0) s.querySelector('#dirT').click(); }); };
     if (sh.querySelector('#por')) { sh.querySelector('#por').onclick = () => abre(1); sh.querySelector('#tir').onclick = () => abre(-1); }
     sh.querySelector('#ed').onclick = () => { vib(); trocar(() => folhaNovoObj(o)); };
+    if (sh.querySelector('#corr')) sh.querySelector('#corr').onclick = () => { vib(); trocar(() => folha(`<h3>Quanto tens na poupança?</h3><div class="sub">Vê o valor certo na Revolut e escreve-o aqui, com os cêntimos</div><input class="in" id="nv" inputmode="decimal" value="${String(c.tem).replace('.', ',')}"><button class="btn" id="okv">Guardar</button>`, s2 => {
+      s2.querySelector('#okv').onclick = async () => { const v = num(Number(String(s2.querySelector('#nv').value).replace(/\s|€/g, '').replace(',', '.'))); if (!(v >= 0)) return; const lig = Object.assign({}, D.cfg.ligacoes); lig[o.id] = Object.assign({}, lig[o.id], { base: v, id: Math.max(0, ...D.movs.map(m => m.id)) }); if (await guardar('cfg', { ligacoes: lig }, 'Agora tens ' + eur(v))) fechar(); };
+    })); };
     sh.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { vib(); const m = D.movs.find(x => x.id === Number(b.dataset.m)); if (m) trocar(() => folhaMov(m.t, m)); });
   });
 }
