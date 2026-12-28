@@ -178,7 +178,15 @@ const n2 = v => (Number(v) || 0).toFixed(2).replace('.', ',');
 const eur = v => { const t = n2(v); return (t.endsWith(',00') ? t.slice(0, -3) : t) + ' €'; };
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-let D = null, filtro = lsGet('ap-filtro') || 'todas';
+let D = null, rxBase = 0, filtro = lsGet('ap-filtro') || 'todas';
+function relogio(k) {
+  const j = (D && D.jogos || {})[k] || {};
+  if (j.estado !== 'ao vivo' || j.seg == null) return esc(j.min || '');
+  const t = Math.max(0, Number(j.seg) + (Date.now() - rxBase) / 1000);
+  const mm = Math.floor(t / 60), ss = Math.floor(t % 60);
+  return mm + ":" + String(ss).padStart(2, '0');
+}
+setInterval(() => { document.querySelectorAll('[data-clk]').forEach(el => { el.textContent = relogio(el.dataset.clk); }); }, 1000);
 
 const COR = { Villarreal: '#f5c400', Sabah: '#c2185b', Viking: '#b71c1c', Feyenoord: '#d50000', Barcelona: '#a50044', 'Man. City': '#6cabdd', Roma: '#8e1f2f', Sporting: '#00804a', AEK: '#ffd200', Galatasaray: '#a90432', Bayern: '#dc052d', 'Slavia Praga': '#c8102e', 'Man. United': '#da291c', Leipzig: '#0c2043' };
 const INI = t => t.replace(/^Man\. /, 'M').split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase();
@@ -200,7 +208,8 @@ async function ler() {
 function jogo(k) {
   const j = (D.jogos || {})[k] || {}, [a, b, h, lg, sp] = D.nomes[k] || ['', '', ''];
   const on = !!j.estado && j.estado !== 'agendado';
-  const badge = !on ? `<span class="badge">Hoje ${esc(h)}</span>` : j.estado === 'terminado' ? '<span class="badge ft">Final</span>' : j.estado === 'intervalo' ? '<span class="badge live">Intervalo</span>' : `<span class="badge live">${esc(j.min)}</span>`;
+  const vivoClk = j.estado === 'ao vivo' && j.seg != null;
+  const badge = !on ? `<span class="badge">Hoje ${esc(h)}</span>` : j.estado === 'terminado' ? '<span class="badge ft">Final</span>' : j.estado === 'intervalo' ? '<span class="badge live">Intervalo</span>' : vivoClk ? `<span class="badge live" data-clk="${esc(k)}">${relogio(k)}</span>` : `<span class="badge live">${esc(j.min)}</span>`;
   return { j, a, b, on, badge, bb: sp === 'bb', lg: lg || 'Champions League' };
 }
 function prog(l) {
@@ -348,7 +357,7 @@ function avisosNovos(a, b) {
   }
 }
 async function ciclo() {
-  try { const d = await ler(); if (d) { D = d; render(); } } catch (e) {}
+  try { const d = await ler(); if (d) { D = d; rxBase = Date.now(); render(); } } catch (e) {}
 }
 document.addEventListener('click', ev => {
   const c = ev.target.closest('[data-f]'); if (!c) return;
