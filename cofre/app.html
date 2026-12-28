@@ -1095,7 +1095,7 @@ function folhaVivo() {
     <div class="sec" style="margin-top:18px"><h2>Notas</h2></div>
     <div class="notas">${NOTAS.map(([v]) => `<div class="mw"><button class="nota" data-v="${v}" aria-label="Nota de ${v} euros"><img src="img/n${v}.webp" alt="" draggable="false"></button></div>`).join('')}</div>
     <div class="sec"><h2>Moedas</h2></div>
-    <div class="moedas">${MOEDAS.map(([v, k, l, mm]) => `<div class="mw"><button class="moeda" data-v="${v}" aria-label="Moeda de ${l}" style="width:${Math.round(mm / 25.75 * 74)}px;height:${Math.round(mm / 25.75 * 74)}px"><img src="img/c${k}.webp" alt="" draggable="false"></button><small>${l.replace('cêntimos', 'cênt.').replace('cêntimo', 'cênt.')}</small></div>`).join('')}</div>
+    <div class="moedas">${MOEDAS.map(([v, k, l, mm]) => `<div class="mw"><button class="moeda" data-v="${v}" aria-label="Moeda de ${l}" style="width:${Math.round(mm / 25.75 * 74)}px;height:${Math.round(mm / 25.75 * 74)}px"><img src="img/c${k}.webp?v=2" alt="" draggable="false"></button><small>${l.replace('cêntimos', 'cênt.').replace('cêntimo', 'cênt.')}</small></div>`).join('')}</div>
     <button class="btn" id="ok">Guardar</button><button class="btn del" id="zero">Limpar tudo</button>
     ${v0.d ? `<div class="sub" style="text-align:center;margin-top:6px">Última contagem: ${esc(dt(v0.d).toLowerCase())}</div>` : ''}`, sh => {
     const pinta = () => {
