@@ -302,6 +302,8 @@ input[type=date].in{min-height:52px;-webkit-appearance:none;appearance:none}
 .pgt span{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pgt i{font-style:normal;font-weight:600}
 .pgv{font:700 15px 'Plus Jakarta Sans';white-space:nowrap}
+.aviso{background:rgba(255,120,120,.08);border:1px solid rgba(255,120,120,.35);color:#ffb3b3;border-radius:14px;padding:12px 14px;margin:6px 0 12px;font-size:14px}
+.aviso b{color:#fff}
 .falta{display:block;margin:10px auto 0;background:none;border:0;color:var(--mute);font:500 13px 'Plus Jakarta Sans';text-decoration:underline dotted rgba(226,189,107,.5);text-underline-offset:3px}
 .mw{position:relative;display:grid;place-items:center}
 .notas .mw{display:block}
@@ -613,6 +615,30 @@ function folhaPag() {
       <div class="card" style="padding:4px 0">${l.map(p => { const [t, c] = QUEM[p.paga] || [p.paga, 'var(--mute)']; return `<div class="pg"><div class="pgd"><b>${Number(p.data.slice(8))}</b><span>${MESL[Number(p.data.slice(5, 7)) - 1].slice(0, 3)}</span></div><div class="pgt"><b>${esc(p.loja)}</b><span>${esc(p.oque || '')}</span><span><i style="color:${c}">● ${t}</i> · ${p.cartao === 'Conjunta' ? 'conta conjunta' : 'teu cartão'} · ${esc(p.n || '')}</span></div><div class="pgv tab">${eur(Number(p.valor))}</div></div>`; }).join('')}</div>`; }).join('') || '<div class="vazio">Não tens pagamentos marcados.</div>'}
     <div class="sub" style="margin-top:14px;text-align:center">Recebes um aviso no dia antes dos que paga o Vitor ou a mãe.</div>`);
 }
+/* marketing da mãe: 60 € por mês */
+function mktMeses() {
+  const k = (D.cfg && D.cfg.mkt); if (!k || !k.inicio) return null;
+  const agora = mesK(new Date()), pagos = k.pagos || {};
+  const ult = Object.keys(pagos).sort().pop() || agora, fim = ult > agora ? ult : agora;
+  const out = []; let [y, m] = k.inicio.split('-').map(Number);
+  while (true) { const mk = `${y}-${String(m).padStart(2, '0')}`; if (mk > fim) break; out.push({ mk, p: pagos[mk], passado: mk < agora, atual: mk === agora }); m++; if (m > 12) { m = 1; y++; } }
+  return { k, out, faltam: out.filter(x => !x.p && x.passado), atual: out.find(x => x.atual) };
+}
+const nomeMes = mk => { const n = MESL[Number(mk.slice(5)) - 1]; return n[0].toUpperCase() + n.slice(1) + (mk.slice(0, 4) !== String(new Date().getFullYear()) ? ' ' + mk.slice(0, 4) : ''); };
+function folhaMkt() {
+  const M = mktMeses(); if (!M) return;
+  folha(`<h3>Marketing da mãe</h3><div class="sub">${eur0(M.k.valor || 60)} por mês pelos posts</div>
+    ${M.faltam.length ? `<div class="aviso">⚠️ Ainda não pagou: <b>${M.faltam.map(x => nomeMes(x.mk).toLowerCase()).join(', ')}</b></div>` : ''}
+    <div class="card" style="padding:4px 0">${M.out.slice().reverse().map(x => { const adi = x.p && x.p.d && x.p.d.slice(0, 7) < x.mk; return `<button class="pg mk" data-mk="${x.mk}" style="width:100%;text-align:left"><div class="pgd" style="${x.p ? '' : x.passado ? 'border-color:rgba(255,120,120,.5)' : ''}"><b style="font-size:20px">${x.p ? '✓' : x.passado ? '!' : '…'}</b></div><div class="pgt"><b>${nomeMes(x.mk)}</b><span>${x.p ? 'Pago a ' + esc(dt(x.p.d).toLowerCase()) + (adi ? ' · adiantado' : '') : x.passado ? 'Não pagou' : 'Ainda não pagou este mês'}</span></div><div class="pgv tab" style="color:${x.p ? 'var(--ok, #7ddc9b)' : x.passado ? '#ff8a8a' : 'var(--mute)'}">${x.p ? eur0(M.k.valor || 60) : '—'}</div></button>`; }).join('')}</div>
+    <div class="sub" style="margin-top:12px;text-align:center">Os 60 € que ela manda pela Revolut entram aqui sozinhos. Toca num mês para o marcar à mão.</div>`, sh => {
+    sh.querySelectorAll('.mk').forEach(b => b.onclick = () => {
+      vib(); const mk = b.dataset.mk, pagos = Object.assign({}, M.k.pagos || {}), tem = !!pagos[mk];
+      trocar(() => folha(`<h3>${nomeMes(mk)}</h3><div class="sub">${tem ? 'Este mês está marcado como pago.' : 'Este mês ainda não está pago.'}</div><button class="btn" id="sim">${tem ? 'Marcar como não pago' : 'Marcar como pago (em mão)'}</button>`, s2 => {
+        s2.querySelector('#sim').onclick = async () => { if (tem) delete pagos[mk]; else pagos[mk] = { d: hoje(), nota: 'Marcado à mão' }; if (await guardar('cfg', { mkt: Object.assign({}, M.k, { pagos }) }, 'Guardado')) fechar(); };
+      }));
+    });
+  });
+}
 function folhaFixos() {
   const fx = fixos(mesK(new Date()));
   folha(`<h3>Dinheiro certo do mês</h3><div class="sub">O que recebes todos os meses</div>
@@ -656,6 +682,8 @@ function vInicio(el) {
 
   ${(D.devem || []).length ? `<button class="op" id="devem" style="margin-top:12px"><span class="ic">🤝</span><span style="flex:1"><b>Devem-te ${eur0(D.devem.reduce((a, x) => a + Number(x.falta), 0))}</b><span>${D.devem.map(x => esc(x.nome) + ' ' + eur0(x.falta)).join(' · ')}</span></span><span style="color:var(--g2)">${ICO.r}</span></button>` : ''}
 
+  ${(() => { const M = mktMeses(); if (!M) return ''; const pagos = Object.keys(M.k.pagos || {}).sort(); const ate = pagos.length ? nomeMes(pagos[pagos.length - 1]).toLowerCase() : '';
+    return `<button class="op" id="mkt" style="margin-top:12px"><span class="ic">${M.faltam.length ? '⚠️' : '💼'}</span><span style="flex:1"><b>Marketing da mãe</b><span style="${M.faltam.length ? 'color:#ff8a8a' : ''}">${M.faltam.length ? 'Falta pagar ' + M.faltam.map(x => nomeMes(x.mk).toLowerCase()).join(', ') : ate ? 'Pago até ' + ate + (M.atual && !M.atual.p ? '' : ' ✓') : 'Ainda não pagou'}</span></span><span style="color:var(--g2)">${ICO.r}</span></button>`; })()}
   ${(() => { const ps = proxPag(); if (!ps.length) return ''; const p = ps[0], q = (QUEM[p.paga] || [p.paga])[0]; return `<button class="op" id="pags" style="margin-top:12px"><span class="ic">📅</span><span style="flex:1"><b>Próximo: ${esc(p.loja)} ${eur(Number(p.valor))}</b><span>${Number(p.data.slice(8))} ${MESL[Number(p.data.slice(5, 7)) - 1].slice(0, 3)} · ${q} · ${ps.length} marcados</span></span><span style="color:var(--g2)">${ICO.r}</span></button>`; })()}
   <button class="op" id="vivo" style="margin-top:12px"><span class="ic">💶</span><span style="flex:1"><b>${cfg.vivo && cfg.vivo.total ? 'Dinheiro vivo: ' + eur(cfg.vivo.total) : 'Dinheiro vivo'}</b><span>${cfg.vivo && cfg.vivo.d ? 'Contado ' + esc(dt(cfg.vivo.d).toLowerCase()) + ' · toca para contar de novo' : 'Conta as notas e moedas que tens'}</span></span><span style="color:var(--g2)">${ICO.r}</span></button>
 
@@ -674,6 +702,7 @@ function vInicio(el) {
   if ($('#vAn')) $('#vAn').onclick = () => { vib(); setTab('analise'); };
   $('#bCfg').onclick = () => { vib(); folhaCfg(); };
   $('#vivo').onclick = () => { vib(); folhaVivo(); };
+  if ($('#mkt')) $('#mkt').onclick = () => { vib(); folhaMkt(); };
   if ($('#pags')) $('#pags').onclick = () => { vib(); folhaPag(); };
   if ($('#fixos')) $('#fixos').onclick = () => { vib(); folhaFixos(); };
   if ($('#defLim')) $('#defLim').onclick = () => { vib(); folhaLimite(); };
