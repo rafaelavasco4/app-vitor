@@ -634,15 +634,22 @@ function fixos(mk) {
   });
 }
 /* pagamentos marcados (Klarna) */
-function proxPag() { return ((D.cfg && D.cfg.prest) || []).filter(p => p.data >= hoje()).sort((a, b) => a.data < b.data ? -1 : 1); }
+function proxPag() {
+  const L = [...((D.cfg && D.cfg.prest) || [])], h = hoje();
+  ((D.cfg && D.cfg.lembretes) || []).forEach(r => {
+    if (r.mensal) { const d = new Date(); for (let i = 0; i < 3; i++) { const x = new Date(d.getFullYear(), d.getMonth() + i, r.dia); const iso = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; L.push({ loja: r.nome, oque: 'Todos os meses a ' + r.dia + ' · aviso no dia antes', valor: r.valor, data: iso, paga: 'Eu', cartao: 'Pessoal', n: 'mensal', lem: 1 }); } }
+    else L.push({ loja: r.nome, oque: r.fim ? 'O teste grátis acaba a ' + Number(r.fim.slice(8)) + ' ' + MESL[Number(r.fim.slice(5, 7)) - 1].slice(0, 3) + '. Cancela antes!' : '', valor: r.valor, data: r.aviso, paga: 'Eu', cartao: 'Pessoal', acao: 1, lem: 1 });
+  });
+  return L.filter(p => p.data >= h).sort((a, b) => a.data < b.data ? -1 : 1);
+}
 const QUEM = { Vitor: ['Paga o Vitor', '#7fb2ff'], 'Mãe': ['Paga a mãe', '#f3a6c8'], Eu: ['Pagas tu', 'var(--g1)'] };
 function folhaPag() {
   const ps = proxPag(), meses = {};
   ps.forEach(p => (meses[p.data.slice(0, 7)] = meses[p.data.slice(0, 7)] || []).push(p));
-  folha(`<h3>Próximos pagamentos</h3><div class="sub">Prestações da Klarna e quem paga cada uma</div>
-    ${Object.entries(meses).map(([mk, l]) => { const teu = l.filter(p => p.paga === 'Eu').reduce((a, p) => a + Number(p.valor), 0); return `<div class="sec"><h2>${MESL[Number(mk.slice(5)) - 1][0].toUpperCase() + MESL[Number(mk.slice(5)) - 1].slice(1)}</h2><span class="tab" style="color:var(--mute);font-size:13px">Do teu bolso: <b style="color:var(--ink)">${eur(teu)}</b></span></div>
-      <div class="card" style="padding:4px 0">${l.map(p => { const [t, c] = QUEM[p.paga] || [p.paga, 'var(--mute)']; return `<div class="pg"><div class="pgd"><b>${Number(p.data.slice(8))}</b><span>${MESL[Number(p.data.slice(5, 7)) - 1].slice(0, 3)}</span></div><div class="pgt"><b>${esc(p.loja)}</b><span>${esc(p.oque || '')}</span><span><i style="color:${c}">● ${t}</i> · ${p.cartao === 'Conjunta' ? 'conta conjunta' : 'teu cartão'} · ${esc(p.n || '')}</span></div><div class="pgv tab">${eur(Number(p.valor))}</div></div>`; }).join('')}</div>`; }).join('') || '<div class="vazio">Não tens pagamentos marcados.</div>'}
-    <div class="sub" style="margin-top:14px;text-align:center">Recebes um aviso no dia antes dos que paga o Vitor ou a mãe.</div>`);
+  folha(`<h3>Próximos pagamentos</h3><div class="sub">Klarna, subscrições e lembretes</div>
+    ${Object.entries(meses).map(([mk, l]) => { const teu = l.filter(p => p.paga === 'Eu' && !p.acao).reduce((a, p) => a + Number(p.valor), 0); return `<div class="sec"><h2>${MESL[Number(mk.slice(5)) - 1][0].toUpperCase() + MESL[Number(mk.slice(5)) - 1].slice(1)}</h2><span class="tab" style="color:var(--mute);font-size:13px">Do teu bolso: <b style="color:var(--ink)">${eur(teu)}</b></span></div>
+      <div class="card" style="padding:4px 0">${l.map(p => { const [t, c] = QUEM[p.paga] || [p.paga, 'var(--mute)']; return `<div class="pg"><div class="pgd"><b>${Number(p.data.slice(8))}</b><span>${MESL[Number(p.data.slice(5, 7)) - 1].slice(0, 3)}</span></div><div class="pgt"><b>${esc(p.loja)}</b><span>${esc(p.oque || '')}</span><span>${p.acao ? '<i style="color:#ff8a8a">● Lembrete para cancelar</i>' : `<i style="color:${c}">● ${t}</i> · ${p.cartao === 'Conjunta' ? 'conta conjunta' : 'teu cartão'}${p.n ? ' · ' + esc(p.n) : ''}`}</span></div><div class="pgv tab">${p.acao ? '<span style="color:#ff8a8a">Cancelar</span>' : eur(Number(p.valor))}</div></div>`; }).join('')}</div>`; }).join('') || '<div class="vazio">Não tens pagamentos marcados.</div>'}
+    <div class="sub" style="margin-top:14px;text-align:center">Recebes um aviso no telemóvel no dia antes, às 10h.</div>`);
 }
 /* marketing da mãe: 60 € por mês */
 function mktMeses() {
@@ -684,7 +691,7 @@ function vInicio(el) {
   // coisas a tratar: só aparecem quando há algo a fazer
   const tarefas = [];
   if (M && M.faltam.length) tarefas.push(['⚠️', 'A mãe ainda não pagou o marketing de ' + M.faltam.map(x => nomeMes(x.mk).toLowerCase()).join(', '), 'mkt']);
-  ps.filter(p => p.data <= amanha && p.paga !== 'Eu').forEach(p => tarefas.push(['📅', `${p.data === hoje() ? 'Hoje' : 'Amanhã'} sai ${eur(Number(p.valor))} (${esc(p.loja)}): ${p.paga === 'Mãe' ? 'pede à mãe' : 'confirma com o Vitor'}`, 'pags']));
+  ps.filter(p => p.data <= amanha && (p.paga !== 'Eu' || p.lem)).forEach(p => tarefas.push(p.acao ? ['▶️', `Cancela hoje: ${esc(p.loja.replace('Cancelar ', ''))}`, 'pags'] : ['📅', `${p.data === hoje() ? 'Hoje' : 'Amanhã'} sai ${eur(Number(p.valor))} (${esc(p.loja)})${p.paga === 'Mãe' ? ': pede à mãe' : p.paga === 'Vitor' ? ': confirma com o Vitor' : ''}`, 'pags']));
   if (new Date().getDate() >= 20) fixos(hj).filter(f => f.falta > 0).forEach(f => tarefas.push(['⏳', `Falta receber ${eur0(f.falta)} do ${esc(f.q)} este mês`, 'fixos']));
   const L = 2 * Math.PI * 52;
   const mk = M ? Object.keys(M.k.pagos || {}).sort().pop() : null;
@@ -705,7 +712,7 @@ function vInicio(el) {
   <div class="grid2">
     <button class="tl" id="tGas"><span class="ti" style="--c:#e2bd6b">💸</span><span class="tk">Gastaste em ${MESL[Number(hj.slice(5)) - 1]}</span><b class="tab">${eur0(R.gas)}</b><span class="ts">Ver para onde foi</span></button>
     <button class="tl" id="devem"><span class="ti" style="--c:#8fd3a8">🤝</span><span class="tk">Devem-te</span><b class="tab">${eur0(devem)}</b><span class="ts">${(D.devem || []).map(x => esc(x.nome)).join(' e ') || 'Ninguém'}</span></button>
-    <button class="tl" id="pags"><span class="ti" style="--c:#7fb2ff">📅</span><span class="tk">Próximo pagamento</span><b class="tab">${ps[0] ? eur(Number(ps[0].valor)) : '—'}</b><span class="ts">${ps[0] ? Number(ps[0].data.slice(8)) + ' ' + MESL[Number(ps[0].data.slice(5, 7)) - 1].slice(0, 3) + ' · ' + esc(ps[0].loja) : 'Nada marcado'}</span></button>
+    <button class="tl" id="pags"><span class="ti" style="--c:#7fb2ff">📅</span><span class="tk">Próximo pagamento</span><b class="tab">${ps[0] ? (ps[0].acao ? 'Cancelar' : eur(Number(ps[0].valor))) : '—'}</b><span class="ts">${ps[0] ? Number(ps[0].data.slice(8)) + ' ' + MESL[Number(ps[0].data.slice(5, 7)) - 1].slice(0, 3) + ' · ' + esc(ps[0].loja) : 'Nada marcado'}</span></button>
     <button class="tl" id="mkt"><span class="ti" style="--c:#f3a6c8">💼</span><span class="tk">Marketing da mãe</span><b>${M && M.faltam.length ? '<span style="color:#ff8a8a">Em falta</span>' : mk ? 'Pago ✓' : '—'}</b><span class="ts">${mk ? 'até ' + nomeMes(mk).toLowerCase() : 'Ainda nada'}</span></button>
   </div>
   <button class="op" id="vivo" style="margin-top:10px"><span class="ic">💶</span><span style="flex:1"><b>Dinheiro vivo${cfg.vivo && cfg.vivo.total ? ': ' + eur(cfg.vivo.total) : ''}</b><span>Conta as notas e moedas que tens</span></span><span style="color:var(--g2)">${ICO.r}</span></button>
