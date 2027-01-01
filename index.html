@@ -1877,15 +1877,15 @@ if (isFds(TODAY)) MEALS.splice(0, MEALS.length,
   { h: 21, n: 'Jantar', it: '450 g de arroz, massa ou batata · 1 concha de feijão · frango, peru ou peixe · salada · 2 colheres de azeite por cima · 1 fruta' });
 /* Enquanto não há compras (PAUSA_COMPRAS): comida só com o que há em casa, dia a dia, até ele receber (4 ou 5/1/2027). Pedido da Rafaela a 26/12: nada de arroz ao pequeno-almoço nem aos lanches.
    Contas de 27/12 a 5/1: 12 fatias de pão (pequeno-almoço, 6 dias), 12 wraps, 8 latas de atum e 1 iogurte proteico. O pão primeiro, porque se estraga antes.
-   Cada dia: [pequeno-almoço, lanche]. De 6/1 a 5/2/2027 (CASA_FIM) é igual a 1/1, mas com sandes em vez de wraps (pedido da Rafaela). Depois segue CASA_SEM. Ao pequeno-almoço é SEMPRE pão, nunca wrap (Rafaela, 1/1/2027). O mesmo em FD, mais abaixo, e na função aviso-sabado. */
+   Cada dia: [pequeno-almoço, lanche]. De 6/1 a 5/2/2027 (CASA_FIM) é igual a 1/1, mas com sandes em vez de wraps (pedido da Rafaela). Depois segue CASA_SEM. Ao pequeno-almoço é SEMPRE pão, nunca wrap (Rafaela, 1/1/2027). A 3/1 não há pão em casa (sempao): mais 1 ovo. O mesmo em FD, mais abaixo, e na função aviso-sabado. */
 const CASA_DIAS = {
   '2026-12-27': ['pao', 'massaAtum'], '2026-12-28': ['pao', 'wrapsIog'], '2026-12-29': ['pao', 'batata'], '2026-12-30': ['pao', 'wraps'], '2026-12-31': ['pao', 'omelete'], '2027-01-01': ['pao', 'wraps'],
-  '2027-01-02': ['papo', 'wrapsAtum'], '2027-01-03': ['pao', 'omeleteFds'], '2027-01-04': ['pao', 'massa'], '2027-01-05': ['pao', 'batata']
+  '2027-01-02': ['papo', 'wrapsAtum'], '2027-01-03': ['sempao', 'omeleteFds'], '2027-01-04': ['pao', 'massa'], '2027-01-05': ['pao', 'batata']
 };
 const CASA_SEM = ['omeleteFds', 'massa', 'omelete', 'massa', 'omelete', 'massa', 'massaFds'].map(l => ['pao', l]); // 0 = domingo
 const CASA_FIM = '2027-02-05';
 const casaDia = date => CASA_DIAS[date] || (date <= CASA_FIM ? ['pao', isFds(date) ? 'sandesFds' : 'sandes'] : CASA_SEM[parseIso(date).getDay()]);
-const casaPeq = date => `${isFds(date) ? 4 : 3} ovos mexidos ou omelete · ${{ pao: '2 fatias de pão', papo: '1 papo-seco', wrap: '1 wrap', maca: '1 maçã' }[casaDia(date)[0]]}${isFds(date) && casaDia(date)[0] !== 'maca' ? ' · 1 fruta' : ''} · batido (500 ml de leite + 1 dose de whey + creatina)`;
+const casaPeq = date => `${(isFds(date) ? 4 : 3) + (casaDia(date)[0] === 'sempao' ? 1 : 0)} ovos mexidos ou omelete${{ pao: ' · 2 fatias de pão', papo: ' · 1 papo-seco', sempao: '', wrap: ' · 1 wrap', maca: ' · 1 maçã' }[casaDia(date)[0]]}${isFds(date) && casaDia(date)[0] !== 'maca' ? ' · 1 fruta' : ''} · batido (500 ml de leite + 1 dose de whey + creatina)`;
 if (PAUSA_COMPRAS) {
   const at = (h, it) => { const m = MEALS.find(x => x.h === h); if (m && it) m.it = it; }, l = casaDia(TODAY)[1], bat = ' · batido (300 ml de leite + 1 dose de whey) · 1 fruta';
   at(6, casaPeq(TODAY));
@@ -2225,7 +2225,7 @@ function casaRefeicoes(date) {
   const [p, l] = casaDia(date), fds = isFds(date), M = (fds ? FD.normalFds : FD.normal).map(m => Object.assign({}, m)), FRU = IX(I('fruit'), 25), META = F('Come metade agora', '🕝', 'guarda o resto para as 16h30');
   const SHAKE5 = F('Batido: leite + whey + creatina', '🥤', '500 ml + 1 dose', [['pd-leite', 0.5]]), OL1 = F('Azeite por cima', '🫒', '1 colher'), SOBRA = F('Carne que sobrou do jantar', '🥩', 'à vontade'), RESTO = F('O resto da caixa', '📦', '');
   const ovos = n => F('Ovos mexidos', '🍳', '' + n, [['pd-ovos', n]]), atum = n => F('Atum', '🥫', n + ' latas', [['pd-atum', n]]), massa = g => F('Massa cozida', '🍝', g + ' g'), OME = F('Omelete de batata', '🍳', '3 ovos + 300 g de batata cozida', [['pd-ovos', 3]]);
-  M[0].it = [ovos(fds ? 4 : 3), p === 'pao' ? PAO2 : p === 'papo' ? F('Papo-seco', '🥖', '1') : p === 'wrap' ? WRAP : FRU, SHAKE5].concat(fds && p !== 'maca' ? [FRU] : []);
+  M[0].it = [ovos((fds ? 4 : 3) + (p === 'sempao' ? 1 : 0)), p === 'sempao' ? null : p === 'pao' ? PAO2 : p === 'papo' ? F('Papo-seco', '🥖', '1') : p === 'wrap' ? WRAP : FRU, SHAKE5].concat(fds && p !== 'maca' ? [FRU] : []).filter(Boolean);
   const L = {
     wraps: [[WRAP, ovos(2)], [WRAP, F('Carne que sobrou do jantar', '🥩', 'recheio'), FRU]],
     wrapsIog: [[WRAP, ovos(2)], [WRAP, F('Carne que sobrou do jantar', '🥩', 'recheio'), F('Iogurte proteico', '🥛', '1', [['ct-iog', 1]]), FRU]],
