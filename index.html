@@ -830,7 +830,6 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 .maq span{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.72);color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:7px 13px}
 .nv3{display:block;width:100%;aspect-ratio:1;border-radius:14px;margin:12px 0;background:#E9ECEB}
 .nv{display:inline-block;vertical-align:3px;background:var(--dc);color:#fff;font:700 13px/1 Barlow,sans-serif;border-radius:999px;padding:5px 10px}
-.volta b{font-size:17px}.volta p{margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -1358,7 +1357,6 @@ function renderTreino() {
     <p class="small" style="opacity:.85">${isToday ? 'Treino de hoje.' : 'Treino de ' + esc(dn.toLowerCase()) + ', ' + ddmm(dateOf(selDay)) + '.'}</p></div>`;
   if (d.casa) h += pgBtnDia(dk, d.c, isToday);
   if (d.casa && !casaFim) { box.innerHTML = h; renderHist(); return; } // antes de acabar, só o botão
-  if (!d.casa && MON === '2027-01-04') h += '<div class="card volta"><b>Primeira semana de volta</b><p>Os pesos são os mesmos de antes. Se sentires uma dor que não é de cansaço, para esse exercício e escreve em “Como correu?”.</p></div>';
   d.ex.forEach((e, i) => {
     const r = rx(e[3]), x = isObj(s.x[i]) ? s.x[i] : {}, ss = sets(x);
     let rows = '';
