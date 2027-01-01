@@ -501,6 +501,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 .fd-eat{border-radius:16px;font-size:18px;padding:14px}
 .fd-eat.undo{background:var(--soft);color:var(--mute)}
 .fd-sf{margin:10px 0 0;text-align:center;font-weight:600;font-size:14.5px;color:light-dark(#A12A21,#F2A39C)}
+#pvRec{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}#pvRec>div{background:var(--card,var(--bg));color:var(--ink);border-radius:22px;padding:22px 20px;max-width:360px;width:100%;text-align:center}#pvRec span{font-size:40px}#pvRec h3{margin:6px 0 4px}#pvRec p{margin:0 0 14px}
 #pvMsg{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:var(--ink);color:var(--bg);font-weight:600;padding:10px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:.2s;z-index:99;max-width:88vw;text-align:center}#pvMsg.on{opacity:1;transform:translate(-50%,0)}
 .cm-mes{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--warnbg);color:var(--warnink);font-size:15px}
 .co-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
@@ -1235,7 +1236,7 @@ const VIEWS = ['hoje', 'comida', 'doces', 'treino', 'compras', 'peso'];
 /* Compras só aparecem ao domingo, das 00:00 à meia-noite (hora de Portugal) */
 /* Compras escondidas a pedido da Rafaela (26/12/2026), até ela avisar: sem lista nem avisos. Para voltar a mostrar: PAUSA_COMPRAS = false (e também na função aviso-sabado). */
 /* Compras do mês (1/1/2027, Rafaela): 1 vez por mês, só pão, maçãs e saquetas, tudo no Continente. Domingo das compras -> até quando dá e o que levar.
-   Contas de 3/1 a 7/2: pão 6 fatias por dia desde 6/1 (194 = 10 pacotes de 20); 2 maçãs por dia, 35 dias = 70; 2 saquetas por dia = 70 (9 caixas de 8). */
+   Contas de 3/1 a 7/2: pão 2 fatias a 4 e 5/1 e 6 por dia desde 6/1 (198 = 10 pacotes de 20); 2 maçãs por dia, 35 dias = 70; 2 saquetas por dia = 70 (9 caixas de 8). */
 const COMPRAS_MES = { '2027-01-03': { de: '2027-01-01', ate: '2027-02-07', n: { 'pd-pao': 10, 'pd-macas': 70, 'ct-saq': 9 } } };
 /* a lista fica visível desde o dia 'de' até ao dia das compras (CDIA) */
 const CDIA = PAUSA_COMPRAS ? Object.keys(COMPRAS_MES).find(k => TODAY >= (COMPRAS_MES[k].de || k) && TODAY <= k) : null;
@@ -1247,7 +1248,7 @@ document.querySelectorAll('[data-pao]').forEach(el => {
   const ol = l => '<ol class="passos">' + l.map(t => '<li>' + t + '</li>').join('') + '</ol>';
   el.innerHTML = '<h2>O pão: congelar e descongelar</h2><div class="card pao">' +
     (el.dataset.pao ? '<p><b>Antes de ires às compras:</b> vê se cabem 9 pacotes no congelador. Se não couberem, compra 5 agora e 5 a meio do mês.</p>' : '') +
-    '<h3>No dia das compras</h3>' + ol(['Deixa 1 pacote na cozinha. É o primeiro que vais comer, a partir de quarta, 6/1.', 'Põe os outros todos no congelador, fechados, como vieram da loja.']) +
+    '<h3>No dia das compras</h3>' + ol(['Deixa 1 pacote na cozinha. É o primeiro que vais comer, a partir de segunda, 4/1.', 'Põe os outros todos no congelador, fechados, como vieram da loja.']) +
     '<h3>Quando o pacote estiver a acabar</h3>' + ol(['À noite, antes de ires para a cama, tira 1 pacote do congelador.', 'Deixa-o fechado em cima da bancada da cozinha.', 'De manhã já está mole. É só comer, não precisas de aquecer.']) +
     '<h3>Esqueceste-te de o tirar?</h3><p>Tira só as fatias de que precisas e põe-nas na torradeira, mesmo congeladas. Sem torradeira, usa uma frigideira em lume baixo, 2 minutos de cada lado.</p>' +
     '<h3>Não te esqueças</h3><p>1 pacote dá para cerca de 3 dias. O pão que já descongelou não volta ao congelador. Se tiver bolor, deita o pacote todo fora.</p></div>';
@@ -1723,7 +1724,7 @@ $('#fotosCard').addEventListener('click', ev => {
    as 4 do mês aparecem na Evolução, mas só nos telemóveis autorizados (avisos.ver_fotos). */
 function pvDB() { return new Promise((ok, no) => { const q = indexedDB.open('pv-fotos', 1); q.onupgradeneeded = () => { q.result.createObjectStore('fila', { keyPath: 'id' }); q.result.createObjectStore('corpo'); }; q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); }
 function pvTx(st, modo, f) { return pvDB().then(db => new Promise((ok, no) => { const t = db.transaction(st, modo), q = f(t.objectStore(st)); t.oncomplete = () => { db.close(); ok(q && q.result); }; t.onerror = t.onabort = () => { db.close(); no(t.error); }; })); }
-function pvMsg(t) { let el = $('#pvMsg'); if (!el) { el = document.createElement('div'); el.id = 'pvMsg'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2600); }
+function pvMsg(t, fica) { let el = $('#pvMsg'); if (!el) { el = document.createElement('div'); el.id = 'pvMsg'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), fica ? 32000 : 2600); }
 function pvJpg(file, max) { return new Promise(res => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.72).split(',')[1]); }; im.onerror = () => { URL.revokeObjectURL(u); res(null); }; im.src = u; }); }
 /* abre a câmara; se ele cancelar, não acontece nada. galeria = deixa também escolher uma foto já tirada (as do mês) */
 function pvTirar(cb, galeria) {
@@ -1736,11 +1737,33 @@ async function pvGuardar(tipo, dia, chave, foto) {
   try { await pvTx('fila', 'readwrite', o => o.put({ id: tipo + '|' + dia + '|' + chave, tipo, dia, chave, foto })); } catch (e) { try { await rpc('app_prova', { p_pin: PIN, p_tipo: tipo, p_dia: dia, p_chave: chave, p_foto: foto }); } catch (x) { pvMsg('A foto não ficou guardada. Tira outra vez.'); } return; }
   pvEnviar();
 }
+/* as fotos das refeições passam pela função prova, que só aceita se houver comida (pedido da Rafaela, 1/1/2027). Recusada: a refeição não conta e ela recebe um aviso. Sem internet: marca, fica na fila e verifica depois */
+async function pvFn(o) {
+  const a = new AbortController(), t = setTimeout(() => a.abort(), 30000);
+  try { const r = await fetch(SB + '/functions/v1/prova', { method: 'POST', signal: a.signal, headers: { apikey: SBK, 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ pin: PIN, endpoint: await pvEndpoint() }, o)) });
+    if (!r.ok && r.status !== 400) throw new Error('http ' + r.status); return await r.json(); } finally { clearTimeout(t); }
+}
+const pvVer = (dia, chave, foto) => pvFn({ dia, chave, foto });
+function pvRecusa(h) {
+  const v = $('#pvRec'); if (v) v.remove();
+  const el = document.createElement('div'); el.id = 'pvRec'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-labelledby', 'pvRecT');
+  el.innerHTML = '<div><span aria-hidden="true">📷</span><h3 id="pvRecT">Foto não aceite</h3><p>Não há comida nesta foto, por isso a refeição não conta. A Rafaela foi avisada e vê a foto.</p>' + (h === null ? '' : '<button type="button" class="btn full" data-r="1">Tirar outra foto</button>') + '<button type="button" class="fd-x" data-r="0">Fechar</button></div>';
+  el.addEventListener('click', ev => { const b = ev.target.closest('[data-r]'); if (!b && ev.target !== el) return; el.remove(); if (b && b.dataset.r === '1') fdEatFoto(h); });
+  document.body.appendChild(el); el.querySelector('button').focus();
+}
+/* ao tocar no aviso de foto recusada (#recusada-id) abre a foto */
+async function pvAbrir() {
+  const m = /^#recusada-([0-9a-f-]{36})$/.exec(location.hash); if (!m) return; history.replaceState(null, '', '#hoje');
+  pvMsg('A abrir a foto…', 1);
+  try { const f = await pvFn({ ver: m[1] }); if (!f.foto) throw 0; $('#pvMsg').classList.remove('on'); const n = { 6: 'Pequeno-almoço', 10: 'Lanche da manhã', 12: 'Almoço', 14.5: 'Lanche', 16.5: 'Lanche da tarde', 18.5: 'Lanche', 21: 'Jantar' }[+f.chave]; lbOpen([{ src: 'data:image/jpeg;base64,' + f.foto, l: 'Recusada · ' + n + ' de ' + ddmm(f.dia) }], 0); } catch (e) { pvMsg('Não deu para abrir a foto. Confirma a internet.'); }
+}
+window.addEventListener('hashchange', pvAbrir); setTimeout(pvAbrir, 600);
 let pvBusy = false;
 async function pvEnviar() {
   if (pvBusy) return; pvBusy = true;
   try { for (const k of await pvTx('fila', 'readonly', o => o.getAllKeys()) || []) { const x = await pvTx('fila', 'readonly', o => o.get(k)); if (!x) continue;
-    await rpc('app_prova', { p_pin: PIN, p_tipo: x.tipo, p_dia: x.dia, p_chave: x.chave, p_foto: x.foto }); await pvTx('fila', 'readwrite', o => o.delete(k)); } } catch (e) {}
+    if (x.tipo === 'refeicao') { if ((await pvVer(x.dia, x.chave, x.foto)).r === 'sem_comida') { const h = +x.chave, l = (S.refeicoes[x.dia] || []).map(Number).filter(y => y !== h); put('refeicoes', x.dia, l.length ? l : null); renderFood(); try { renderHx(); } catch (e) {} pvRecusa(x.dia === TODAY ? h : null); } }
+    else await rpc('app_prova', { p_pin: PIN, p_tipo: x.tipo, p_dia: x.dia, p_chave: x.chave, p_foto: x.foto }); await pvTx('fila', 'readwrite', o => o.delete(k)); } } catch (e) {}
   pvBusy = false;
 }
 window.addEventListener('online', pvEnviar);
@@ -1854,12 +1877,12 @@ if (isFds(TODAY)) MEALS.splice(0, MEALS.length,
   { h: 21, n: 'Jantar', it: '450 g de arroz, massa ou batata · 1 concha de feijão · frango, peru ou peixe · salada · 2 colheres de azeite por cima · 1 fruta' });
 /* Enquanto não há compras (PAUSA_COMPRAS): comida só com o que há em casa, dia a dia, até ele receber (4 ou 5/1/2027). Pedido da Rafaela a 26/12: nada de arroz ao pequeno-almoço nem aos lanches.
    Contas de 27/12 a 5/1: 12 fatias de pão (pequeno-almoço, 6 dias), 12 wraps, 8 latas de atum e 1 iogurte proteico. O pão primeiro, porque se estraga antes.
-   Cada dia: [pequeno-almoço, lanche]. De 6/1 a 5/2/2027 (CASA_FIM) é igual a 1/1, mas com sandes em vez de wraps (pedido da Rafaela). Depois segue CASA_SEM (sem pão, wraps nem atum). O mesmo em FD, mais abaixo, e na função aviso-sabado. */
+   Cada dia: [pequeno-almoço, lanche]. De 6/1 a 5/2/2027 (CASA_FIM) é igual a 1/1, mas com sandes em vez de wraps (pedido da Rafaela). Depois segue CASA_SEM. Ao pequeno-almoço é SEMPRE pão, nunca wrap (Rafaela, 1/1/2027). O mesmo em FD, mais abaixo, e na função aviso-sabado. */
 const CASA_DIAS = {
   '2026-12-27': ['pao', 'massaAtum'], '2026-12-28': ['pao', 'wrapsIog'], '2026-12-29': ['pao', 'batata'], '2026-12-30': ['pao', 'wraps'], '2026-12-31': ['pao', 'omelete'], '2027-01-01': ['pao', 'wraps'],
-  '2027-01-02': ['wrap', 'wrapsAtum'], '2027-01-03': ['wrap', 'omeleteFds'], '2027-01-04': ['wrap', 'massa'], '2027-01-05': ['wrap', 'batata']
+  '2027-01-02': ['pao', 'wrapsAtum'], '2027-01-03': ['pao', 'omeleteFds'], '2027-01-04': ['pao', 'massa'], '2027-01-05': ['pao', 'batata']
 };
-const CASA_SEM = ['omeleteFds', 'massa', 'omelete', 'massa', 'omelete', 'massa', 'massaFds'].map(l => ['maca', l]); // 0 = domingo
+const CASA_SEM = ['omeleteFds', 'massa', 'omelete', 'massa', 'omelete', 'massa', 'massaFds'].map(l => ['pao', l]); // 0 = domingo
 const CASA_FIM = '2027-02-05';
 const casaDia = date => CASA_DIAS[date] || (date <= CASA_FIM ? ['pao', isFds(date) ? 'sandesFds' : 'sandes'] : CASA_SEM[parseIso(date).getDay()]);
 const casaPeq = date => `${isFds(date) ? 4 : 3} ovos mexidos ou omelete · ${{ pao: '2 fatias de pão', wrap: '1 wrap', maca: '1 maçã' }[casaDia(date)[0]]}${isFds(date) && casaDia(date)[0] !== 'maca' ? ' · 1 fruta' : ''} · batido (500 ml de leite + 1 dose de whey + creatina)`;
@@ -2309,7 +2332,7 @@ function fdMealCard(mode, m, hr, done, cls) {
   return `<div class="fd-hero ${cls || ''}">
     <div class="fd-pic">${fdBig(m, 900)}<div class="fd-ov"><span class="fd-tag">${ok ? 'Feito ✓' : m.h - hr > 0 ? fdWhen(m.h, hr) : 'Agora'} · ${m.t}</span><h3>${esc(m.n)}</h3></div></div>
     <div class="fd-in">${fdOps(mode, m)}${fdList(its)}
-    <button type="button" class="fd-eat${ok ? ' undo' : ''}" data-eat="${m.h}">${ok ? 'Desmarcar' : '📷 Tirar foto e marcar'}</button>${ok ? '' : '<p class="fd-sf">A foto é obrigatória. Sem foto, a refeição não conta.</p>'}</div></div>`;
+    <button type="button" class="fd-eat${ok ? ' undo' : ''}" data-eat="${m.h}">${ok ? 'Desmarcar' : '📷 Tirar foto e marcar'}</button>${ok ? '' : '<p class="fd-sf">A foto é obrigatória e tem de mostrar a comida. Senão, a refeição não conta.</p>'}</div></div>`;
 }
 /* Como pesar: as gramas saem do plano do dia (e das trocas dele), por isso mudam sozinhas. Depois do jantar mostra o dia seguinte, como a "Comida de amanhã".
    Do cozido para o cru: o arroz triplica de peso, a massa fica com 2,25 vezes; a batata pesa quase o mesmo. */
@@ -2376,7 +2399,12 @@ function fdEat(hh) {
 function fdEatFoto(hh) {
   const fim = () => { fdOpen = null; renderFood(); try { renderHx(); } catch (e) {} };
   if (fdDone().includes(hh)) { fdEat(hh); fim(); return; }
-  const dia = TODAY; pvTirar(f => { pvGuardar('refeicao', dia, String(hh), f); if (!fdDone().includes(hh)) fdEat(hh); pvMsg('Foto guardada ✓'); fim(); });
+  const dia = TODAY; pvTirar(async f => {
+    pvMsg('A ver a foto…', 1); let r = null;
+    try { r = await pvVer(dia, String(hh), f); } catch (e) {}
+    if (r && r.r === 'sem_comida') { $('#pvMsg').classList.remove('on'); fim(); pvRecusa(hh); return; }
+    if (!r || r.r !== 'ok') pvGuardar('refeicao', dia, String(hh), f);
+    if (!fdDone().includes(hh)) fdEat(hh); pvMsg('Foto guardada ✓'); fim(); });
 }
 $('#food') && $('#food').addEventListener('click', ev => {
   if (fdSheet) {
