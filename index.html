@@ -831,7 +831,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 .maq span{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.72);color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:7px 13px}
 .maq[hidden]{display:none}.vdb{margin-top:12px}.vdb .cx{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#000}.vdb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vdb button{display:block;width:100%;min-height:44px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit;font-weight:700}.vdb p{margin:8px 0 0;text-align:center}
 .nv3{display:block;width:100%;aspect-ratio:1;border-radius:14px;margin:12px 0;background:#E9ECEB}
-.vim{position:relative;overflow:hidden;width:100%;border-radius:14px;margin:12px 0;background:var(--soft);container-type:inline-size}.vim iframe{position:absolute;aspect-ratio:9/16;border:0}
+.vim{position:relative;overflow:hidden;width:100%;border-radius:14px;margin:12px 0;background:var(--soft);container-type:inline-size}.vim.off{aspect-ratio:auto!important;padding:18px}.vim.off iframe{display:none}.vim.off::after{content:'Este vídeo precisa de internet. Segue os passos em baixo.'}.vim iframe{position:absolute;aspect-ratio:9/16;border:0}
 .nv3.real{aspect-ratio:auto;min-height:190px;background:var(--soft)}
 .nv{display:inline-block;vertical-align:3px;background:var(--dc);color:#fff;font:700 13px/1 Barlow,sans-serif;border-radius:999px;padding:5px 10px}
 </style>
@@ -1398,14 +1398,14 @@ function renderTreino() {
       <textarea class="nota" id="nota-${i}" data-nota="${i}" rows="2" placeholder="Ex.: o peso estava pesado e só aguentei 8. Ou: dava para mais.">${esc(x.nota || '')}</textarea>
       </div>`;
   });
-  h += '<p class="muted small" style="text-align:center;margin:14px 0 0">Vídeos: Goulart / <a href="https://wger.de" target="_blank" rel="noopener">wger.de</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt" target="_blank" rel="noopener">CC BY-SA 4.0</a>, cortados), Pexels e PTPAUL (Vimeo)</p>';
+  h += '<p class="muted small" id="vidOff" style="text-align:center;margin:14px 0 0">' + (vidTxt || '') + '</p><p class="muted small" style="text-align:center;margin:4px 0 0">Vídeos: Goulart / <a href="https://wger.de" target="_blank" rel="noopener">wger.de</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt" target="_blank" rel="noopener">CC BY-SA 4.0</a>, cortados), Pexels e PTPAUL (Vimeo)</p>';
   box.innerHTML = h;
   if (vmOlha) vmOlha.disconnect();
   if (anOlha) { anOlha.disconnect(); box.querySelectorAll('.nv3').forEach(v => anOlha.observe(v)); } else box.querySelectorAll('.nv3').forEach(v => { v.autoplay = true; });
   box.querySelectorAll('.vim').forEach(v => vmOlha ? vmOlha.observe(v) : vmVer(v, true));
   renderHist();
 }
-const vmVer = (c, on) => { const f = c.firstElementChild; if (on && !f.src) f.src = f.dataset.src; else if (f.src) f.contentWindow.postMessage(JSON.stringify({ method: on ? 'play' : 'pause' }), 'https://player.vimeo.com'); };
+const vmVer = (c, on) => { const f = c.firstElementChild; c.classList.toggle('off', !f.src && !navigator.onLine); if (!f.src && !navigator.onLine) return; if (on && !f.src) f.src = f.dataset.src; else if (f.src) f.contentWindow.postMessage(JSON.stringify({ method: on ? 'play' : 'pause' }), 'https://player.vimeo.com'); };
 const vmOlha = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => vmVer(x.target, x.isIntersecting)), { rootMargin: '120px' }) : null;
 // os vídeos só mexem quando estão à vista (poupa bateria)
 const anOlha = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { const v = x.target; if (x.isIntersecting) { v.muted = true; const p = v.play(); if (p) p.catch(() => {}); } else v.pause(); }), { rootMargin: '120px' }) : null;
@@ -1429,6 +1429,24 @@ async function vdAbre(b) {
 }
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-vd]'); if (b) vdAbre(b); });
 window.addEventListener('hashchange', vdFecha);
+window.addEventListener('online', () => { document.querySelectorAll('.vim.off').forEach(c => vmVer(c, true)); vidGuarda(); });
+/* guarda os vídeos no telemóvel para abrirem sem internet (só descarrega os que faltam). O nome 'vitor-videos-1' tem de ser igual ao do sw.js */
+var vidTxt, vidA;
+async function vidGuarda() {
+  if (vidA || !('caches' in window)) return; vidA = true;
+  const diz = t => { vidTxt = t; const e = $('#vidOff'); if (e) e.textContent = t; };
+  try {
+    const c = await caches.open('vitor-videos-1'), L = [...new Set(Object.values(REAL))].map(n => 'video/' + n + '.mp4'); let n = 0;
+    for (const u of L) {
+      if (!await c.match(u)) { diz(`A guardar os vídeos para ver sem internet: ${n} de ${L.length}`); const r = await fetch(u, { cache: 'no-store' }); if (r.status !== 200) throw 0; await c.put(u, r); }
+      n++;
+    }
+    diz('✓ Vídeos guardados para ver sem internet');
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  } catch (e) { if (!navigator.onLine) diz(''); }
+  vidA = false;
+}
+setTimeout(vidGuarda, 3000);
 function renderHist() {
   const keys = Object.keys(S.treinos).filter(k => SESS_RE.test(k) && daySummary(k)).sort().reverse().slice(0, 20);
   $('#hist').innerHTML = keys.length ? keys.map(k => {

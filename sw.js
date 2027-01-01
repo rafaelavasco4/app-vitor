@@ -1,16 +1,20 @@
 // App do Vitor: funciona sem internet e mostra o aviso de sábado.
-const CACHE = 'vitor-v53';
+const CACHE = 'vitor-v54';
+// Vídeos dos exercícios para ver sem internet. Ficam guardados quando a app muda; mudar o número só quando se trocar um vídeo por outro com o mesmo nome (aqui e em index.html).
+const VIDEOS = 'vitor-videos-1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== VIDEOS).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // Primeiro tenta a internet SEM cache do telemóvel (para a versão nova aparecer logo); sem internet usa a cópia guardada.
 self.addEventListener('fetch', e => {
   const r = e.request;
+  const vu = new URL(r.url);
+  if (r.method === 'GET' && vu.origin === self.location.origin && /\/video\/[^/]+\.mp4$/.test(vu.pathname)) { e.respondWith(video(r)); return; }
   if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin || /\.mp4$/.test(new URL(r.url).pathname)) return;
   e.respondWith(
     fetch(r.mode === 'navigate' ? new Request(r.url, { cache: 'no-store', credentials: 'same-origin' }) : new Request(r, { cache: 'no-store' })).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); return res; })
@@ -32,3 +36,14 @@ self.addEventListener('notificationclick', e => {
     return self.clients.openWindow(url);
   }));
 });
+// O iPhone pede os vídeos aos bocados (Range): responde com o bocado pedido, tirado da cópia guardada.
+async function video(r) {
+  const g = await caches.match(r.url, { cacheName: VIDEOS, ignoreSearch: true, ignoreVary: true });
+  if (!g) return fetch(r);
+  const m = /^bytes=(\d*)-(\d*)$/.exec(r.headers.get('range') || '');
+  if (!m || (!m[1] && !m[2])) return g;
+  const b = await g.blob(), n = b.size;
+  const a = m[1] ? +m[1] : Math.max(0, n - m[2]), z = m[1] && m[2] ? Math.min(+m[2], n - 1) : n - 1;
+  if (a >= n || a > z) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + n } });
+  return new Response(b.slice(a, z + 1, 'video/mp4'), { status: 206, headers: { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${a}-${z}/${n}`, 'Content-Length': String(z - a + 1) } });
+}
