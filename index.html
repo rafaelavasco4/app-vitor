@@ -2129,9 +2129,9 @@ function comprasBanner() {
   try {
     const wd = parseIso(TODAY).getDay(), am = parseIso(TODAY); am.setDate(am.getDate() + 1);
     const strip = (t, sub, btn) => '<div class="shopstrip"><span class="si">🛒</span><span class="st"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (btn ? '<a href="#compras">' + btn + '</a>' : '') + '</div>';
-    if (PAUSA_COMPRAS && COMPRAS_MES[iso(am)]) return strip('Amanhã é dia de compras', 'As do MÊS, no Continente, depois do trabalho', CMES ? 'Ver lista' : '');
+    if (PAUSA_COMPRAS && COMPRAS_MES[iso(am)]) return strip('Amanhã é dia de compras', 'As do MÊS, no Continente', CMES ? 'Ver lista' : '');
     if (PAUSA_COMPRAS && (!CMES || TODAY !== CDIA)) return '';
-    if (wd === 6) return strip('Amanhã é dia de compras', 'Domingo, depois do trabalho', '');
+    if (wd === 6) return strip('Amanhã é dia de compras', '', '');
     if (wd !== 0) return '';
     const ids = ITEMS.map(el => el.dataset.id).filter(id => NEED[id] && atHome(id) < NEED[id].n);
     const got = ids.filter(id => bought(id)).length;
@@ -2706,7 +2706,7 @@ function cmDecor() {
   let need = 0, done = 0;
   ITEMS.forEach(it => { const cb = it.querySelector('input'), act = !it.hidden && !it.classList.contains('have'); it.classList.toggle('got', act && cb.checked); if (act) { need++; if (cb.checked) done++; } });
   const tot = (document.getElementById('cTot') || {}).textContent || '', pct = need ? done / need : 1, C = 2 * Math.PI * 22, all = need > 0 && done === need;
-  hero.innerHTML = '<div class="cm-top"><div class="cm-l"><span class="cm-chip">🗓️ Domingo, depois do trabalho</span><small>' + (CMES ? 'A gastar este mês, mais ou menos' : 'A gastar esta semana') + '</small><b>' + esc(tot) + '</b></div>' +
+  hero.innerHTML = '<div class="cm-top"><div class="cm-l"><span class="cm-chip">🗓️ Domingo</span><small>' + (CMES ? 'A gastar este mês, mais ou menos' : 'A gastar esta semana') + '</small><b>' + esc(tot) + '</b></div>' +
     '<div class="cm-ring"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" class="bg"/><circle cx="26" cy="26" r="22" class="fg" style="stroke-dasharray:' + C + ';stroke-dashoffset:' + C * (1 - pct) + '"/></svg><span><b>' + done + '/' + need + '</b><small>no carrinho</small></span></div></div>' +
     (CMES ? '<p class="cm-mes"><b>Agora as compras são só 1 vez por mês.</b> Esta lista dá até ' + ddmm(CMES.ate) + ', por isso ' + (TODAY === CDIA ? 'leva tudo hoje' : 'no domingo, ' + ddmm(CDIA) + ', leva tudo') + '. É tudo no Continente.</p>' : '') +
     '<p class="cm-help">' + (need === 0 ? '🎉 Já tens tudo em casa. Não precisas de ir às compras.' : all ? '🎉 Tudo no carrinho! Bom trabalho.' : 'Toca em cada coisa quando a puseres no carrinho. O que já está no carrinho passa para o fim.') + '</p>';
