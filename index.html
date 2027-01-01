@@ -725,10 +725,6 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 .cm-ring .bg{stroke:rgba(255,255,255,.22)}.cm-ring .fg{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .5s}
 .cm-ring>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .cm-ring>span b{font:700 22px 'Barlow Condensed',sans-serif}.cm-ring>span small{font-size:10px;opacity:.85;margin-top:2px}
-.cm-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.18);padding:4px;border-radius:14px;margin-top:14px}
-.cm-seg button{border:0;border-radius:11px;padding:10px 6px;font-weight:700;font-size:14px;line-height:1.1;font-family:inherit;color:#fff;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
-.cm-seg button span{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.25);font-size:11px;display:grid;place-items:center;flex:none}
-.cm-seg button.on{background:#fff;color:#1F7A45}.cm-seg button.on span{background:#1F7A45;color:#fff}
 .cm-help{margin:10px 2px 0;font-size:14px;line-height:1.4}
 .cm-th{width:46px;height:46px;border-radius:12px;overflow:hidden;flex:none;background:var(--soft);display:grid;place-items:center;font-size:22px}
 .cm-th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -2054,7 +2050,8 @@ const USE = { 'pd-leite': 2.1 };
 const wkShift = (wk, d) => { const x = parseIso(wk); x.setDate(x.getDate() + d); return iso(x); };
 const packQty = (id, k) => (typeof FD_PACK !== 'undefined' && FD_PACK && FD_PACK[id]) ? Math.ceil(k / FD_PACK[id] - 1e-9) * FD_PACK[id] : id === 'pd-ovos' ? (() => { const g = Math.floor(k / 24); return 24 * g + 6 * Math.max(0, Math.ceil((k - 24 * g) / 6)); })() : Math.ceil(k - 1e-9);
 const homeRaw = (wk, id, d = 8) => { const v = S.compras[wk + '|h|' + id]; if (v !== undefined && v !== null && v !== '') return Math.max(0, +v || 0); if (d <= 0) return 0; const p = wkShift(wk, -7), hp = homeRaw(p, id, d - 1), kp = Math.max(0, NEED[id].n - Math.min(NEED[id].n, hp)); const b = S.compras[p + '|' + id] === 'c' && kp > 1e-9 ? packQty(id, kp) : 0; return Math.max(0, Math.round((hp + b - (USE[id] ?? NEED[id].n)) * 10) / 10); };
-const atHome = id => CMES ? Math.max(0, +S.compras[kH(id)] || 0) : Math.max(0, homeRaw(WK, id));
+/* sem a parte "Em casa" (1/1/2027, pedido da Rafaela): a lista do mês é sempre para comprar tudo */
+const atHome = id => CMES ? 0 : Math.max(0, homeRaw(WK, id));
 /* na lista do mês é tudo no Continente */
 if (CMES) { const ct = document.querySelector('.it2[data-id=ct-saq]'), pdS = document.querySelector('.it2[data-id=pd-pao]').closest('.store'); ['pd-pao', 'pd-macas'].forEach(id => { const el = ITEMS.find(x => x.dataset.id === id); el.dataset.s = 'ct'; ct.before(el); }); pdS.style.display = 'none';
   NEED['pd-pao'].f = k => [pl(k, 'pacote', 'pacotes'), 'Pão de forma com côdea Continente, de 20 fatias. Congela no próprio dia.', k * 1.09];
@@ -2196,7 +2193,7 @@ function comprasBanner() {
     const ids = ITEMS.map(el => el.dataset.id).filter(id => NEED[id] && atHome(id) < NEED[id].n);
     const got = ids.filter(id => bought(id)).length;
     if (ids.length && got === ids.length) return strip('Compras feitas ✓', CMES ? 'Tens tudo até ' + ddmm(CMES.ate) : 'Tens tudo até domingo que vem', '');
-    return strip(CMES ? 'Hoje: compras do mês' : 'Hoje é dia de compras', got ? got + ' de ' + ids.length + ' no carrinho' : 'Antes de ires, aponta o que tens em casa', 'Ver lista');
+    return strip(CMES ? 'Hoje: compras do mês' : 'Hoje é dia de compras', got ? got + ' de ' + ids.length + ' no carrinho' : 'Vê o que tens de trazer', 'Ver lista');
   } catch (e) { return ''; }
 }
 window.addEventListener('hashchange', () => { if (location.hash === '#hoje') { try { renderHoje(); } catch (e) {} } });
@@ -2749,9 +2746,8 @@ document.addEventListener('click', ev => {
 });
 snRender();
 
-/* ---------- compras: Em casa / No supermercado ---------- */
+/* ---------- compras ---------- */
 const CM_PH = { 'pd-ovos': 'ovos', 'pd-pao': 'pao', 'pd-wraps': 'wrap', 'pd-atum': 'atum', 'pd-macas': 'maca', 'pd-peras': 'pera', 'pd-laranjas': 'laranja', 'pd-tang': 'tangerina', 'pd-melao': 'melao', 'pd-uvas': 'uvas', 'pd-aveia': 'aveia', 'pd-paomist': 'paomistura', 'pd-fiambre': 'fiambre', 'pd-skyr': 'iogurte', 'pd-leite': 'batido', 'ct-iog': 'iogurte' };
-const cmMode = () => { try { const v = JSON.parse(localStorage.getItem('pv-cmode') || 'null'); if (v && v.wk === WK && (v.m === 'casa' || v.m === 'loja')) return v.m; } catch (e) {} const n = new Date(); return n.getDay() === 0 && n.getHours() >= 15 ? 'loja' : 'casa'; };
 function cmThumbs() {
   ITEMS.forEach(it => {
     if (it.querySelector('.cm-th')) return; const cb = it.querySelector('.cb'); if (!cb) return;
@@ -2763,21 +2759,15 @@ function cmThumbs() {
 function cmDecor() {
   const v = document.getElementById('v-compras'), hero = document.getElementById('cmHero'); if (!v || !hero) return;
   cmThumbs();
-  const m = cmMode(); v.classList.add('cm'); v.classList.toggle('cm-loja', m === 'loja'); v.classList.toggle('cm-casa', m !== 'loja');
+  v.classList.add('cm', 'cm-loja');
   let need = 0, done = 0;
   ITEMS.forEach(it => { const cb = it.querySelector('input'), act = !it.hidden && !it.classList.contains('have'); it.classList.toggle('got', act && cb.checked); if (act) { need++; if (cb.checked) done++; } });
   const tot = (document.getElementById('cTot') || {}).textContent || '', pct = need ? done / need : 1, C = 2 * Math.PI * 22, all = need > 0 && done === need;
   hero.innerHTML = '<div class="cm-top"><div class="cm-l"><span class="cm-chip">🗓️ Domingo, depois do trabalho</span><small>' + (CMES ? 'A gastar este mês, mais ou menos' : 'A gastar esta semana') + '</small><b>' + esc(tot) + '</b></div>' +
     '<div class="cm-ring"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" class="bg"/><circle cx="26" cy="26" r="22" class="fg" style="stroke-dasharray:' + C + ';stroke-dashoffset:' + C * (1 - pct) + '"/></svg><span><b>' + done + '/' + need + '</b><small>no carrinho</small></span></div></div>' +
-    '<div class="cm-seg"><button type="button" data-cm="casa" class="' + (m !== 'loja' ? 'on' : '') + '"><span>1</span>🏠 Em casa</button><button type="button" data-cm="loja" class="' + (m === 'loja' ? 'on' : '') + '"><span>2</span>🛒 No supermercado</button></div>' +
     (CMES ? '<p class="cm-mes"><b>Agora as compras são só 1 vez por mês.</b> Esta lista dá até ' + ddmm(CMES.ate) + ', por isso leva tudo hoje. É tudo no Continente.</p>' : '') +
-    '<p class="cm-help">' + (need === 0 ? '🎉 Já tens tudo em casa. Não precisas de ir às compras.' : m === 'loja' ? (all ? '🎉 Tudo no carrinho! Bom trabalho.' : 'Toca em cada coisa quando a puseres no carrinho. O que já está no carrinho passa para o fim.') : 'Antes de saíres, vê o que já tens em casa e escreve o número de cada coisa. A lista e o preço mudam sozinhos.') + '</p>';
+    '<p class="cm-help">' + (need === 0 ? '🎉 Já tens tudo em casa. Não precisas de ir às compras.' : all ? '🎉 Tudo no carrinho! Bom trabalho.' : 'Toca em cada coisa quando a puseres no carrinho. O que já está no carrinho passa para o fim.') + '</p>';
 }
-document.addEventListener('click', ev => {
-  const b = ev.target.closest('[data-cm]'); if (!b) return;
-  try { localStorage.setItem('pv-cmode', JSON.stringify({ wk: WK, m: b.dataset.cm })); } catch (e) {}
-  cmDecor(); try { document.getElementById('v-compras').scrollIntoView({ behavior: 'smooth' }); } catch (e) {}
-});
 cmDecor();
 
 {
