@@ -314,27 +314,6 @@ textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid var(--l
 .plan .pk span{display:block;font-size:13px;color:var(--mute);font-weight:600;line-height:1.2}
 .plan .pk b{display:block;font:700 36px/1 'Barlow Condensed',sans-serif;white-space:nowrap;margin:2px 0}
 .tot.big span:last-child{white-space:nowrap}
-.tecsum{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
-.tecsum h4{margin:0 0 6px;font-size:16px}
-.tecsum .tr{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
-.tecsum .tr:first-of-type{border-top:0}.tecsum .tr>span:first-child{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tecsum.good{background:light-dark(#E6F6EC,#123A23);border:2px solid light-dark(#3FA866,#2FA35C)}.tecsum.bad{background:light-dark(#FDECE9,#3D1713);border:2px solid light-dark(#E0675A,#D2483A)}.tecsum h4{font-size:17px}.tecsum .tr{border-top-color:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12))!important}.tecsum .ok,.tecsum .ko,.tecsum .pv{font-weight:800;white-space:nowrap;border-radius:999px;padding:4px 11px;font-size:14px}.tecsum .ok{color:light-dark(#156B37,#8BF0AE);background:light-dark(#DDF3E4,#1E5233);border:1px solid light-dark(#A9DDBA,#2F7A4C)}.tecsum .ko{color:light-dark(#B0261B,#FFB0A6);background:light-dark(#FDE4E0,#6A211A);border:1px solid light-dark(#F3B0A7,#A23A2F)}.tecsum .tr{align-items:center}.tecfix.pv{color:light-dark(#3A4650,#E3E8EC);background:light-dark(#EEF1F4,rgba(255,255,255,.07));border-color:light-dark(#CBD3DA,rgba(255,255,255,.2))}.tecfix{margin:8px 0 4px;padding:10px 12px;border-radius:12px;font-weight:700;font-size:15px;line-height:1.35;color:light-dark(#8A1F16,#FFD3CC);background:light-dark(#FDECE9,#3D1713);border:1px solid light-dark(#F3B0A7,#A23A2F)}.tecsum .pv{color:#fff;background:#E5322D;border:1px solid #E5322D}
-.tectag{display:inline-block;margin-top:10px;border-radius:999px;padding:5px 11px;font-size:13.5px;font-weight:700;background:light-dark(#FDECEA,#3A1D1A);color:light-dark(#8E2A20,#FFB4AB)}
-.card.ex.rec{position:relative;overflow:hidden}
-.rectag{position:absolute;top:0;right:0;background:#E5322D;color:#fff;font-size:15px;font-weight:800;line-height:1;padding:10px 14px;border-radius:0 0 0 14px}
-.card.ex.rec .hd{padding-top:26px}
-.tecwin{margin-top:10px;background:linear-gradient(135deg,#1F9D55,#0E5E35);color:#fff;border-radius:14px;padding:12px 14px}
-.tecwin b{font-size:19px;display:block}.tecwin span{font-size:14px;opacity:.9}
-.tecb{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:10px;border:0;border-radius:14px;background:#D9483B;color:#fff;font-weight:700;font-size:16px;padding:8px 14px;cursor:pointer;text-align:left}
-.tecb .pi{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;flex:none;font-size:13px}
-.tecb small{display:block;font-weight:500;font-size:13px;opacity:.9}
-#tecPl{position:fixed;inset:0;z-index:200;background:#000;display:none;flex-direction:column}
-#tecPl.on{display:flex}
-#tecPl video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
-#tecPl .bt{display:flex;gap:10px;padding:12px 16px calc(env(safe-area-inset-bottom) + 12px)}
-#tecPl .bt button{flex:1;min-height:48px;border:0;border-radius:12px;font-weight:700;font-size:16px;cursor:pointer}
-#tecPl .ag{background:#2b2b2b;color:#fff}#tecPl .cl{background:#3E9A55;color:#fff}
-#tecPl .tp{height:env(safe-area-inset-top)}
 .restb{display:flex;align-items:center;gap:8px;margin-top:8px;width:100%;min-height:44px;border-radius:12px;border:1px dashed var(--line);background:none;font-weight:600;font-size:15px;color:var(--ink);padding:0 12px;cursor:pointer;text-align:left}
 .restb svg{width:18px;height:18px;fill:none;stroke:var(--dc);stroke-width:2.2;stroke-linecap:round;flex:none}
 .party{background:#E3F2E7;color:#1E5A33;border-radius:14px;padding:12px 14px;font-weight:700;font-size:17px;display:flex;align-items:center;gap:10px}
@@ -846,6 +825,11 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 #pg summary{font-weight:700;min-height:46px;display:flex;align-items:center;cursor:pointer}
 @media (max-height:640px){.pg-t{font-size:54px}}
 .pao{--dc:#3E9A55}.pao h3{margin:16px 0 6px;font-size:16px}.pao h3:first-child{margin-top:0}.pao p{margin:0 0 4px}
+.maq{position:relative;display:block;margin-top:12px;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:var(--soft)}.maq img{width:100%;height:100%;object-fit:cover;display:block}
+.maq span{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.72);color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:7px 13px}
+.nv3{display:block;width:100%;aspect-ratio:1;border-radius:14px;margin:12px 0;background:#E9ECEB}
+.nv{display:inline-block;vertical-align:3px;background:var(--dc);color:#fff;font:700 13px/1 Barlow,sans-serif;border-radius:999px;padding:5px 10px}
+.volta b{font-size:17px}.volta p{margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -1026,11 +1010,14 @@ const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho'
 const now = new Date();
 const TODAY = iso(now);
 /* se a app ficou aberta de um dia para o outro, recarrega para mostrar o dia certo */
-const dayCheck = () => { if (iso(new Date()) !== TODAY) location.reload(); };
+/* ao domingo às 23:59 aparecem os treinos da semana nova */
+const novaSem = d => d.getDay() === 0 && d.getHours() === 23 && d.getMinutes() === 59;
+const SEM_NOVA = novaSem(now);
+const dayCheck = () => { const d = new Date(); if (iso(d) !== TODAY || novaSem(d) !== SEM_NOVA) location.reload(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dayCheck(); });
 window.addEventListener('focus', dayCheck);
 window.addEventListener('pageshow', dayCheck);
-setInterval(dayCheck, 60000);
+setInterval(dayCheck, 20000);
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
 const clone = v => JSON.parse(JSON.stringify(v));
 
@@ -1038,94 +1025,63 @@ const clone = v => JSON.parse(JSON.stringify(v));
    [nome, nome no Brasil, vídeo do YouTube, séries, descanso, segundos, dica, peso de referência (kg), 1 = peso de cada halter]
    Os pesos em DAYS valem a partir de 21/12; semanas anteriores têm os pesos que o PT deu nessa semana (REF_WK). */
 const yt = id => 'https://www.youtube.com/watch?v=' + id;
-// Vídeos de correção de técnica (o Vitor a fazer + como deve ser), por dia e n.º do exercício.
-const TEC = { qui: { 0: 'tecnica/2026-12-17/extensora.mp4', 3: 'tecnica/2026-12-17/gemeos.mp4' } };
-// Estado da técnica por exercício (pelo nome), decidido pelo PT depois de rever os vídeos.
-// s: 'confirmar' (erro visto no vídeo dele, ainda sem vídeo de correção; o = nota; na app aparece como '📹 Gravar') | 'ok' (técnica certa) | 'corrigir' (desde = dia em que a correção entrou na app) | 'corrigido' (desde, ate = dia em que ficou certo)
-const TECN = {
-  'Chest press em máquina': { s: 'ok' },
-  'Press inclinado com halteres': { s: 'ok' },
-  'Press de ombros em máquina': { s: 'ok' },
-  'Prensa de pernas': { s: 'ok' },
-  'Elevação lateral': { s: 'ok' },
-  'Tríceps com corda': { s: 'corrigido', desde: '2026-12-15', ate: '2026-12-18' },
-  'Lat pulldown': { s: 'corrigido', desde: '2026-12-17', ate: '2026-12-18' },
-  'Remada em T com apoio no peito': { s: 'corrigido', desde: '2026-12-17', ate: '2026-12-18' },
-  'Curl de bíceps no cabo': { s: 'corrigido', desde: '2026-12-17', ate: '2026-12-18' },
-  'Cadeira extensora': { s: 'corrigir', desde: '2026-12-18' },
-  'Gémeos na máquina': { s: 'corrigir', desde: '2026-12-18' },
-  'Flexão de pernas sentada': { s: 'ok' },
-  'Pec deck': { s: 'ok' },
-  'Lat pulldown com pega neutra': { s: 'ok' },
-  'Remada baixa sentada': { s: 'ok' },
-  'Pec deck invertida': { s: 'ok' },
-  'Extensão de tríceps acima da cabeça no cabo': { s: 'ok' },
-  'Curl inclinado com halteres': { s: 'confirmar', o: 'Deita o encosto do banco para trás antes de começar. Não o uses direito.' }
+// Fotografia da máquina em cada exercício (imagem de um vídeo do YouTube: id/imagem). Gémeos é a máquina SENTADA, a que ele usa no ginásio.
+const FOTO = {
+  'Chest press em máquina': 'CyLOCF5A9pk/hq2', 'Press inclinado com halteres': '3dnLfE3mB1I/hq1', 'Pec deck': 'zEcIgGm7fxU/hq1',
+  'Press de ombros em máquina': 'Q7K6DI9R-A8/hq2', 'Elevação lateral': 'gURBTU9VSJg/hq2', 'Tríceps com corda': '7le1JRUUagM/hq2',
+  'Extensão de tríceps acima da cabeça no cabo': 'lkEoFfNyzkk/hq3', 'Abdominais no cabo': 'LsuqpN04CJ0/hq3',
+  'Lat pulldown com pega neutra': 'uAnrJBnxrZ0/hq2', 'Remada em T com apoio no peito': '1irSxCGkkpY/hq1', 'Remada baixa sentada': '2YebbYuuBJQ/hq3',
+  'Pec deck invertida': 'fxg1QRcuPzc/hq1', 'Curl de bíceps no cabo': 'zqklqTcOsbo/hq3', 'Curl inclinado com halteres': 'KH_bjsWEVI8/hq2',
+  'Cadeira extensora': 'pJZXbaF-MCM/hq2', 'Flexão de pernas sentada': '41c1QR9GizQ/hq1', 'Prensa de pernas': 'EAibOhu4lAI/hq1', 'Gémeos na máquina': 'Bx6elAOgxMI/hq2',
+  'Peso morto romeno com halteres': 'E7oFfTD6gqY/hq2', 'Elevação de pernas deitado': 'QmS1oFCckdA/hq3', 'Lat pulldown': 'VvkmsDP-seQ/hq2'
 };
-// Quantas vezes fez o exercício (com séries apontadas) entre duas datas (inclusive), em qualquer dia da semana.
-function tecVezes(nome, de, ate) {
-  let n = 0;
-  for (const k in S.treinos) {
-    if (!SESS_RE.test(k)) continue;
-    const dt = k.slice(0, 10); if (dt < de || dt > ate) continue;
-    const d = DAYS[k.slice(11)], s = sessionOf(k); if (!d || !s) continue;
-    d.ex.forEach((e, i) => { if (e[0] === nome && sets(s.x[i]).some(a => a[1])) n++; });
-  }
-  return n;
-}
-// N.ª vez desde a correção, para o treino do dia dt: as vezes antes desse dia + esta.
-const tecVez = (nome, t, dt) => { const dl = parseIso(dt); dl.setDate(dl.getDate() - 1); return tecVezes(nome, t.desde, iso(dl)) + 1; };
-const tecWinRecent = (t, dt) => t.s === 'corrigido' && t.ate && (parseIso(dt) - parseIso(t.ate)) / 864e5 <= 14;
-function tecSummary(d, dt) {
-  const ok = [], win = [], ko = [], pv = [];
-  d.ex.forEach(e => { const t = TECN[e[0]]; if (!t || t.s === 'confirmar') { pv.push(e[0]); return; }
-    if (t.s === 'ok' || (t.s === 'corrigido' && !tecWinRecent(t, dt))) ok.push(e[0]);
-    else if (t.s === 'corrigido') win.push(e[0]);
-    else ko.push([e[0], tecVez(e[0], t, dt)]); });
-  const tot = ok.length + win.length + ko.length + pv.length; if (!tot) return '';
-  const short = n => n.replace(' em máquina', '').replace(' com apoio no peito', '');
-  let r = '';
-  if (ok.length) r += `<div class="tr"><span>${esc(ok.map(short).join(', '))}</span><span class="ok">✓ ${ok.length} ${ok.length === 1 ? 'certo' : 'certos'}</span></div>`;
-  win.forEach(n => { r += `<div class="tr"><span>${esc(short(n))}</span><span class="ok">🎉 Corrigido!</span></div>`; });
-  ko.forEach(([n, v]) => { r += `<div class="tr"><span>${esc(short(n))}</span><span class="ko">✗ ${v}.ª vez a corrigir</span></div>`; });
-  pv.forEach(n => { r += `<div class="tr"><span>${esc(short(n))}</span><span class="pv">📹 Gravar</span></div>`; });
-  return `<div class="tecsum ${ko.length ? 'bad' : 'good'}"><h4>${ko.length ? '⚠️' : '🏆'} A tua técnica hoje · ${ok.length + win.length} de ${tot} ${tot === 1 ? 'certo' : 'certos'}</h4>${r}</div>`;
-}
+// Exercícios novos (desde 4/1/2027): pessoa em 3D a fazer e os passos.
+const NOVO = {
+  'Abdominais no cabo': { v: 'anim/abcabo.mp4', p: ['Põe a corda na roldana de cima e ajoelha-te virado para a máquina.', 'Segura a corda ao lado da cabeça.', 'Dobra a barriga e leva os cotovelos em direção às coxas.', 'Volta devagar. Isto é 1 repetição.'] },
+  'Peso morto romeno com halteres': { v: 'anim/rdl.mp4', p: ['De pé, com um halter em cada mão, à frente das coxas.', 'Empurra o rabo para trás e inclina-te, com as costas direitas e os joelhos só um pouco dobrados.', 'Desce os halteres junto às pernas até abaixo dos joelhos.', 'Volta a subir. Isto é 1 repetição.'] },
+  'Elevação de pernas deitado': { v: 'anim/pernas.mp4', p: ['Deita-te no colchão, com as mãos ao lado do rabo.', 'Sobe as pernas juntas até ficarem na vertical.', 'Desce devagar, sem tocar com os pés no chão e sem levantar as costas.', 'Se custar muito, dobra um pouco os joelhos.'] }
+};
 const REF_WK = {
   '2026-11-23': { seg: [35, 10, 30, 25, 7.5, 30, 15], ter: [45, 25, 35, 15, 30, 7.5], qui: [45, 25, 55, 30], sex: [50, 35, 45, 25, 25, 30, 30] },
   '2026-11-30': { seg: [35, 10, 30, 20, 6, 27, 9], ter: [45, 25, 40, 25, 30, 10], qui: [45, 15, 50, 30], sex: [50, 35, 50, 25, 25, 30, 30] },
   '2026-12-07': { seg: [35, 12.5, 35, 25, 5, 30, 10], ter: [50, 25, 45, 25, 30, 12.5], qui: [45, 15, 60, 30], sex: [60, 35, 50, 30, 30, 30, 30] },
-  '2026-12-14': { seg: [37.5, 12.5, 35, 25, 5, 30, 10], ter: [50, 25, 45, 25, 30, 12.5], qui: [45, 15, 60, 30], sex: [60, 37.5, 50, 30, 25, 30, 30] }
+  '2026-12-14': { seg: [37.5, 12.5, 35, 25, 5, 30, 10], ter: [50, 25, 45, 25, 30, 12.5], qui: [45, 15, 60, 30], sex: [60, 37.5, 50, 30, 25, 30, 30] },
+  // 1.ª semana depois da pausa: cerca de 10% mais leve
+  '2027-01-04': { seg: [35, 12.5, 30, 20, 5, 27, 9, 20], ter: [45, 25, 40, 20, 30, 10], qui: [40, 15, 60, 25, 10, 0], sex: [60, 35, 50, 30, 20, 30, 27, 5] }
 };
 const DAYS = {
   seg: { n: 'Segunda', t: 'Peito, tríceps e ombros', c: '#E8743B', aq: 'Aquecer 6 a 8 minutos na passadeira ou na elíptica.', ex: [
-    ['Chest press em máquina', 'supino máquina', 'rfbmQ1os7E8', '3 × 8–12', '1 min e meio a 2 min', 120, 'Costas apoiadas; descer devagar', 40],
+    ['Chest press em máquina', 'supino máquina', 'CyLOCF5A9pk', '3 × 8–12', '1 min e meio a 2 min', 120, 'Costas apoiadas; descer devagar', 40],
     ['Press inclinado com halteres', 'supino inclinado com halteres', 'Ky_JXqloq0w', '3 × 8–12', '1 min e meio', 90, 'Banco pouco inclinado; pés firmes', 15, 1],
-    ['Pec deck', 'voador', 'zEcIgGm7fxU', '2 × 10–15', '1 min e 15 s', 75, 'Sem perder o controlo', 35],
+    ['Pec deck', 'voador', 'zEcIgGm7fxU', '2 × 10–15', '1 min e 15 s', 75, 'Sem perder o controlo. Se a máquina ainda estiver avariada, faz no cabo, com 10 kg de cada lado', 35],
     ['Press de ombros em máquina', 'desenvolvimento máquina', 'Q7K6DI9R-A8', '3 × 8–12', '1 min e meio', 90, 'Costas apoiadas; não encolher os ombros', 25],
     ['Elevação lateral', 'elevação lateral', 'gURBTU9VSJg', '3 × 12–15', '1 min', 60, 'Sem balançar o corpo', 7.5, 1],
     ['Tríceps com corda', 'tríceps corda', '7le1JRUUagM', '3 × 10–15', '1 min', 60, 'Braço parado e colado ao corpo; só o antebraço mexe', 30],
-    ['Extensão de tríceps acima da cabeça no cabo', 'tríceps francês na polia', 'lkEoFfNyzkk', '2 × 10–15', '1 min', 60, 'Cotovelos parados', 10]]},
+    ['Extensão de tríceps acima da cabeça no cabo', 'tríceps francês na polia', 'lkEoFfNyzkk', '2 × 10–15', '1 min', 60, 'Cotovelos parados', 10],
+    ['Abdominais no cabo', 'abdominal na polia com corda', 'LsuqpN04CJ0', '3 × 10–15', '1 min', 60, 'Quem puxa é a barriga, não os braços', 20]]},
   ter: { n: 'Terça', t: 'Costas, bíceps e ombros', c: '#3B7DD8', aq: 'Aquecer 6 a 8 minutos no remo ou na elíptica.', ex: [
     ['Lat pulldown com pega neutra', 'puxada frontal com pegada neutra', 'uAnrJBnxrZ0', '3 × 8–12', '1 min e meio a 2 min', 120, 'Puxar com os cotovelos; sem balanço', 50],
     ['Remada em T com apoio no peito', 'remada cavalinho com apoio', '1irSxCGkkpY', '3 × 8–12', '1 min e meio a 2 min', 120, 'Peito apoiado', 30],
     ['Remada baixa sentada', 'remada baixa', '2YebbYuuBJQ', '3 × 10–12', '1 min e meio', 90, 'Tronco parado; voltar devagar', 45],
-    ['Pec deck invertida', 'crucifixo inverso na máquina', 'fxg1QRcuPzc', '3 × 12–15', '1 min', 60, 'Sem impulso', 25],
+    ['Pec deck invertida', 'crucifixo inverso na máquina', 'fxg1QRcuPzc', '3 × 12–15', '1 min', 60, 'Sem impulso. Se a máquina ainda estiver avariada, faz no cabo, com 7 kg de cada lado', 25],
     ['Curl de bíceps no cabo', 'rosca direta na polia', 'zqklqTcOsbo', '3 × 10–15', '1 min', 60, 'Cotovelos parados', 35],
-    ['Curl inclinado com halteres', 'rosca inclinada com halteres', 'KH_bjsWEVI8', '2 × 10–15', '1 min', 60, 'Ombros parados', 12.5, 1]]},
+    ['Curl inclinado com halteres', 'rosca inclinada com halteres', 'KH_bjsWEVI8', '2 × 10–15', '1 min', 60, 'Deita o encosto do banco para trás. Ombros parados e os dois braços ao mesmo tempo', 12.5, 1]]},
   qui: { n: 'Quinta', t: 'Pernas', c: '#3E9A55', aq: 'Aquecer 6 a 8 minutos na bicicleta.', ex: [
-    ['Cadeira extensora', 'cadeira extensora', 'WKqCZh9hdCc', '3 × 12–15', '1 min e 15 s', 75, 'Parar 1 segundo lá em cima', 45],
+    ['Cadeira extensora', 'cadeira extensora', 'pJZXbaF-MCM', '3 × 12–15', '1 min e 15 s', 75, 'Parar 1 segundo lá em cima', 45],
     ['Flexão de pernas sentada', 'cadeira flexora', '41c1QR9GizQ', '3 × 10–15', '1 min e 15 s', 75, 'Voltar devagar', 15],
     ['Prensa de pernas', 'leg press', 'EAibOhu4lAI', '3 × 10–12', '2 min', 120, 'Joelhos na direção dos pés; costas apoiadas', 65],
-    ['Gémeos na máquina', 'panturrilha na máquina', 'qWHH0We_9r0', '3 × 12–15', '1 min', 60, 'Subir e descer tudo', 30]]},
+    ['Gémeos na máquina', 'panturrilha na máquina', 'Bx6elAOgxMI', '3 × 12–15', '1 min', 60, 'Subir, parar 1 segundo lá em cima e descer devagar', 30],
+    ['Peso morto romeno com halteres', 'stiff com halteres', 'E7oFfTD6gqY', '3 × 8–12', '1 min e meio', 90, 'Costas sempre direitas', 10, 1],
+    ['Elevação de pernas deitado', 'abdominal infra no solo', 'QmS1oFCckdA', '3 × 8–15', '1 min', 60, 'Costas coladas ao colchão', 0]]},
   sex: { n: 'Sexta', t: 'Corpo inteiro', c: '#7B5CD6', aq: 'Aquecer 6 a 8 minutos na passadeira ou na bicicleta.', ex: [
     ['Prensa de pernas', 'leg press', 'EAibOhu4lAI', '3 × 10–12', '1 min e meio a 2 min', 120, 'Joelhos na direção dos pés; costas apoiadas', 65],
-    ['Chest press em máquina', 'supino máquina', 'rfbmQ1os7E8', '3 × 8–12', '1 min e meio', 90, 'Costas apoiadas', 40],
+    ['Chest press em máquina', 'supino máquina', 'CyLOCF5A9pk', '3 × 8–12', '1 min e meio', 90, 'Costas apoiadas', 40],
     ['Lat pulldown', 'puxada frontal', 'VvkmsDP-seQ', '3 × 8–12', '1 min e meio', 90, 'Puxar com os cotovelos', 55],
     ['Remada em T com apoio no peito', 'remada cavalinho com apoio', '1irSxCGkkpY', '2 × 10–12', '1 min e meio', 90, 'Peito apoiado', 35],
     ['Press de ombros em máquina', 'desenvolvimento máquina', 'Q7K6DI9R-A8', '2 × 10–12', '1 min e 15 s', 75, 'Costas apoiadas', 25],
     ['Curl de bíceps no cabo', 'rosca direta na polia', 'zqklqTcOsbo', '2 × 10–15', '1 min', 60, 'Sem balanço', 35],
-    ['Tríceps com corda', 'tríceps corda', '7le1JRUUagM', '2 × 10–15', '1 min', 60, 'Braço parado e colado ao corpo; só o antebraço mexe', 30]]}
+    ['Tríceps com corda', 'tríceps corda', '7le1JRUUagM', '2 × 10–15', '1 min', 60, 'Braço parado e colado ao corpo; só o antebraço mexe', 30],
+    ['Elevação lateral', 'elevação lateral', 'gURBTU9VSJg', '3 × 12–15', '1 min', 60, 'Sem balançar o corpo', 7.5, 1]]}
 };
 /* Treinos em casa (só a 26/12/2026; acabaram nesse dia a pedido da Rafaela): só mochila, saco e garrafas de 1,5 L.
    Mesma semana do ginásio (seg, ter, qui, sex), com chaves próprias (cseg, cter, cqui, csex): os registos do ginásio não se misturam nem se apagam.
@@ -1266,8 +1222,8 @@ function redrawSafe() {
 
 /* ---------- navegação ---------- */
 /* Pausa nos treinos (desde 24/12/2026): esconde o cartão de treino do Hoje e o separador Treino. Os registos ficam guardados.
-   Para voltar a mostrar tudo: PAUSA_TREINOS = false. */
-const PAUSA_TREINOS = true;
+   Voltam no domingo 3/1/2027 às 23:59 (pedido da Rafaela). Para pôr outra vez em pausa: uma data mais à frente (e TREINOS_DESDE na função aviso-sabado). */
+const PAUSA_TREINOS = now < new Date(2027, 0, 3, 23, 59);
 document.body.classList.toggle('pausa', PAUSA_TREINOS);
 /* Doces e "Ler produto" escondidos a pedido da Rafaela (24/12/2026), até ela avisar. Para voltar a mostrar: SEM_DOCES = false. */
 const PAUSA_COMPRAS = true;
@@ -1316,8 +1272,8 @@ function renderHeader() {
 }
 
 /* ---------- treino ---------- */
-let selDay = WEEK[now.getDay()].k;
-const MON = (() => { const d = parseIso(TODAY); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d); })();
+let selDay = SEM_NOVA ? 'seg' : WEEK[now.getDay()].k;
+const MON = (() => { const d = parseIso(TODAY); d.setDate(d.getDate() + (SEM_NOVA ? 1 : -((d.getDay() + 6) % 7))); return iso(d); })();
 const OFF = { seg: 0, ter: 1, qua: 2, qui: 3, sex: 4, sab: 5, dom: 6 };
 const dateOf = dk => { const d = parseIso(MON); d.setDate(d.getDate() + (OFF[dk] ?? 0)); return iso(d); };
 // treino de uma data (chave de DAYS), ou null se for descanso
@@ -1373,10 +1329,10 @@ function daySummary(k) {
   return L.length > 1 ? L.join('\n') : '';
 }
 function renderWeek() {
-  const from = ORDER.indexOf(now.getDay());
+  const from = SEM_NOVA ? 0 : ORDER.indexOf(now.getDay());
   $('#week').innerHTML = ORDER.filter((_, p) => p >= from).map(i => {
     const w = WEEK[i], d = DAYS[trainOf(w.k)];
-    return `<button type="button" data-d="${w.k}" class="${w.k === selDay ? 'sel' : ''}" style="${d ? '--dc:' + d.c : ''}" aria-pressed="${w.k === selDay}">${w.s}<i></i><small>${i === now.getDay() ? 'hoje' : '&nbsp;'}</small></button>`;
+    return `<button type="button" data-d="${w.k}" class="${w.k === selDay ? 'sel' : ''}" style="${d ? '--dc:' + d.c : ''}" aria-pressed="${w.k === selDay}">${w.s}<i></i><small>${dateOf(w.k) === TODAY ? 'hoje' : '&nbsp;'}</small></button>`;
   }).join('');
 }
 // passos numerados (treinos em casa); as perguntas "É muito difícil?" ficam fora da numeração
@@ -1393,12 +1349,12 @@ function renderTreino() {
     renderHist(); return;
   }
   const s = sessionOf(sessKey(selDay)) || { x: {} };
-  const isToday = selDay === WEEK[now.getDay()].k, dn = cap(WD[parseIso(dateOf(selDay)).getDay()]);
+  const isToday = dateOf(selDay) === TODAY, dn = cap(WD[parseIso(dateOf(selDay)).getDay()]);
   let h = `<div class="dayhead" style="--dc:${d.c}"><h3>${esc(dn)} · ${esc(d.t)}${d.casa ? ' · em casa' : ''}</h3>${d.casa ? '' : `<p>${esc(d.aq)}</p>`}
     <p class="small" style="opacity:.85">${isToday ? 'Treino de hoje.' : 'Treino de ' + esc(dn.toLowerCase()) + ', ' + ddmm(dateOf(selDay)) + '.'}</p></div>`;
   if (d.casa) h += pgBtnDia(dk, d.c, isToday);
   if (d.casa && !casaFim) { box.innerHTML = h; renderHist(); return; } // antes de acabar, só o botão
-  if (!d.casa) h += tecSummary(d, dateOf(selDay));
+  if (!d.casa && MON === '2027-01-04') h += '<div class="card volta"><b>Primeira semana de volta</b><p>Os pesos estão um pouco mais leves de propósito. Não vás ao limite. Se sentires uma dor que não é de cansaço, para esse exercício e escreve em “Como correu?”.</p></div>';
   d.ex.forEach((e, i) => {
     const r = rx(e[3]), x = isObj(s.x[i]) ? s.x[i] : {}, ss = sets(x);
     let rows = '';
@@ -1409,15 +1365,12 @@ function renderTreino() {
         ${semKg(e) ? '' : `<div class="inp"><input inputmode="decimal" autocomplete="off" aria-label="${esc(e[0])}, série ${j + 1}, peso em kg" data-i="${i}" data-j="${j}" data-f="0" value="${esc(v[0])}" placeholder="—"><span>kg</span></div>`}
         <div class="inp"><input inputmode="numeric" autocomplete="off" aria-label="${esc(e[0])}, série ${j + 1}, repetições" data-i="${i}" data-j="${j}" data-f="1" value="${esc(v[1])}" placeholder="${r.lo}–${r.hi}"><span>reps</span></div></div>`;
     }
-    const rec = !TECN[e[0]] || TECN[e[0]].s === 'confirmar' || TECN[e[0]].s === 'corrigir'; // falta vídeo dele ou ainda a corrigir (✗): etiqueta no canto
-    h += `<div class="card ex${rec && !d.casa ? ' rec' : ''}" style="--dc:${d.c}">${rec && !d.casa ? '<span class="rectag">📹 Grava este</span>' : ''}<div class="hd"><span class="num">${i + 1}</span><div>
-      <div class="name">${esc(e[0])}</div><div class="br">${esc(e[1])}</div>
-      <a class="vid" href="${yt(e[2])}" target="_blank" rel="noopener">▶ Ver vídeo de como se faz</a></div></div>
-      ${(() => { const t = TECN[e[0]], dt = dateOf(selDay);
-        if (t && t.s === 'corrigido') return tecWinRecent(t, dt) ? `<div class="tecwin"><b>🎉 CORRIGIDO!</b><span>Demoraste ${tecVezes(e[0], t.desde, t.ate)} ${tecVezes(e[0], t.desde, t.ate) === 1 ? 'treino' : 'treinos'}. Já fazes bem.</span></div>` : '';
-        if (t && t.s === 'confirmar') return t.o ? `<div class="tecfix pv">👉 ${esc(t.o)}</div>` : '';
-        return t && t.s === 'corrigir' ? `<div class="tectag">A corrigir desde ${ddmm(t.desde)} · ${isToday ? 'hoje' : 'neste treino'} é a ${tecVez(e[0], t, dt)}.ª vez</div>${t.o ? `<div class="tecfix">👉 ${esc(t.o)}</div>` : ''}` : ''; })()}
-      ${TEC[dk] && TEC[dk][i] && !(TECN[e[0]] && TECN[e[0]].s === 'corrigido') ? `<button type="button" class="tecb" data-tec="${TEC[dk][i]}"><span class="pi">▶</span><span>Vê antes de começar<small>o que corrigir neste exercício</small></span></button>` : ''}
+    const nv = NOVO[e[0]], ft = FOTO[e[0]];
+    h += `<div class="card ex" style="--dc:${d.c}"><div class="hd"><span class="num">${i + 1}</span><div>
+      <div class="name">${esc(e[0])}${nv ? ' <span class="nv">Novo</span>' : ''}</div><div class="br">${esc(e[1])}</div>
+      ${ft ? '' : `<a class="vid" href="${yt(e[2])}" target="_blank" rel="noopener">▶ Ver vídeo de como se faz</a>`}</div></div>
+      ${nv ? `<video class="nv3" src="${nv.v}" autoplay loop muted playsinline preload="metadata" aria-label="Como se faz: ${esc(e[0])}"></video>${passos(nv.p)}` : ''}
+      ${ft ? `<a class="maq" href="${yt(e[2])}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${ft}.jpg" alt="Fotografia: ${esc(e[0])}" loading="lazy"><span>▶ Ver vídeo</span></a>` : ''}
       <div class="plan"><div class="pl"><b>${r.n} × ${r.lo}–${r.hi}</b><span>${r.n} séries de ${r.lo} a ${r.hi} repetições${(e[9] || {}).un ? ' com ' + e[9].un : ''}</span></div>
         <div class="pk"><span>Peso</span><b>${semKg(e) ? '0 kg' : kgs(refKg(dk, i, dateOf(selDay))) + ' kg'}</b><span>${e[8] ? 'cada halter' : (e[9] || {}).eq ? esc(e[9].eq) : semKg(e) ? 'só o teu corpo' : 'em todas as séries'}</span></div></div>
       ${d.casa ? '' : `<button type="button" class="restb" data-rest="${e[5]}" aria-label="Começar descanso de ${esc(e[4])}"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>Descanso: ${esc(e[4])}</button>
@@ -1461,19 +1414,7 @@ $('#treinoDay').addEventListener('input', ev => {
   saveTreino(); renderHoje(); renderHist();
 });
 $('#treinoDay').addEventListener('change', ev => { const d = ev.target.dataset; if (d.nota !== undefined || d.j !== undefined) renderHist(); });
-function tecOpen(src) {
-  let el = $('#tecPl');
-  if (!el) {
-    el = document.createElement('div'); el.id = 'tecPl';
-    el.innerHTML = '<div class="tp"></div><video playsinline muted preload="auto"></video><div class="bt"><button type="button" class="ag">↺ Ver outra vez</button><button type="button" class="cl">Fechar</button></div>';
-    document.body.append(el);
-    el.querySelector('.ag').addEventListener('click', () => { const v = el.querySelector('video'); v.currentTime = 0; v.play().catch(() => {}); });
-    el.querySelector('.cl').addEventListener('click', () => { const v = el.querySelector('video'); v.pause(); el.classList.remove('on'); });
-  }
-  const v = el.querySelector('video'); v.src = src; el.classList.add('on'); v.currentTime = 0; v.play().catch(() => {});
-}
 $('#treinoDay').addEventListener('click', ev => {
-  { const tb = ev.target.closest('.tecb'); if (tb) { tecOpen(tb.dataset.tec); return; } }
   const b = ev.target.closest('[data-rest]'); if (b) startTimer(+b.dataset.rest);
 });
 
@@ -1585,7 +1526,7 @@ function pgShow(f) {
   const cab = `<p class="pg-s">${j + 1}ª série de ${r.n}</p><h3>${esc(e[0])}</h3>`;
   const alvo = `<p class="pg-r"><b>${r.lo} a ${r.hi} repetições</b>${esc(pgUn(e))}</p>`;
   let h = '';
-  if (f === 'antes') h = `<p class="pg-t" style="margin-top:6vh">🎒</p><h3>Prepara a mochila</h3><p class="pg-r">${esc(pg.d.prep)}</p><p class="pg-r pg-gr"><b style="font-size:27px">📹 Grava o treino todo</b></p><div class="pg-1"><button type="button" class="pgo" data-pa="aquecer">Já está, vamos aquecer</button></div>`;
+  if (f === 'antes') h = `<p class="pg-t" style="margin-top:6vh">🎒</p><h3>Prepara a mochila</h3><p class="pg-r">${esc(pg.d.prep)}</p><div class="pg-1"><button type="button" class="pgo" data-pa="aquecer">Já está, vamos aquecer</button></div>`;
   if (aq) {
     const q = pg.d.aq[pg.q], topo = `<p class="pg-s">${f === 'aqd' ? 'A seguir' : 'Aquecimento'}</p><h3>${esc(q.n)}</h3>${q.t ? `<p class="pg-r">${esc(q.t)}</p>` : ''}`;
     if (f === 'aqp') h = `${topo}<p class="pg-r"><b>1 minuto</b></p><div class="pg-1"><button type="button" class="pgo" data-pa="aqplay">${PG_PLAY}Começar</button></div>`;
