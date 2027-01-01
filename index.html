@@ -757,6 +757,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 #v-hoje.wk .tc h3{font-size:31px;margin-top:4px}
 #v-hoje.wk .tc-go{padding:12px 18px;font-size:16px}
 #v-hoje.wk .tc.today{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center}
+#v-hoje.wk .tc.today.rest{display:block}
 #v-hoje.wk .tc-top{display:contents}
 #v-hoje.wk .tc-tx{grid-column:1/-1}
 #v-hoje.wk .tc-pr{grid-row:2;grid-column:1;margin-top:12px}
@@ -1013,6 +1014,9 @@ const TODAY = iso(now);
 /* ao domingo às 23:59 aparecem os treinos da semana nova */
 const novaSem = d => d.getDay() === 0 && d.getHours() === 23 && d.getMinutes() === 59;
 const SEM_NOVA = novaSem(now);
+/* sem treinos de 27/12/2026 até este dia; antes dele, a página Treino já mostra a semana em que começam */
+const TREINOS_DESDE = '2027-01-04';
+const VER_PROX = SEM_NOVA || TODAY < TREINOS_DESDE;
 const dayCheck = () => { const d = new Date(); if (iso(d) !== TODAY || novaSem(d) !== SEM_NOVA) location.reload(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dayCheck(); });
 window.addEventListener('focus', dayCheck);
@@ -1220,8 +1224,8 @@ function redrawSafe() {
 
 /* ---------- navegação ---------- */
 /* Pausa nos treinos (desde 24/12/2026): esconde o cartão de treino do Hoje e o separador Treino. Os registos ficam guardados.
-   Voltam no domingo 3/1/2027 às 23:59 (pedido da Rafaela). Para pôr outra vez em pausa: uma data mais à frente (e TREINOS_DESDE na função aviso-sabado). */
-const PAUSA_TREINOS = now < new Date(2027, 0, 3, 23, 59);
+   Visíveis desde 1/1/2027 (pedido da Rafaela); o primeiro treino é no dia TREINOS_DESDE. Para pôr outra vez em pausa: true (e TREINOS_DESDE mais à frente na função aviso-sabado). */
+const PAUSA_TREINOS = false;
 document.body.classList.toggle('pausa', PAUSA_TREINOS);
 /* Doces e "Ler produto" escondidos a pedido da Rafaela (24/12/2026), até ela avisar. Para voltar a mostrar: SEM_DOCES = false. */
 const PAUSA_COMPRAS = true;
@@ -1233,12 +1237,14 @@ const VIEWS = ['hoje', 'comida', 'doces', 'treino', 'compras', 'peso'];
 /* Compras escondidas a pedido da Rafaela (26/12/2026), até ela avisar: sem lista nem avisos. Para voltar a mostrar: PAUSA_COMPRAS = false (e também na função aviso-sabado). */
 /* Compras do mês (1/1/2027, Rafaela): 1 vez por mês, só pão, maçãs e saquetas, tudo no Continente. Domingo das compras -> até quando dá e o que levar.
    Contas de 3/1 a 7/2: pão 6 fatias por dia desde 6/1 (194 = 10 pacotes de 20); 2 maçãs por dia, 35 dias = 70; 2 saquetas por dia = 70 (9 caixas de 8). */
-const COMPRAS_MES = { '2027-01-03': { ate: '2027-02-07', n: { 'pd-pao': 10, 'pd-macas': 70, 'ct-saq': 9 } } };
-const CMES = PAUSA_COMPRAS ? COMPRAS_MES[TODAY] : null;
+const COMPRAS_MES = { '2027-01-03': { de: '2027-01-01', ate: '2027-02-07', n: { 'pd-pao': 10, 'pd-macas': 70, 'ct-saq': 9 } } };
+/* a lista fica visível desde o dia 'de' até ao dia das compras (CDIA) */
+const CDIA = PAUSA_COMPRAS ? Object.keys(COMPRAS_MES).find(k => TODAY >= (COMPRAS_MES[k].de || k) && TODAY <= k) : null;
+const CMES = CDIA ? COMPRAS_MES[CDIA] : null;
 function isShopDay() { if (PAUSA_COMPRAS) return !!CMES; try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', weekday: 'short' }).format(new Date()) === 'Sun'; } catch (e) { return new Date().getDay() === 0; } }
 /* Como congelar e descongelar o pão do mês (pedido da Rafaela, 1/1/2027): em Compras no dia das compras e em Comida enquanto houver pão. */
 document.querySelectorAll('[data-pao]').forEach(el => {
-  if (!PAUSA_COMPRAS || TODAY < '2027-01-03' || TODAY > '2027-02-05') return;
+  if (!PAUSA_COMPRAS || (TODAY < '2027-01-03' && !(el.dataset.pao && CMES)) || TODAY > '2027-02-05') return;
   const ol = l => '<ol class="passos">' + l.map(t => '<li>' + t + '</li>').join('') + '</ol>';
   el.innerHTML = '<h2>O pão: congelar e descongelar</h2><div class="card pao">' +
     (el.dataset.pao ? '<p><b>Antes de ires às compras:</b> vê se cabem 9 pacotes no congelador. Se não couberem, compra 5 agora e 5 a meio do mês.</p>' : '') +
@@ -1270,12 +1276,12 @@ function renderHeader() {
 }
 
 /* ---------- treino ---------- */
-let selDay = SEM_NOVA ? 'seg' : WEEK[now.getDay()].k;
-const MON = (() => { const d = parseIso(TODAY); d.setDate(d.getDate() + (SEM_NOVA ? 1 : -((d.getDay() + 6) % 7))); return iso(d); })();
+let selDay = VER_PROX ? 'seg' : WEEK[now.getDay()].k;
+const MON = (() => { const d = parseIso(TODAY); d.setDate(d.getDate() + (VER_PROX ? (8 - d.getDay()) % 7 || 7 : -((d.getDay() + 6) % 7))); return iso(d); })();
 const OFF = { seg: 0, ter: 1, qua: 2, qui: 3, sex: 4, sab: 5, dom: 6 };
 const dateOf = dk => { const d = parseIso(MON); d.setDate(d.getDate() + (OFF[dk] ?? 0)); return iso(d); };
 // treino de uma data (chave de DAYS), ou null se for descanso
-const trainOn = date => { const w = WEEK[parseIso(date).getDay()].k, k = date in TROCAS ? TROCAS[date] : DAYS[w] ? w : null; return k && emCasa(date) ? 'c' + k : k; };
+const trainOn = date => { if (date > '2026-12-26' && date < TREINOS_DESDE) return null; const w = WEEK[parseIso(date).getDay()].k, k = date in TROCAS ? TROCAS[date] : DAYS[w] ? w : null; return k && emCasa(date) ? 'c' + k : k; };
 // treino do dia escolhido na barra da semana
 const trainOf = slot => trainOn(dateOf(slot));
 const REST = 'O músculo cresce enquanto descansa.';
@@ -1327,7 +1333,7 @@ function daySummary(k) {
   return L.length > 1 ? L.join('\n') : '';
 }
 function renderWeek() {
-  const from = SEM_NOVA ? 0 : ORDER.indexOf(now.getDay());
+  const from = VER_PROX ? 0 : ORDER.indexOf(now.getDay());
   $('#week').innerHTML = ORDER.filter((_, p) => p >= from).map(i => {
     const w = WEEK[i], d = DAYS[trainOf(w.k)];
     return `<button type="button" data-d="${w.k}" class="${w.k === selDay ? 'sel' : ''}" style="${d ? '--dc:' + d.c : ''}" aria-pressed="${w.k === selDay}">${w.s}<i></i><small>${dateOf(w.k) === TODAY ? 'hoje' : '&nbsp;'}</small></button>`;
@@ -1954,7 +1960,7 @@ $('#bottles').addEventListener('click', ev => {
 /* ---------- compras ---------- */
 var justDone = false;
 function weekStart() { const d = parseIso(TODAY); d.setDate(d.getDate() - d.getDay()); return iso(d); }
-const WK = weekStart();
+const WK = CDIA || weekStart();
 const ITEMS = [...document.querySelectorAll('.it2')];
 const euro = v => v.toFixed(2).replace('.', ',') + ' €';
 const pl = (n, a, b) => n + ' ' + (n === 1 ? a : b);
@@ -2125,14 +2131,14 @@ function comprasBanner() {
   try {
     const wd = parseIso(TODAY).getDay(), am = parseIso(TODAY); am.setDate(am.getDate() + 1);
     const strip = (t, sub, btn) => '<div class="shopstrip"><span class="si">🛒</span><span class="st"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (btn ? '<a href="#compras">' + btn + '</a>' : '') + '</div>';
-    if (PAUSA_COMPRAS && COMPRAS_MES[iso(am)]) return strip('Amanhã: compras do mês', 'Agora é só 1 vez por mês, no Continente', '');
-    if (PAUSA_COMPRAS && !CMES) return '';
+    if (PAUSA_COMPRAS && COMPRAS_MES[iso(am)]) return strip('Amanhã é dia de compras', 'As do MÊS, no Continente, depois do trabalho', CMES ? 'Ver lista' : '');
+    if (PAUSA_COMPRAS && (!CMES || TODAY !== CDIA)) return '';
     if (wd === 6) return strip('Amanhã é dia de compras', 'Domingo, depois do trabalho', '');
     if (wd !== 0) return '';
     const ids = ITEMS.map(el => el.dataset.id).filter(id => NEED[id] && atHome(id) < NEED[id].n);
     const got = ids.filter(id => bought(id)).length;
     if (ids.length && got === ids.length) return strip('Compras feitas ✓', CMES ? 'Tens tudo até ' + ddmm(CMES.ate) : 'Tens tudo até domingo que vem', '');
-    return strip(CMES ? 'Hoje: compras do mês' : 'Hoje é dia de compras', got ? got + ' de ' + ids.length + ' no carrinho' : 'Vê o que tens de trazer', 'Ver lista');
+    return strip(CMES ? 'Hoje é dia de compras do MÊS' : 'Hoje é dia de compras', got ? got + ' de ' + ids.length + ' no carrinho' : 'Vê o que tens de trazer', 'Ver lista');
   } catch (e) { return ''; }
 }
 window.addEventListener('hashchange', () => { if (location.hash === '#hoje') { try { renderHoje(); } catch (e) {} } });
@@ -2704,7 +2710,7 @@ function cmDecor() {
   const tot = (document.getElementById('cTot') || {}).textContent || '', pct = need ? done / need : 1, C = 2 * Math.PI * 22, all = need > 0 && done === need;
   hero.innerHTML = '<div class="cm-top"><div class="cm-l"><span class="cm-chip">🗓️ Domingo, depois do trabalho</span><small>' + (CMES ? 'A gastar este mês, mais ou menos' : 'A gastar esta semana') + '</small><b>' + esc(tot) + '</b></div>' +
     '<div class="cm-ring"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" class="bg"/><circle cx="26" cy="26" r="22" class="fg" style="stroke-dasharray:' + C + ';stroke-dashoffset:' + C * (1 - pct) + '"/></svg><span><b>' + done + '/' + need + '</b><small>no carrinho</small></span></div></div>' +
-    (CMES ? '<p class="cm-mes"><b>Agora as compras são só 1 vez por mês.</b> Esta lista dá até ' + ddmm(CMES.ate) + ', por isso leva tudo hoje. É tudo no Continente.</p>' : '') +
+    (CMES ? '<p class="cm-mes"><b>Agora as compras são só 1 vez por mês.</b> Esta lista dá até ' + ddmm(CMES.ate) + ', por isso ' + (TODAY === CDIA ? 'leva tudo hoje' : 'no domingo, ' + ddmm(CDIA) + ', leva tudo') + '. É tudo no Continente.</p>' : '') +
     '<p class="cm-help">' + (need === 0 ? '🎉 Já tens tudo em casa. Não precisas de ir às compras.' : all ? '🎉 Tudo no carrinho! Bom trabalho.' : 'Toca em cada coisa quando a puseres no carrinho. O que já está no carrinho passa para o fim.') + '</p>';
 }
 cmDecor();
