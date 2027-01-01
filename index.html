@@ -827,8 +827,9 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 #pg summary{font-weight:700;min-height:46px;display:flex;align-items:center;cursor:pointer}
 @media (max-height:640px){.pg-t{font-size:54px}}
 .pao{--dc:#3E9A55}.pao h3{margin:16px 0 6px;font-size:16px}.pao h3:first-child{margin-top:0}.pao p{margin:0 0 4px}
-.maq{position:relative;display:block;margin-top:12px;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:var(--soft)}.maq img{width:100%;height:100%;object-fit:cover;display:block}
+.maq{position:relative;display:block;width:100%;padding:0;border:0;cursor:pointer;margin-top:12px;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:var(--soft)}.maq img{width:100%;height:100%;object-fit:cover;display:block}
 .maq span{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.72);color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:7px 13px}
+.maq[hidden]{display:none}.vdb{margin-top:12px}.vdb .cx{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#000}.vdb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vdb button{display:block;width:100%;min-height:44px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit;font-weight:700}.vdb p{margin:8px 0 0;text-align:center}
 .nv3{display:block;width:100%;aspect-ratio:1;border-radius:14px;margin:12px 0;background:#E9ECEB}
 .nv{display:inline-block;vertical-align:3px;background:var(--dc);color:#fff;font:700 13px/1 Barlow,sans-serif;border-radius:999px;padding:5px 10px}
 </style>
@@ -1035,9 +1036,13 @@ const FOTO = {
   'Press de ombros em máquina': 'Q7K6DI9R-A8/hq2', 'Elevação lateral': 'gURBTU9VSJg/hq2', 'Tríceps com corda': '7le1JRUUagM/hq2',
   'Extensão de tríceps acima da cabeça no cabo': 'lkEoFfNyzkk/hq3', 'Abdominais no cabo': 'LsuqpN04CJ0/hq3',
   'Lat pulldown com pega neutra': 'uAnrJBnxrZ0/hq2', 'Remada em T com apoio no peito': '1irSxCGkkpY/hq1', 'Remada baixa sentada': '2YebbYuuBJQ/hq3',
-  'Pec deck invertida': 'fxg1QRcuPzc/hq1', 'Curl de bíceps no cabo': 'zqklqTcOsbo/hq3', 'Curl inclinado com halteres': 'KH_bjsWEVI8/hq2',
+  'Pec deck invertida': 'fxg1QRcuPzc/hq1', 'Curl de bíceps no cabo': 'zqklqTcOsbo/hq3', 'Curl inclinado com halteres': 'tiWfdwgbrBQ/hq2',
   'Cadeira extensora': 'pJZXbaF-MCM/hq2', 'Flexão de pernas sentada': '41c1QR9GizQ/hq1', 'Prensa de pernas': 'EAibOhu4lAI/hq1', 'Gémeos na máquina': 'Bx6elAOgxMI/hq2',
   'Peso morto romeno com halteres': 'E7oFfTD6gqY/hq2', 'Elevação de pernas deitado': 'QmS1oFCckdA/hq3', 'Lat pulldown': 'VvkmsDP-seQ/hq2'
+};
+// Parte de cada vídeo em que a pessoa está a fazer o exercício: [início, fim] em segundos. Abre na app, começa aí e repete só esse bocado (pedido da Rafaela, 1/1/2027).
+const VID = {
+  'CyLOCF5A9pk': [177, 210], '3dnLfE3mB1I': [38, 48], 'zEcIgGm7fxU': [58, 82], 'Q7K6DI9R-A8': [45, 56], 'gURBTU9VSJg': [136, 144], '7le1JRUUagM': [22, 42], 'lkEoFfNyzkk': [142, 148], 'LsuqpN04CJ0': [0, 9], 'uAnrJBnxrZ0': [24, 33], '1irSxCGkkpY': [10, 16], '2YebbYuuBJQ': [31, 43], 'fxg1QRcuPzc': [13, 43], 'zqklqTcOsbo': [20, 41], 'tiWfdwgbrBQ': [3, 14], 'pJZXbaF-MCM': [23, 46], '41c1QR9GizQ': [77, 89], 'EAibOhu4lAI': [138, 144], 'Bx6elAOgxMI': [43, 55], 'E7oFfTD6gqY': [0, 17], 'QmS1oFCckdA': [7, 46], 'VvkmsDP-seQ': [4, 20]
 };
 // Exercícios novos (desde 4/1/2027): pessoa em 3D a fazer e os passos.
 const NOVO = {
@@ -1054,7 +1059,7 @@ const REF_WK = {
 const DAYS = {
   seg: { n: 'Segunda', t: 'Peito, tríceps e ombros', c: '#E8743B', aq: 'Aquecer 6 a 8 minutos na passadeira ou na elíptica.', ex: [
     ['Chest press em máquina', 'supino máquina', 'CyLOCF5A9pk', '3 × 8–12', '1 min e meio a 2 min', 120, 'Costas apoiadas; descer devagar', 40],
-    ['Press inclinado com halteres', 'supino inclinado com halteres', 'Ky_JXqloq0w', '3 × 8–12', '1 min e meio', 90, 'Banco pouco inclinado; pés firmes', 15, 1],
+    ['Press inclinado com halteres', 'supino inclinado com halteres', '3dnLfE3mB1I', '3 × 8–12', '1 min e meio', 90, 'Banco pouco inclinado; pés firmes', 15, 1],
     ['Pec deck', 'voador', 'zEcIgGm7fxU', '2 × 10–15', '1 min e 15 s', 75, 'Sem perder o controlo. Se a máquina ainda estiver avariada, faz no cabo, com 10 kg de cada lado', 35],
     ['Press de ombros em máquina', 'desenvolvimento máquina', 'Q7K6DI9R-A8', '3 × 8–12', '1 min e meio', 90, 'Costas apoiadas; não encolher os ombros', 25],
     ['Elevação lateral', 'elevação lateral', 'gURBTU9VSJg', '3 × 12–15', '1 min', 60, 'Sem balançar o corpo', 7.5, 1],
@@ -1067,7 +1072,7 @@ const DAYS = {
     ['Remada baixa sentada', 'remada baixa', '2YebbYuuBJQ', '3 × 10–12', '1 min e meio', 90, 'Tronco parado; voltar devagar', 45],
     ['Pec deck invertida', 'crucifixo inverso na máquina', 'fxg1QRcuPzc', '3 × 12–15', '1 min', 60, 'Sem impulso. Se a máquina ainda estiver avariada, faz no cabo, com 7 kg de cada lado', 25],
     ['Curl de bíceps no cabo', 'rosca direta na polia', 'zqklqTcOsbo', '3 × 10–15', '1 min', 60, 'Cotovelos parados', 35],
-    ['Curl inclinado com halteres', 'rosca inclinada com halteres', 'KH_bjsWEVI8', '2 × 10–15', '1 min', 60, 'Deita o encosto do banco para trás. Ombros parados e os dois braços ao mesmo tempo', 12.5, 1]]},
+    ['Curl inclinado com halteres', 'rosca inclinada com halteres', 'tiWfdwgbrBQ', '2 × 10–15', '1 min', 60, 'Deita o encosto do banco para trás. Ombros parados e os dois braços ao mesmo tempo', 12.5, 1]]},
   qui: { n: 'Quinta', t: 'Pernas', c: '#3E9A55', aq: 'Aquecer 6 a 8 minutos na bicicleta.', ex: [
     ['Cadeira extensora', 'cadeira extensora', 'pJZXbaF-MCM', '3 × 12–15', '1 min e 15 s', 75, 'Parar 1 segundo lá em cima', 45],
     ['Flexão de pernas sentada', 'cadeira flexora', '41c1QR9GizQ', '3 × 10–15', '1 min e 15 s', 75, 'Voltar devagar', 15],
@@ -1373,7 +1378,7 @@ function renderTreino() {
       <div class="name">${esc(e[0])}${nv ? ' <span class="nv">Novo</span>' : ''}</div><div class="br">${esc(e[1])}</div>
       ${ft ? '' : `<a class="vid" href="${yt(e[2])}" target="_blank" rel="noopener">▶ Ver vídeo de como se faz</a>`}</div></div>
       ${nv ? `<video class="nv3" src="${nv.v}" autoplay loop muted playsinline preload="metadata" aria-label="Como se faz: ${esc(e[0])}"></video>${passos(nv.p)}` : ''}
-      ${ft ? `<a class="maq" href="${yt(e[2])}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${ft}.jpg" alt="Fotografia: ${esc(e[0])}" loading="lazy"><span>▶ Ver vídeo</span></a>` : ''}
+      ${ft ? `<button type="button" class="maq" data-vd="${e[2]}" aria-label="Ver vídeo: ${esc(e[0])}"><img src="https://i.ytimg.com/vi/${ft}.jpg" alt="Fotografia: ${esc(e[0])}" loading="lazy"><span>▶ Ver vídeo</span></button>` : ''}
       <div class="plan"><div class="pl"><b>${r.n} × ${r.lo}–${r.hi}</b><span>${r.n} séries de ${r.lo} a ${r.hi} repetições${(e[9] || {}).un ? ' com ' + e[9].un : ''}</span></div>
         <div class="pk"><span>Peso</span><b>${semKg(e) ? '0 kg' : kgs(refKg(dk, i, dateOf(selDay))) + ' kg'}</b><span>${e[8] ? 'cada halter' : (e[9] || {}).eq ? esc(e[9].eq) : semKg(e) ? 'só o teu corpo' : 'em todas as séries'}</span></div></div>
       ${d.casa ? '' : `<button type="button" class="restb" data-rest="${e[5]}" aria-label="Começar descanso de ${esc(e[4])}"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>Descanso: ${esc(e[4])}</button>
@@ -1386,6 +1391,26 @@ function renderTreino() {
   box.innerHTML = h;
   renderHist();
 }
+/* vídeo dentro da app: toca no sítio da fotografia, já na parte do exercício e sem som, e repete esse bocado */
+let vdT = 0, vdP = null;
+function vdFecha() { clearInterval(vdT); if (vdP) { try { vdP.destroy(); } catch (e) {} vdP = null; } document.querySelectorAll('.vdb').forEach(x => { if (x.previousElementSibling) x.previousElementSibling.hidden = false; x.remove(); }); }
+let vdApi = null;
+function vdCarrega() {
+  return vdApi || (vdApi = new Promise((ok, no) => { if (window.YT && window.YT.Player) return ok(); window.onYouTubeIframeAPIReady = ok; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { vdApi = null; s.remove(); no(); }; document.head.appendChild(s); }));
+}
+async function vdAbre(b) {
+  vdFecha(); const id = b.dataset.vd, [a, z] = VID[id] || [0, 0], el = document.createElement('div'); el.className = 'vdb';
+  const q = new URLSearchParams({ start: a, autoplay: 1, mute: 1, playsinline: 1, controls: 0, fs: 0, rel: 0, iv_load_policy: 3, hl: 'pt-PT', enablejsapi: 1, origin: location.origin });
+  el.innerHTML = `<div class="cx"><iframe src="https://www.youtube.com/embed/${id}?${q}" title="Vídeo do exercício" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><button type="button">Fechar vídeo</button>`;
+  b.after(el); b.hidden = true; el.querySelector('button').addEventListener('click', vdFecha);
+  const erro = () => { if (el.isConnected && !el.querySelector('p')) el.querySelector('.cx').insertAdjacentHTML('afterend', '<p class="small">O vídeo não abriu. Confirma a internet e tenta outra vez.</p>'); };
+  try { await vdCarrega(); } catch (e) { erro(); return; }
+  if (!el.isConnected) return;
+  const p = vdP = new YT.Player(el.querySelector('iframe'), { events: { onError: erro, onReady: () => { if (vdP !== p) return; try { p.mute(); p.playVideo(); } catch (e) {}
+    clearInterval(vdT); vdT = setInterval(() => { if (!el.isConnected) return vdFecha(); try { const t = p.getCurrentTime(); if (p.getPlayerState() === 0 || (z && t >= z - .3)) { p.seekTo(a, true); p.playVideo(); } } catch (e) {} }, 250); } } });
+}
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-vd]'); if (b) vdAbre(b); });
+window.addEventListener('hashchange', vdFecha);
 function renderHist() {
   const keys = Object.keys(S.treinos).filter(k => SESS_RE.test(k) && daySummary(k)).sort().reverse().slice(0, 20);
   $('#hist').innerHTML = keys.length ? keys.map(k => {
