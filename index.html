@@ -987,11 +987,6 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
   <div class="card"><h3>Gráfico do peso</h3><div class="fig"><svg id="chart" role="img" aria-label="Gráfico do peso"></svg></div></div>
   <div class="card list" id="pList"></div>
   <div class="card" id="fotosCard"></div>
-  <h2>Enviar à Rafaela</h2>
-  <div class="card">
-    <p class="muted small">Resumo da semana: pesagens, água, refeições e todos os treinos, com pesos, repetições e notas.</p>
-    <button class="btn full" type="button" data-send="week">Enviar à Rafaela por WhatsApp</button>
-  </div>
 </section>
 </main>
 
@@ -1198,7 +1193,7 @@ function load() {
 const S = load();
 let PIN = '000';
 let Q = (() => { try { const q = JSON.parse(lsGet(LQ) || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; } })();
-function saveLocal() { lsSet(LS, JSON.stringify(S)); if (typeof updateSend === 'function') updateSend(); }
+function saveLocal() { lsSet(LS, JSON.stringify(S)); }
 async function rpc(fn, args) {
   const r = await fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SBK, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
   if (!r.ok) throw new Error('http ' + r.status);
@@ -1835,20 +1830,21 @@ if (isFds(TODAY)) MEALS.splice(0, MEALS.length,
   { h: 21, n: 'Jantar', it: '450 g de arroz, massa ou batata · 1 concha de feijão · frango, peru ou peixe · salada · 2 colheres de azeite por cima · 1 fruta' });
 /* Enquanto não há compras (PAUSA_COMPRAS): comida só com o que há em casa, dia a dia, até ele receber (4 ou 5/1/2027). Pedido da Rafaela a 26/12: nada de arroz ao pequeno-almoço nem aos lanches.
    Contas de 27/12 a 5/1: 12 fatias de pão (pequeno-almoço, 6 dias), 12 wraps, 8 latas de atum e 1 iogurte proteico. O pão primeiro, porque se estraga antes.
-   Cada dia: [pequeno-almoço, lanche]. Depois de 5/1 segue CASA_SEM (já sem pão, wraps nem atum). O mesmo em FD, mais abaixo, e na função aviso-sabado. */
+   Cada dia: [pequeno-almoço, lanche]. De 6/1 a 5/2/2027 (CASA_FIM) é tudo igual a 1/1, a pedido da Rafaela: pão ao pequeno-almoço e wraps ao lanche. Depois segue CASA_SEM (sem pão, wraps nem atum). O mesmo em FD, mais abaixo, e na função aviso-sabado. */
 const CASA_DIAS = {
   '2026-12-27': ['pao', 'massaAtum'], '2026-12-28': ['pao', 'wrapsIog'], '2026-12-29': ['pao', 'batata'], '2026-12-30': ['pao', 'wraps'], '2026-12-31': ['pao', 'omelete'], '2027-01-01': ['pao', 'wraps'],
   '2027-01-02': ['wrap', 'wrapsAtum'], '2027-01-03': ['wrap', 'omeleteFds'], '2027-01-04': ['wrap', 'massa'], '2027-01-05': ['wrap', 'batata']
 };
 const CASA_SEM = ['omeleteFds', 'massa', 'omelete', 'massa', 'omelete', 'massa', 'massaFds'].map(l => ['maca', l]); // 0 = domingo
-const casaDia = date => CASA_DIAS[date] || CASA_SEM[parseIso(date).getDay()];
+const CASA_FIM = '2027-02-05';
+const casaDia = date => CASA_DIAS[date] || (date <= CASA_FIM ? ['pao', isFds(date) ? 'wrapsFds' : 'wraps'] : CASA_SEM[parseIso(date).getDay()]);
 const casaPeq = date => `${isFds(date) ? 4 : 3} ovos mexidos ou omelete · ${{ pao: '2 fatias de pão', wrap: '1 wrap', maca: '1 maçã' }[casaDia(date)[0]]}${isFds(date) && casaDia(date)[0] !== 'maca' ? ' · 1 fruta' : ''} · batido (500 ml de leite + 1 dose de whey + creatina)`;
 if (PAUSA_COMPRAS) {
   const at = (h, it) => { const m = MEALS.find(x => x.h === h); if (m && it) m.it = it; }, l = casaDia(TODAY)[1], bat = ' · batido (300 ml de leite + 1 dose de whey) · 1 fruta';
   at(6, casaPeq(TODAY));
   at(14.5, { wraps: '1 wrap com 2 ovos mexidos', wrapsIog: '1 wrap com 2 ovos mexidos', omelete: 'Metade da omelete de batata', batata: 'Metade da caixa: batata cozida com atum', massa: 'Metade da caixa: massa com a carne que sobrou do jantar' }[l]);
   at(16.5, { wraps: '1 wrap com a carne que sobrou do jantar', wrapsIog: '1 wrap com a carne que sobrou do jantar · iogurte proteico', omelete: 'O resto da omelete', batata: 'O resto da caixa', massa: 'O resto da caixa' }[l] + ' · 1 fruta');
-  at(18.5, { massaAtum: '300 g de massa com 2 latas de atum · 1 fruta', wrapsAtum: '2 wraps, cada um com 1 lata de atum e 1 ovo mexido' + bat, omeleteFds: 'Omelete de batata inteira' + bat, massaFds: '250 g de massa com a carne que sobrou do jantar' + bat }[l]);
+  at(18.5, { wrapsFds: '2 wraps: 1 com 2 ovos mexidos e 1 com a carne que sobrou do jantar' + bat, massaAtum: '300 g de massa com 2 latas de atum · 1 fruta', wrapsAtum: '2 wraps, cada um com 1 lata de atum e 1 ovo mexido' + bat, omeleteFds: 'Omelete de batata inteira' + bat, massaFds: '250 g de massa com a carne que sobrou do jantar' + bat }[l]);
 }
 const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -2008,143 +2004,10 @@ ITEMS.forEach(it => {
   hn.addEventListener('blur', () => { if (hn.value.trim() === '') hn.value = '0'; hnSave(); });
 });
 
-/* ---------- enviar à Rafaela: imagem pronta (resumo do treino ou da semana) ---------- */
-const PHONE = '351967365006';
 const weekDays = () => [...Array(7)].map((_, k) => { const d = parseIso(MON); d.setDate(d.getDate() + k); return iso(d); });
-const weekKeys = () => { const days = weekDays(); return Object.keys(S.treinos).filter(k => SESS_RE.test(k) && days.includes(k.slice(0, 10))).sort(); };
-const setsTxt = (x, e) => sets(x).map((a, j) => [a, j]).filter(([a]) => a[0] || a[1]).map(([a, j]) => (j + 1) + 'ª série: ' + setTxt(e, a, true));
-/* texto (só se o telemóvel não conseguir partilhar a imagem) */
-function dayTextWA(k) {
-  const s = sessionOf(k), dk = k.slice(11), d = DAYS[dk];
-  const L = ['*Treino de ' + WD[parseIso(k.slice(0, 10)).getDay()] + ', ' + ddmm(k) + '*', '_' + d.t + '_'];
-  d.ex.forEach((e, i) => { const x = s && s.x[i]; L.push('', '*' + (i + 1) + '. ' + e[0] + '*', x && hasData(x) ? setsTxt(x, e).join('\n') || '—' : 'Não apontado'); if (x && String(x.nota || '').trim()) L.push('📝 ' + String(x.nota).trim()); });
-  return L.join('\n');
-}
-/* refeições marcadas num dia: n de t, e as horas que faltam. Desde 26/12/2026 são 4 ao sábado e ao domingo; nos outros dias são 6. */
+/* refeições por dia: desde 26/12/2026 são 4 ao sábado e ao domingo; nos outros dias são 6. */
 const refTot = d => d >= '2026-12-26' && isFds(d) ? 4 : 6;
-function refDia(d) {
-  const v = (S.refeicoes || {})[d], m = Array.isArray(v) ? v.map(Number) : [], hs = refTot(d) === 4 ? [6, 12, 18.5, 21] : [6, 10, 12, 14.5, 16.5, 21];
-  const f = hs.filter(h => !m.includes(h));
-  return { n: hs.length - f.length, t: hs.length, f: f.map(h => Math.floor(h) + 'h' + (h % 1 ? '30' : '')) };
-}
-function weekTextWA() {
-  const days = weekDays(), L = ['*Semana do Vitor · ' + ddmm(days[0]) + ' a ' + ddmm(days[6]) + '*'];
-  const ps = pesos(); if (ps.length) L.push('', '*Peso*', ...ps.map(p => ddmm(p.d) + ': ' + kg2(p.kg) + ' kg'));
-  L.push('', '*Água*', ...days.filter(d => d <= TODAY).map(d => cap(WD[parseIso(d).getDay()]) + ': ' + litros(S.agua[d]) + ' L'));
-  L.push('', '*Refeições*', ...days.filter(d => d <= TODAY).map(d => { const r = refDia(d); return cap(WD[parseIso(d).getDay()]) + ': ' + r.n + ' de ' + r.t + (r.f.length ? ' (não marcou: ' + r.f.join(', ') + ')' : ''); }));
-  const ks = weekKeys().filter(k => daySummary(k));
-  ks.forEach(k => L.push('', '────────', dayTextWA(k)));
-  // na pausa: uma linha só, em vez de exercícios vazios
-  if (PAUSA_TREINOS) L.push('', ks.length ? '────────\n*Outros dias:* não treinou' : '*Treinos*\nNão treinou esta semana');
-  return L.join('\n');
-}
-/* imagem */
-const FT = '"Barlow Condensed", system-ui, sans-serif', FB = 'system-ui, -apple-system, "Segoe UI", sans-serif';
-function wrapLines(c, txt, w) { const out = []; String(txt).split('\n').forEach(par => { let line = ''; par.split(' ').forEach(word => { const t2 = line ? line + ' ' + word : word; if (c.measureText(t2).width > w && line) { out.push(line); line = word; } else line = t2; }); out.push(line); }); return out; }
-function paint(c, kind, W) {
-  let y = 0; const P = 56, IW = W - P * 2, draw = !!c.canvas.dataset.draw;
-  const text = (s, x, yy, font, color, align) => { if (!draw) return; c.font = font; c.fillStyle = color; c.textAlign = align || 'left'; c.fillText(s, x, yy); };
-  const rect = (x, yy, w, h, r, color) => { if (!draw) return; c.fillStyle = color; c.beginPath(); c.roundRect ? c.roundRect(x, yy, w, h, r) : c.rect(x, yy, w, h); c.fill(); };
-  const para = (s, x, font, color, w, lh) => { c.font = font; const ls = wrapLines(c, s, w); ls.forEach(l => { text(l, x, y + lh * 0.78, font, color); y += lh; }); };
-  // cabeçalho
-  const days = weekDays(), k = sessKey(selDay), dk = trainOf(selDay), d = DAYS[dk];
-  const title = kind === 'day' ? 'Treino de ' + WD[parseIso(k.slice(0, 10)).getDay()] + ', ' + ddmm(k) : 'Semana de ' + ddmm(days[0]) + ' a ' + ddmm(days[6]);
-  const sub = kind === 'day' ? d.t : 'Peso, água, refeições e treinos';
-  rect(0, 0, W, 250, 0, '#1F2A24');
-  text('PROJETO VITOR', P, 74, '700 30px ' + FB, '#7FD39A');
-  text(title, P, 160, '700 76px ' + FT, '#FFFFFF');
-  text(sub, P, 214, '400 34px ' + FB, '#C9D3CD');
-  y = 290;
-  const exBlock = (dk, kk, i, compact) => {
-    const e = DAYS[dk].ex[i], s = sessionOf(kk), x = s && s.x[i], r = rx(e[3]), col = DAYS[dk].c;
-    const top = y; y += 26;
-    const ref = refTxt(dk, i, kk.slice(0, 10));
-    if (draw) { c.fillStyle = col; c.beginPath(); c.arc(P + 34, y + 22, 22, 0, 7); c.fill(); }
-    text(String(i + 1), P + 34, y + 33, '700 28px ' + FB, '#FFFFFF', 'center');
-    para(e[0], P + 76, '700 34px ' + FB, '#14201A', IW - 110, 42);
-    para('Indicado: ' + r.n + ' × ' + r.lo + '–' + r.hi + ' · ' + ref, P + 76, '400 26px ' + FB, '#5B6660', IW - 110, 34);
-    y += 8;
-    const ss = x ? sets(x).filter(a => a[0] || a[1]) : [];
-    if (!ss.length) { para('Não apontado', P + 76, 'italic 400 28px ' + FB, '#A0352B', IW - 110, 38); }
-    else {
-      let cx = P + 76; const ch = 54; c.font = '700 28px ' + FB;
-      ss.forEach((a, j) => {
-        const lab = (j + 1) + 'ª  ' + setTxt(e, a), w = c.measureText(lab).width + 36;
-        if (cx + w > W - P - 20) { cx = P + 76; y += ch + 10; }
-        rect(cx, y, w, ch, 14, '#EEF3EF'); text(lab, cx + 18, y + 37, '700 28px ' + FB, '#14201A'); cx += w + 10;
-      });
-      y += ch + 6;
-    }
-    if (x && String(x.nota || '').trim()) {
-      y += 8; c.font = 'italic 400 27px ' + FB; const ls = wrapLines(c, 'Nota: ' + String(x.nota).trim(), IW - 150);
-      rect(P + 76, y, IW - 96, ls.length * 36 + 26, 14, '#FFF4D6');
-      y += 13; ls.forEach(l => { text(l, P + 96, y + 28, 'italic 400 27px ' + FB, '#5A4300'); y += 36; }); y += 13;
-    }
-    y += 24;
-    if (draw) { c.strokeStyle = '#E3E8E4'; c.lineWidth = 2; c.beginPath(); c.moveTo(P, y); c.lineTo(W - P, y); c.stroke(); }
-    return top;
-  };
-  if (kind === 'day') {
-    d.ex.forEach((_, i) => exBlock(dk, k, i));
-  } else {
-    const sec = s => { y += 20; text(s, P, y + 44, '700 44px ' + FT, '#14201A'); y += 66; };
-    const ps = pesos();
-    sec('Peso');
-    if (!ps.length) para('Ainda sem pesagens.', P, '400 30px ' + FB, '#5B6660', IW, 40);
-    ps.forEach((p, n) => { const prev = ps[n - 1], df = prev ? p.kg - prev.kg : null;
-      rect(P, y, IW, 60, 14, '#F2F5F3'); text(cap(WD[parseIso(p.d).getDay()]).slice(0, 3) + ' ' + ddmm(p.d), P + 22, y + 40, '400 30px ' + FB, '#14201A');
-      text(kg2(p.kg) + ' kg' + (df === null ? '' : '   (' + (df >= 0 ? '+' : '−') + kg2(Math.abs(df)) + ')'), W - P - 22, y + 40, '700 30px ' + FB, '#14201A', 'right'); y += 70; });
-    sec('Água (meta: 3 L por dia)');
-    const cw = (IW - 6 * 10) / 7;
-    days.forEach((dd, n) => { const past = dd <= TODAY, b = Number(S.agua[dd]) || 0, x0 = P + n * (cw + 10);
-      rect(x0, y, cw, 120, 14, !past ? '#F2F5F3' : b >= 2 ? '#DCEBFB' : b >= 1 ? '#FFF1D6' : '#FBE3E0');
-      text(cap(WD[parseIso(dd).getDay()]).slice(0, 3), x0 + cw / 2, y + 42, '700 26px ' + FB, '#14201A', 'center');
-      text(past ? litros(b) + ' L' : '—', x0 + cw / 2, y + 90, '700 30px ' + FB, past && b < 2 ? '#A0352B' : '#14201A', 'center'); });
-    y += 140;
-    sec('Refeições que marcou');
-    const rs = days.map(dd => dd <= TODAY ? refDia(dd) : null);
-    rs.forEach((r, n) => { const x0 = P + n * (cw + 10), ok = r && r.n >= r.t;
-      rect(x0, y, cw, 120, 14, !r ? '#F2F5F3' : ok ? '#DDF1E3' : r.n >= r.t - 1 ? '#FFF1D6' : '#FBE3E0');
-      text(cap(WD[parseIso(days[n]).getDay()]).slice(0, 3), x0 + cw / 2, y + 42, '700 26px ' + FB, '#14201A', 'center');
-      text(r ? r.n + ' de ' + r.t : '—', x0 + cw / 2, y + 90, '700 30px ' + FB, r && !ok ? '#A0352B' : '#14201A', 'center'); });
-    y += 134;
-    rs.forEach((r, n) => { if (r && r.f.length) para(cap(WD[parseIso(days[n]).getDay()]) + ': não marcou ' + r.f.join(', '), P, '400 28px ' + FB, '#5B6660', IW, 38); });
-    y += 6;
-    const ks = weekKeys().filter(kk => daySummary(kk));
-    sec('Treinos');
-    if (!ks.length) para('Ainda sem treinos apontados esta semana.', P, '400 30px ' + FB, '#5B6660', IW, 40);
-    ks.forEach(kk => { const dk = kk.slice(11);
-      rect(P, y, IW, 64, 14, DAYS[dk].c); text(cap(WD[parseIso(kk.slice(0, 10)).getDay()]) + ', ' + ddmm(kk) + ' · ' + DAYS[dk].t, P + 22, y + 43, '700 30px ' + FB, '#FFFFFF'); y += 76;
-      DAYS[dk].ex.forEach((_, i) => exBlock(dk, kk, i)); y += 10; });
-  }
-  y += 30; text('Enviado pela app Projeto Vitor', W / 2, y + 20, '400 24px ' + FB, '#8A948E', 'center'); y += 50;
-  return y;
-}
-function reportPng(kind) {
-  const W = 1080, cv = document.createElement('canvas'), c = cv.getContext('2d');
-  cv.width = W; cv.height = 10; const h = paint(c, kind, W);
-  cv.width = W; cv.height = Math.ceil(h); cv.dataset.draw = '1';
-  c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, W, cv.height); paint(c, kind, W);
-  const b64 = cv.toDataURL('image/png').split(',')[1], bin = atob(b64), u = new Uint8Array(bin.length);
-  for (let n = 0; n < bin.length; n++) u[n] = bin.charCodeAt(n);
-  return new Blob([u], { type: 'image/png' });
-}
-function sendReport(kind) {
-  const name = (kind === 'day' ? 'treino-' + ddmm(sessKey(selDay)) : 'semana-' + ddmm(MON)).replace('/', '-') + '.png';
-  let file = null;
-  try { file = new File([reportPng(kind)], name, { type: 'image/png' }); } catch (e) {}
-  if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-    navigator.share({ files: [file] }).catch(err => { if (err && err.name !== 'AbortError') openWA(kind); });
-    return;
-  }
-  openWA(kind);
-}
-function openWA(kind) {
-  const txt = kind === 'day' ? (daySummary(sessKey(selDay)) ? dayTextWA(sessKey(selDay)) : 'Ainda não apontei nada neste treino.') : weekTextWA();
-  window.open('https://wa.me/' + PHONE + '?text=' + encodeURIComponent(txt), '_blank');
-}
-function updateSend() {}
-document.addEventListener('click', ev => { const b = ev.target.closest('[data-send]'); if (b) openWA(b.dataset.send); });
+/* O resumo da semana já não se envia pela app (1/1/2027): o Claude lê os registos ao sábado e manda-o à Rafaela. */
 
 /* ---------- arranque ---------- */
 function showGate(msg) {
@@ -2165,7 +2028,7 @@ $('#gateForm').addEventListener('submit', async ev => {
   } catch (e) { er.textContent = 'Sem internet. Liga a internet e tenta outra vez.'; }
   btn.disabled = false; btn.textContent = 'Entrar';
 });
-renderHeader(); renderHoje(); renderTreino(); renderCompras(); renderPeso(); route(); updateSend();
+renderHeader(); renderHoje(); renderTreino(); renderCompras(); renderPeso(); route();
 applyShopDay(); setInterval(applyShopDay, 30000); document.addEventListener('visibilitychange', () => { if (!document.hidden) applyShopDay(); });
 /* versão nova logo ao abrir: procura atualização sempre que a app volta ao ecrã e recarrega quando a nova versão entra */
 if ('serviceWorker' in navigator) {
@@ -2317,6 +2180,7 @@ function casaRefeicoes(date) {
     massa: [[massa(300), SOBRA, META], [RESTO, FRU]],
     massaAtum: [[massa(300), atum(2), OL1, FRU]],
     wrapsAtum: [[F('Wraps', '🌯', '2', [['pd-wraps', 2]]), F('Atum', '🥫', '1 lata em cada wrap', [['pd-atum', 2]]), F('Ovos mexidos', '🍳', '1 em cada wrap', [['pd-ovos', 2]]), XSHAKE, FRU]],
+    wrapsFds: [[F('Wraps', '🌯', '2', [['pd-wraps', 2]]), F('Ovos mexidos', '🍳', '2, num dos wraps', [['pd-ovos', 2]]), F('Carne que sobrou do jantar', '🥩', 'no outro wrap'), XSHAKE, FRU]],
     omeleteFds: [[OME, XSHAKE, FRU]],
     massaFds: [[massa(250), SOBRA, XSHAKE, FRU]]
   }[l];
