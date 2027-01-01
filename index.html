@@ -521,7 +521,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 .fd-hero .fd-op button.on{background:var(--card);color:var(--ink)}
 .fd-eat{border-radius:16px;font-size:18px;padding:14px}
 .fd-eat.undo{background:var(--soft);color:var(--mute)}
-.fd-sf{display:block;width:100%;margin-top:6px;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;padding:10px;min-height:44px;text-decoration:underline;cursor:pointer}
+.fd-sf{margin:10px 0 0;text-align:center;font-weight:600;font-size:14.5px;color:light-dark(#A12A21,#F2A39C)}
 #pvMsg{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:var(--ink);color:var(--bg);font-weight:600;padding:10px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:.2s;z-index:99;max-width:88vw;text-align:center}#pvMsg.on{opacity:1;transform:translate(-50%,0)}
 .cm-mes{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--warnbg);color:var(--warnink);font-size:15px}
 .co-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
@@ -2354,7 +2354,7 @@ function fdMealCard(mode, m, hr, done, cls) {
   return `<div class="fd-hero ${cls || ''}">
     <div class="fd-pic">${fdBig(m, 900)}<div class="fd-ov"><span class="fd-tag">${ok ? 'Feito ✓' : m.h - hr > 0 ? fdWhen(m.h, hr) : 'Agora'} · ${m.t}</span><h3>${esc(m.n)}</h3></div></div>
     <div class="fd-in">${fdOps(mode, m)}${fdList(its)}
-    <button type="button" class="fd-eat${ok ? ' undo' : ''}" data-eat="${m.h}">${ok ? 'Desmarcar' : '📷 Tirar foto e marcar'}</button>${ok ? '' : `<button type="button" class="fd-sf" data-eatsf="${m.h}">Comi, mas não tirei foto</button>`}</div></div>`;
+    <button type="button" class="fd-eat${ok ? ' undo' : ''}" data-eat="${m.h}">${ok ? 'Desmarcar' : '📷 Tirar foto e marcar'}</button>${ok ? '' : '<p class="fd-sf">A foto é obrigatória. Sem foto, a refeição não conta.</p>'}</div></div>`;
 }
 /* Como pesar: as gramas saem do plano do dia (e das trocas dele), por isso mudam sozinhas. Depois do jantar mostra o dia seguinte, como a "Comida de amanhã".
    Do cozido para o cru: o arroz triplica de peso, a massa fica com 2,25 vezes; a batata pesa quase o mesmo. */
@@ -2436,8 +2436,6 @@ $('#food') && $('#food').addEventListener('click', ev => {
   if (op) { fdSetOp(+op.parentElement.dataset.h, +op.dataset.i); renderFood(); fdRefresh(); return; }
   const eat = ev.target.closest('[data-eat]');
   if (eat) { fdEatFoto(+eat.dataset.eat); return; }
-  const sf = ev.target.closest('[data-eatsf]');
-  if (sf) { fdEat(+sf.dataset.eatsf); fdOpen = null; renderFood(); try { renderHx(); } catch (e) {} return; }
   if (fdOpen !== null && ((ev.target.closest('[data-close]') && !ev.target.closest('.fd-sheet')) || ev.target.closest('.fd-x'))) { fdOpen = null; renderFood(); return; }
   const md = ev.target.closest('[data-mode]');
   if (md) { fdR(); put('refeicoes', 'modo', { m: md.dataset.mode, d: TODAY }); renderFood(); fdRefresh(); return; }
