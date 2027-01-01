@@ -521,6 +521,11 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 .fd-hero .fd-op button.on{background:var(--card);color:var(--ink)}
 .fd-eat{border-radius:16px;font-size:18px;padding:14px}
 .fd-eat.undo{background:var(--soft);color:var(--mute)}
+.fd-sf{display:block;width:100%;margin-top:6px;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;padding:10px;min-height:44px;text-decoration:underline;cursor:pointer}
+#pvMsg{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:var(--ink);color:var(--bg);font-weight:600;padding:10px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:.2s;z-index:99;max-width:88vw;text-align:center}#pvMsg.on{opacity:1;transform:translate(-50%,0)}
+.cm-mes{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--warnbg);color:var(--warnink);font-size:15px}
+.co-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.co{border:1.5px dashed var(--line);border-radius:14px;background:var(--soft);color:var(--ink);font:inherit;padding:14px 8px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}.co.ok{border:1.5px solid var(--acc)}.co .ci{font-size:30px}.co img{width:72px;height:96px;object-fit:cover;border-radius:8px}.co small{color:var(--mute);font-size:13px}
 .fd-done{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#1F9D55,#0E5E35);color:#fff;border-radius:24px;padding:18px;margin-bottom:16px}
 .fd-done>span{font-size:44px}
 .fd-done h3{margin:0;font-family:"Barlow Condensed",sans-serif;font-size:28px}
@@ -983,6 +988,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
     <div class="goal"><div class="bar"><i id="pBar"></i></div><div class="lab" id="pLab"></div></div>
   </div>
   <div class="card" id="pNew"></div>
+  <div class="card" id="corpoCard" hidden></div>
   <div class="card" id="qCard" hidden></div>
   <div class="card"><h3>Gráfico do peso</h3><div class="fig"><svg id="chart" role="img" aria-label="Gráfico do peso"></svg></div></div>
   <div class="card list" id="pList"></div>
@@ -1271,7 +1277,11 @@ const viewOk = h => VIEWS.includes(h) && !(h === 'compras' && !isShopDay()) && !
 const VIEWS = ['hoje', 'comida', 'doces', 'treino', 'compras', 'peso'];
 /* Compras só aparecem ao domingo, das 00:00 à meia-noite (hora de Portugal) */
 /* Compras escondidas a pedido da Rafaela (26/12/2026), até ela avisar: sem lista nem avisos. Para voltar a mostrar: PAUSA_COMPRAS = false (e também na função aviso-sabado). */
-function isShopDay() { if (PAUSA_COMPRAS) return false; try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', weekday: 'short' }).format(new Date()) === 'Sun'; } catch (e) { return new Date().getDay() === 0; } }
+/* Compras do mês (1/1/2027, Rafaela): 1 vez por mês, só pão, maçãs e saquetas, tudo no Continente. Domingo das compras -> até quando dá e o que levar.
+   Contas de 3/1 a 7/2: pão 6 fatias por dia desde 6/1 (194 = 10 pacotes de 20); 2 maçãs por dia, 35 dias = 70; 2 saquetas por dia = 70 (9 caixas de 8). */
+const COMPRAS_MES = { '2027-01-03': { ate: '2027-02-07', n: { 'pd-pao': 10, 'pd-macas': 70, 'ct-saq': 9 } } };
+const CMES = PAUSA_COMPRAS ? COMPRAS_MES[TODAY] : null;
+function isShopDay() { if (PAUSA_COMPRAS) return !!CMES; try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', weekday: 'short' }).format(new Date()) === 'Sun'; } catch (e) { return new Date().getDay() === 0; } }
 function applyShopDay() {
   const on = isShopDay();
   document.body.classList.toggle('noshop', !on);
@@ -1669,14 +1679,15 @@ const PLAN = [
   { d: '2026-12-12', l: 'Sáb 12/12', e: 'fim do 1.º mês: 70 a 71 kg + 4 fotos' }
 ];
 let pend = null;
-const fotos = 'Tira também as 4 fotos: frente, costas, lado direito e lado esquerdo.';
+const fotos = 'Tira também as 4 fotos do mês na página do Peso: frente, costas, lado direito e lado esquerdo.';
+let pendFoto = null;
 function renderNew() {
   const box = $('#pNew'), got = loggedOn(TODAY);
   if (isWeighDay(TODAY) && got) {
     box.innerHTML = `<h3>Pesagem de hoje feita</h3><div class="bigkg">${kg2(got.kg)} kg</div><p class="muted small" style="margin:0">Fica registado. Próxima: sábado, ${ddmm(nextWeigh())}.</p>`;
   } else if (isWeighDay(TODAY) && pend !== null) {
-    box.innerHTML = `<h3>Confirmas?</h3><div class="bigkg">${kg2(pend)} kg</div><p class="small">Depois de guardar, já não dá para mudar nem apagar.</p>
-      <div class="row2"><button class="btn" type="button" id="pYes">Sim, guardar</button><button class="btn ghost" type="button" id="pNo">Corrigir</button></div>`;
+    box.innerHTML = `<h3>Confirmas?</h3><div class="bigkg">${kg2(pend)} kg</div><p class="small">${pendFoto ? 'Foto da balança pronta ✓' : 'Tira uma foto à balança com os números a ver-se.'} Depois de guardar, já não dá para mudar nem apagar.</p>
+      <div class="row2"><button class="btn" type="button" id="pYes">${pendFoto ? 'Sim, guardar' : '📷 Tirar foto e guardar'}</button><button class="btn ghost" type="button" id="pNo">Corrigir</button></div>`;
   } else if (isWeighDay(TODAY)) {
     box.innerHTML = `<h3>Pesagem de hoje</h3><p class="muted small" style="margin:2px 0 0">${cap(WD[6])}, ${ddmm(TODAY)} · de manhã, em jejum, depois de ires à casa de banho.${isPhotoDay(TODAY) ? ' ' + fotos : ''}</p>
       <form class="wform" id="pForm"><div class="inp"><input id="pKg" inputmode="decimal" autocomplete="off" placeholder="69,4" aria-label="Peso em kg"><span>kg</span></div><button class="btn" type="submit">Guardar</button></form><p class="err" id="pErr"></p>`;
@@ -1699,7 +1710,7 @@ function renderPeso() {
     $('#pLab').innerHTML = `<span>Início do mês ${kg2(cb.kg)}</span><span>Mínimo ${kgs(cy.min)}</span><span>Meta ${kgs(cy.meta)} kg</span>`;
     $('#pBar').parentNode.parentNode.hidden = false;
   } else $('#pBar').parentNode.parentNode.hidden = true;
-  renderFotos();
+  renderFotos(); renderCorpo();
   $('#pList').innerHTML = '<h3 style="margin-bottom:4px">Todas as pesagens</h3>' + ps.slice().reverse().map((p, k, a) => {
     const prev = a[k + 1], dd = prev ? p.kg - prev.kg : null;
     return `<div class="r" style="grid-template-columns:minmax(0,1fr) auto"><span>${WD[parseIso(p.d).getDay()].slice(0, 3)} ${ddmm(p.d)}</span><span><span class="kg">${kg2(p.kg)} kg</span> ${dd === null ? '' : `<span class="df ${dd < 0 ? 'neg' : ''}">${dd >= 0 ? '+' : '−'}${kg2(Math.abs(dd))}</span>`}</span></div>`;
@@ -1753,8 +1764,66 @@ $('#fotosCard').addEventListener('click', ev => {
   const as = [...a.closest('.g').querySelectorAll('a[data-lb]')];
   lbOpen(as.map(x => ({ src: x.getAttribute('href'), l: x.querySelector('span').textContent })), as.indexOf(a));
 });
+/* ---------- fotos tiradas na app (1/1/2027): refeições, balança e as 4 do mês ----------
+   Ficam numa fila no telemóvel e seguem para a tabela provas do Supabase quando há internet. As das refeições e da balança só o Claude as vê;
+   as 4 do mês aparecem na Evolução, mas só nos telemóveis autorizados (avisos.ver_fotos). */
+function pvDB() { return new Promise((ok, no) => { const q = indexedDB.open('pv-fotos', 1); q.onupgradeneeded = () => { q.result.createObjectStore('fila', { keyPath: 'id' }); q.result.createObjectStore('corpo'); }; q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); }
+function pvTx(st, modo, f) { return pvDB().then(db => new Promise((ok, no) => { const t = db.transaction(st, modo), q = f(t.objectStore(st)); t.oncomplete = () => { db.close(); ok(q && q.result); }; t.onerror = t.onabort = () => { db.close(); no(t.error); }; })); }
+function pvMsg(t) { let el = $('#pvMsg'); if (!el) { el = document.createElement('div'); el.id = 'pvMsg'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2600); }
+function pvJpg(file, max) { return new Promise(res => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.72).split(',')[1]); }; im.onerror = () => { URL.revokeObjectURL(u); res(null); }; im.src = u; }); }
+/* abre a câmara; se ele cancelar, não acontece nada. galeria = deixa também escolher uma foto já tirada (as do mês) */
+function pvTirar(cb, galeria) {
+  let inp = $('#pvInp'); if (inp) inp.remove();
+  inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'pvInp'; inp.hidden = true; if (!galeria) inp.setAttribute('capture', 'environment');
+  inp.addEventListener('change', async () => { const f = inp.files && inp.files[0]; inp.remove(); if (!f) return; const j = await pvJpg(f, galeria ? 1300 : 900); if (!j) { pvMsg('Não deu para abrir a foto. Tenta outra vez.'); return; } cb(j); });
+  document.body.appendChild(inp); inp.click();
+}
+async function pvGuardar(tipo, dia, chave, foto) {
+  try { await pvTx('fila', 'readwrite', o => o.put({ id: tipo + '|' + dia + '|' + chave, tipo, dia, chave, foto })); } catch (e) { try { await rpc('app_prova', { p_pin: PIN, p_tipo: tipo, p_dia: dia, p_chave: chave, p_foto: foto }); } catch (x) { pvMsg('A foto não ficou guardada. Tira outra vez.'); } return; }
+  pvEnviar();
+}
+let pvBusy = false;
+async function pvEnviar() {
+  if (pvBusy) return; pvBusy = true;
+  try { for (const k of await pvTx('fila', 'readonly', o => o.getAllKeys()) || []) { const x = await pvTx('fila', 'readonly', o => o.get(k)); if (!x) continue;
+    await rpc('app_prova', { p_pin: PIN, p_tipo: x.tipo, p_dia: x.dia, p_chave: x.chave, p_foto: x.foto }); await pvTx('fila', 'readwrite', o => o.delete(k)); } } catch (e) {}
+  pvBusy = false;
+}
+window.addEventListener('online', pvEnviar);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pvEnviar(); });
+setTimeout(pvEnviar, 1500);
+/* as 4 fotos do mês: no sábado em que o ciclo acaba e nos 3 dias seguintes, se faltar alguma */
+const CORPO = {}; let corpoLista = [];
+function corpoDia() { for (let i = 0; i < 4; i++) { const d = parseIso(TODAY); d.setDate(d.getDate() - i); const x = iso(d); if (x >= '2027-01-09' && isPhotoDay(x)) return x; } return null; }
+const corpoTem = (d, k) => corpoLista.some(x => x.dia === d && x.chave === k) || !!CORPO[d + '|' + k];
+function renderCorpo() {
+  const el = $('#corpoCard'), d = corpoDia(); if (!el) return;
+  const n = d ? POSES.filter(([k]) => corpoTem(d, k)).length : 0;
+  if (!d || (n === 4 && d !== TODAY)) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = `<h3>As 4 fotos do mês</h3><p class="muted small" style="margin:2px 0 0">${n === 4 ? 'Estão todas. Já podes vê-las em baixo, na Evolução.' : 'Toca em cada uma para tirar a foto. De corpo inteiro, com a mesma luz e no mesmo sítio das outras vezes.'}</p><div class="co-g">` +
+    POSES.map(([k, l]) => { const f = CORPO[d + '|' + k], ok = corpoTem(d, k); return `<button type="button" class="co${ok ? ' ok' : ''}" data-co="${k}">${f ? `<img src="data:image/jpeg;base64,${f}" alt="">` : `<span class="ci">${ok ? '✓' : '📷'}</span>`}<b>${l}</b><small>${ok ? 'Tirar outra' : 'Tirar foto'}</small></button>`; }).join('') + '</div>';
+}
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-co]'), d = corpoDia(); if (!b || !d) return; const k = b.dataset.co;
+  pvTirar(f => { CORPO[d + '|' + k] = f; pvTx('corpo', 'readwrite', o => o.put(f, d + '|' + k)).catch(() => {}); pvGuardar('corpo', d, k, f); pvMsg('Foto guardada ✓'); renderCorpo(); renderFotos(); }, true); });
+const pvEndpoint = async () => { try { const g = await navigator.serviceWorker.getRegistration(), q = g && await g.pushManager.getSubscription(); return q ? q.endpoint : ''; } catch (e) { return ''; } };
+async function corpoLer() {
+  try { const ks = await pvTx('corpo', 'readonly', o => o.getAllKeys()); for (const k of ks || []) CORPO[k] = await pvTx('corpo', 'readonly', o => o.get(k)); } catch (e) {}
+  try { const l = await rpc('app_corpo_lista', { p_pin: PIN }); if (Array.isArray(l)) corpoLista = l; } catch (e) {}
+  renderCorpo(); renderFotos();
+}
+setTimeout(corpoLer, 300);
+document.addEventListener('toggle', async ev => { const t = ev.target; if (!t.matches || !t.matches('details[data-corpo]') || !t.open) return;
+  const d = t.dataset.corpo, ep = await pvEndpoint(); let falta = false;
+  for (const [k] of POSES) if (corpoTem(d, k) && !CORPO[d + '|' + k]) { try { const f = await rpc('app_corpo_foto', { p_pin: PIN, p_endpoint: ep, p_dia: d, p_chave: k }); if (f) CORPO[d + '|' + k] = f; else falta = true; } catch (e) { falta = true; } }
+  const g = t.querySelector('.g'); if (g) g.innerHTML = corpoGrelha(d) + (falta ? '<p class="small muted" style="grid-column:1/-1;margin:4px 0">Algumas fotos não abrem neste telemóvel. Fala com a Rafaela.</p>' : ''); }, true);
+const corpoGrelha = d => POSES.filter(([k]) => CORPO[d + '|' + k]).map(([k, l]) => `<a href="data:image/jpeg;base64,${CORPO[d + '|' + k]}" data-lb><img src="data:image/jpeg;base64,${CORPO[d + '|' + k]}" alt="${l}"><span>${l}</span></a>`).join('');
+function corpoPastas() {
+  const ds = [...new Set(corpoLista.map(x => x.dia).concat(Object.keys(CORPO).map(k => k.slice(0, 10))))].filter(d => !EVOLUCAO.some(e => e.dir.includes(d))).sort().reverse();
+  return ds.map(d => { const c = cycleOf(d), n = POSES.filter(([k]) => corpoTem(d, k)).length; return `<details class="evo" data-corpo="${d}"><summary><span class="ic" aria-hidden="true"></span><span><b>Mês ${c ? c.n : ''}</b><small>${c ? ddmm(c.start) + ' a ' + ddmm(c.end) : ddmm(d)} · ${n} ${n === 1 ? 'foto' : 'fotos'}</small></span><span class="ch" aria-hidden="true">›</span></summary><div class="g">${corpoGrelha(d)}</div></details>`; }).join('');
+}
 function renderFotos() {
-  $('#fotosCard').innerHTML = '<h3 style="margin-bottom:2px">Evolução em fotos</h3><p class="muted small" style="margin:0">Uma pasta por mês. Toca na pasta para a abrir e numa foto para a veres em grande.</p>' +
+  $('#fotosCard').innerHTML = '<h3 style="margin-bottom:2px">Evolução em fotos</h3><p class="muted small" style="margin:0">Uma pasta por mês. Toca na pasta para a abrir e numa foto para a veres em grande.</p>' + corpoPastas() +
     EVOLUCAO.map(e => `<details class="evo"><summary><span class="ic" aria-hidden="true"></span><span><b>${e.m}</b><small>${e.t} · 4 fotos</small></span><span class="ch" aria-hidden="true">›</span></summary><div class="g">${POSES.map(([f, l]) => `<a href="${e.dir + f}.jpg" data-lb><img src="${e.dir + f}.jpg" alt="${l}: ${e.t}" loading="lazy"><span>${l}</span></a>`).join('')}</div></details>`).join('');
 }
 $('#pNew').addEventListener('submit', ev => {
@@ -1764,12 +1833,13 @@ $('#pNew').addEventListener('submit', ev => {
   pend = Math.round(kg * 100) / 100; renderNew();
 });
 $('#pNew').addEventListener('click', ev => {
-  if (ev.target.id === 'pNo') { pend = null; renderNew(); return; }
+  if (ev.target.id === 'pNo') { pend = null; pendFoto = null; renderNew(); return; }
   if (ev.target.id === 'pYes' && pend !== null && isWeighDay(TODAY) && !loggedOn(TODAY)) {
+    if (!pendFoto) { pvTirar(f => { pendFoto = f; renderNew(); const y = $('#pYes'); if (y) y.click(); }); return; }
     const b = ev.target; b.disabled = true; b.textContent = 'A guardar…';
     rpc('app_pesar', { p_pin: PIN, p_kg: pend }).then(r => {
-      if (r && r.dia) { S.peso[r.dia] = Number(r.kg); pend = null; saveLocal(); renderPeso(); renderHoje(); return; }
-      pend = null; renderNew();
+      if (r && r.dia) { S.peso[r.dia] = Number(r.kg); pvGuardar('peso', r.dia, 'balanca', pendFoto); pend = null; pendFoto = null; saveLocal(); renderPeso(); renderHoje(); return; }
+      pend = null; pendFoto = null; renderNew();
       $('#pNew').insertAdjacentHTML('beforeend', '<p class="err">' + (r && r.erro === 'so_sabado' ? 'O peso só se aponta ao sábado.' : 'Não deu para guardar. Tenta outra vez.') + '</p>');
     }).catch(() => { b.disabled = false; b.textContent = 'Sim, guardar'; $('#pNew').insertAdjacentHTML('beforeend', '<p class="err">Sem internet. Liga a internet e carrega outra vez em "Sim, guardar".</p>'); });
   }
@@ -1830,21 +1900,21 @@ if (isFds(TODAY)) MEALS.splice(0, MEALS.length,
   { h: 21, n: 'Jantar', it: '450 g de arroz, massa ou batata · 1 concha de feijão · frango, peru ou peixe · salada · 2 colheres de azeite por cima · 1 fruta' });
 /* Enquanto não há compras (PAUSA_COMPRAS): comida só com o que há em casa, dia a dia, até ele receber (4 ou 5/1/2027). Pedido da Rafaela a 26/12: nada de arroz ao pequeno-almoço nem aos lanches.
    Contas de 27/12 a 5/1: 12 fatias de pão (pequeno-almoço, 6 dias), 12 wraps, 8 latas de atum e 1 iogurte proteico. O pão primeiro, porque se estraga antes.
-   Cada dia: [pequeno-almoço, lanche]. De 6/1 a 5/2/2027 (CASA_FIM) é tudo igual a 1/1, a pedido da Rafaela: pão ao pequeno-almoço e wraps ao lanche. Depois segue CASA_SEM (sem pão, wraps nem atum). O mesmo em FD, mais abaixo, e na função aviso-sabado. */
+   Cada dia: [pequeno-almoço, lanche]. De 6/1 a 5/2/2027 (CASA_FIM) é igual a 1/1, mas com sandes em vez de wraps (pedido da Rafaela). Depois segue CASA_SEM (sem pão, wraps nem atum). O mesmo em FD, mais abaixo, e na função aviso-sabado. */
 const CASA_DIAS = {
   '2026-12-27': ['pao', 'massaAtum'], '2026-12-28': ['pao', 'wrapsIog'], '2026-12-29': ['pao', 'batata'], '2026-12-30': ['pao', 'wraps'], '2026-12-31': ['pao', 'omelete'], '2027-01-01': ['pao', 'wraps'],
   '2027-01-02': ['wrap', 'wrapsAtum'], '2027-01-03': ['wrap', 'omeleteFds'], '2027-01-04': ['wrap', 'massa'], '2027-01-05': ['wrap', 'batata']
 };
 const CASA_SEM = ['omeleteFds', 'massa', 'omelete', 'massa', 'omelete', 'massa', 'massaFds'].map(l => ['maca', l]); // 0 = domingo
 const CASA_FIM = '2027-02-05';
-const casaDia = date => CASA_DIAS[date] || (date <= CASA_FIM ? ['pao', isFds(date) ? 'wrapsFds' : 'wraps'] : CASA_SEM[parseIso(date).getDay()]);
+const casaDia = date => CASA_DIAS[date] || (date <= CASA_FIM ? ['pao', isFds(date) ? 'sandesFds' : 'sandes'] : CASA_SEM[parseIso(date).getDay()]);
 const casaPeq = date => `${isFds(date) ? 4 : 3} ovos mexidos ou omelete · ${{ pao: '2 fatias de pão', wrap: '1 wrap', maca: '1 maçã' }[casaDia(date)[0]]}${isFds(date) && casaDia(date)[0] !== 'maca' ? ' · 1 fruta' : ''} · batido (500 ml de leite + 1 dose de whey + creatina)`;
 if (PAUSA_COMPRAS) {
   const at = (h, it) => { const m = MEALS.find(x => x.h === h); if (m && it) m.it = it; }, l = casaDia(TODAY)[1], bat = ' · batido (300 ml de leite + 1 dose de whey) · 1 fruta';
   at(6, casaPeq(TODAY));
-  at(14.5, { wraps: '1 wrap com 2 ovos mexidos', wrapsIog: '1 wrap com 2 ovos mexidos', omelete: 'Metade da omelete de batata', batata: 'Metade da caixa: batata cozida com atum', massa: 'Metade da caixa: massa com a carne que sobrou do jantar' }[l]);
-  at(16.5, { wraps: '1 wrap com a carne que sobrou do jantar', wrapsIog: '1 wrap com a carne que sobrou do jantar · iogurte proteico', omelete: 'O resto da omelete', batata: 'O resto da caixa', massa: 'O resto da caixa' }[l] + ' · 1 fruta');
-  at(18.5, { wrapsFds: '2 wraps: 1 com 2 ovos mexidos e 1 com a carne que sobrou do jantar' + bat, massaAtum: '300 g de massa com 2 latas de atum · 1 fruta', wrapsAtum: '2 wraps, cada um com 1 lata de atum e 1 ovo mexido' + bat, omeleteFds: 'Omelete de batata inteira' + bat, massaFds: '250 g de massa com a carne que sobrou do jantar' + bat }[l]);
+  at(14.5, { sandes: '1 sandes com 2 ovos mexidos', wraps: '1 wrap com 2 ovos mexidos', wrapsIog: '1 wrap com 2 ovos mexidos', omelete: 'Metade da omelete de batata', batata: 'Metade da caixa: batata cozida com atum', massa: 'Metade da caixa: massa com a carne que sobrou do jantar' }[l]);
+  at(16.5, { sandes: '1 sandes com a carne que sobrou do jantar', wraps: '1 wrap com a carne que sobrou do jantar', wrapsIog: '1 wrap com a carne que sobrou do jantar · iogurte proteico', omelete: 'O resto da omelete', batata: 'O resto da caixa', massa: 'O resto da caixa' }[l] + ' · 1 fruta');
+  at(18.5, { sandesFds: '2 sandes: 1 com 2 ovos mexidos e 1 com a carne que sobrou do jantar' + bat, massaAtum: '300 g de massa com 2 latas de atum · 1 fruta', wrapsAtum: '2 wraps, cada um com 1 lata de atum e 1 ovo mexido' + bat, omeleteFds: 'Omelete de batata inteira' + bat, massaFds: '250 g de massa com a carne que sobrou do jantar' + bat }[l]);
 }
 const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1969,10 +2039,15 @@ const USE = { 'pd-leite': 2.1 };
 const wkShift = (wk, d) => { const x = parseIso(wk); x.setDate(x.getDate() + d); return iso(x); };
 const packQty = (id, k) => (typeof FD_PACK !== 'undefined' && FD_PACK && FD_PACK[id]) ? Math.ceil(k / FD_PACK[id] - 1e-9) * FD_PACK[id] : id === 'pd-ovos' ? (() => { const g = Math.floor(k / 24); return 24 * g + 6 * Math.max(0, Math.ceil((k - 24 * g) / 6)); })() : Math.ceil(k - 1e-9);
 const homeRaw = (wk, id, d = 8) => { const v = S.compras[wk + '|h|' + id]; if (v !== undefined && v !== null && v !== '') return Math.max(0, +v || 0); if (d <= 0) return 0; const p = wkShift(wk, -7), hp = homeRaw(p, id, d - 1), kp = Math.max(0, NEED[id].n - Math.min(NEED[id].n, hp)); const b = S.compras[p + '|' + id] === 'c' && kp > 1e-9 ? packQty(id, kp) : 0; return Math.max(0, Math.round((hp + b - (USE[id] ?? NEED[id].n)) * 10) / 10); };
-const atHome = id => Math.max(0, homeRaw(WK, id));
+const atHome = id => CMES ? Math.max(0, +S.compras[kH(id)] || 0) : Math.max(0, homeRaw(WK, id));
+/* na lista do mês é tudo no Continente */
+if (CMES) { const ct = document.querySelector('.it2[data-id=ct-saq]'), pdS = document.querySelector('.it2[data-id=pd-pao]').closest('.store'); ['pd-pao', 'pd-macas'].forEach(id => { const el = ITEMS.find(x => x.dataset.id === id); el.dataset.s = 'ct'; ct.before(el); }); pdS.style.display = 'none';
+  NEED['pd-pao'].f = k => [pl(k, 'pacote', 'pacotes'), 'Pão de forma com côdea Continente, de 20 fatias. Congela no próprio dia.', k * 1.09];
+  NEED['pd-macas'].f = k => [pl(k, 'maçã', 'maçãs'), 'Gala, ' + pl(Math.ceil(k / 9), 'saco de 1,5 kg', 'sacos de 1,5 kg') + '. Guarda no frigorífico.', Math.ceil(k / 9) * 2.49];
+  $('#cWeek').parentNode.firstChild.textContent = 'Compras do mês '; }
 function renderCompras() {
   fdSyncNeed();
-  const e = parseIso(WK); e.setDate(e.getDate() + 7);
+  const e = CMES ? parseIso(CMES.ate) : parseIso(WK); if (!CMES) e.setDate(e.getDate() + 7);
   $('#cWeek').textContent = '– ' + ddmm(WK) + ' a ' + ddmm(iso(e));
   let done = 0, need = 0; const tot = { pd: 0, ct: 0 };
   ITEMS.forEach(it => {
@@ -1980,7 +2055,7 @@ function renderCompras() {
     const id = it.dataset.id, cfg = NEED[id], h = atHome(id), k = Math.ceil(cfg.n - h - 1e-9), cb = it.querySelector('input');
     { const hn = it.querySelector('.hn'); if (document.activeElement !== hn) hn.value = String(Math.round(h * 10) / 10).replace('.', ','); } it.querySelector('.hu').textContent = h === 1 ? cfg.u[0] : cfg.u[1];
     const none = k <= 0; it.classList.toggle('have', none);
-    if (none) { it.querySelector('.q').textContent = 'tens tudo'; it.querySelector('.d').textContent = 'Já tens em casa o que precisas esta semana.'; it.querySelector('.p').textContent = '0,00 €'; cb.checked = false; cb.disabled = true; return; }
+    if (none) { it.querySelector('.q').textContent = 'tens tudo'; it.querySelector('.d').textContent = 'Já tens em casa o que precisas ' + (CMES ? 'este mês.' : 'esta semana.'); it.querySelector('.p').textContent = '0,00 €'; cb.checked = false; cb.disabled = true; return; }
     const [q, d, p] = cfg.f(k); cb.disabled = false; cb.checked = bought(id);
     it.querySelector('.q').textContent = q; it.querySelector('.d').textContent = d; it.querySelector('.p').textContent = euro(p);
     need++; tot[it.dataset.s] += p; if (cb.checked) done++;
@@ -2096,16 +2171,17 @@ try { renderQuest(); renderHoje(); } catch (e) {}
 
 /* ---------- compras ao domingo: destaque no Hoje ---------- */
 function comprasBanner() {
-  if (PAUSA_COMPRAS) return '';
   try {
-    const wd = parseIso(TODAY).getDay();
+    const wd = parseIso(TODAY).getDay(), am = parseIso(TODAY); am.setDate(am.getDate() + 1);
     const strip = (t, sub, btn) => '<div class="shopstrip"><span class="si">🛒</span><span class="st"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (btn ? '<a href="#compras">' + btn + '</a>' : '') + '</div>';
+    if (PAUSA_COMPRAS && COMPRAS_MES[iso(am)]) return strip('Amanhã: compras do mês', 'Agora é só 1 vez por mês, no Continente', '');
+    if (PAUSA_COMPRAS && !CMES) return '';
     if (wd === 6) return strip('Amanhã é dia de compras', 'Domingo, depois do trabalho', '');
     if (wd !== 0) return '';
     const ids = ITEMS.map(el => el.dataset.id).filter(id => NEED[id] && atHome(id) < NEED[id].n);
     const got = ids.filter(id => bought(id)).length;
-    if (ids.length && got === ids.length) return strip('Compras feitas ✓', 'Tens tudo até domingo que vem', '');
-    return strip('Hoje é dia de compras', got ? got + ' de ' + ids.length + ' no carrinho' : 'Antes de ires, aponta o que tens em casa', 'Ver lista');
+    if (ids.length && got === ids.length) return strip('Compras feitas ✓', CMES ? 'Tens tudo até ' + ddmm(CMES.ate) : 'Tens tudo até domingo que vem', '');
+    return strip(CMES ? 'Hoje: compras do mês' : 'Hoje é dia de compras', got ? got + ' de ' + ids.length + ' no carrinho' : 'Antes de ires, aponta o que tens em casa', 'Ver lista');
   } catch (e) { return ''; }
 }
 window.addEventListener('hashchange', () => { if (location.hash === '#hoje') { try { renderHoje(); } catch (e) {} } });
@@ -2180,11 +2256,14 @@ function casaRefeicoes(date) {
     massa: [[massa(300), SOBRA, META], [RESTO, FRU]],
     massaAtum: [[massa(300), atum(2), OL1, FRU]],
     wrapsAtum: [[F('Wraps', '🌯', '2', [['pd-wraps', 2]]), F('Atum', '🥫', '1 lata em cada wrap', [['pd-atum', 2]]), F('Ovos mexidos', '🍳', '1 em cada wrap', [['pd-ovos', 2]]), XSHAKE, FRU]],
-    wrapsFds: [[F('Wraps', '🌯', '2', [['pd-wraps', 2]]), F('Ovos mexidos', '🍳', '2, num dos wraps', [['pd-ovos', 2]]), F('Carne que sobrou do jantar', '🥩', 'no outro wrap'), XSHAKE, FRU]],
+    sandes: [[PAO2, ovos(2)], [PAO2, F('Carne que sobrou do jantar', '🥩', 'recheio'), FRU]],
+    sandesFds: [[F('Pão de forma', '🍞', '4 fatias, para 2 sandes', [['pd-pao', 4]]), F('Ovos mexidos', '🍳', '2, numa das sandes', [['pd-ovos', 2]]), F('Carne que sobrou do jantar', '🥩', 'na outra sandes'), XSHAKE, FRU]],
     omeleteFds: [[OME, XSHAKE, FRU]],
     massaFds: [[massa(250), SOBRA, XSHAKE, FRU]]
   }[l];
   (fds ? [18.5] : [14.5, 16.5]).forEach((h, i) => { const m = M.find(x => x.h === h); delete m.op; m.it = L[i]; });
+  /* compras só 1 vez por mês: 2 maçãs por dia; ao almoço e ao jantar, fruta só se houver */
+  if (date >= '2027-01-03') M.forEach(m => { if (m.h === 12 || m.h === 21) m.it = m.it.map(x => x.g === 'fruit' ? F('Fruta', '🍎', 'se houver') : x); });
   return M;
 }
 const fdPlanDe = (mode, date) => mode !== 'normal' ? FD[mode] : PAUSA_COMPRAS ? casaRefeicoes(date) : isFds(date) ? FD.normalFds : FD.normal;
@@ -2257,6 +2336,7 @@ function fdWhen(h, hr) {
 var FD_PACK = { 'pd-wraps': 8, 'pd-peras': 6, 'pd-tang': 7, 'pd-melao': 10, 'pd-uvas': 4, 'pd-aveia': 10, 'pd-fiambre': 8 };
 function fdSyncNeed() {
   try {
+    if (CMES) { Object.keys(NEED).forEach(id => { NEED[id].n = CMES.n[id] || 0; }); return; }
     const mode = fdMode(), tot = {};
     for (let wd = 0; wd < 7; wd++) (mode === 'normal' && (wd === 0 || wd === 6) ? FD.normalFds : FD[mode]).forEach(m => fdItems(mode, m, wd).forEach(it => (it.c || []).forEach(([id, q]) => { tot[id] = (tot[id] || 0) + q; })));
     Object.keys(NEED).forEach(id => {
@@ -2274,7 +2354,7 @@ function fdMealCard(mode, m, hr, done, cls) {
   return `<div class="fd-hero ${cls || ''}">
     <div class="fd-pic">${fdBig(m, 900)}<div class="fd-ov"><span class="fd-tag">${ok ? 'Feito ✓' : m.h - hr > 0 ? fdWhen(m.h, hr) : 'Agora'} · ${m.t}</span><h3>${esc(m.n)}</h3></div></div>
     <div class="fd-in">${fdOps(mode, m)}${fdList(its)}
-    <button type="button" class="fd-eat${ok ? ' undo' : ''}" data-eat="${m.h}">${ok ? 'Desmarcar' : '✓ Comi'}</button></div></div>`;
+    <button type="button" class="fd-eat${ok ? ' undo' : ''}" data-eat="${m.h}">${ok ? 'Desmarcar' : '📷 Tirar foto e marcar'}</button>${ok ? '' : `<button type="button" class="fd-sf" data-eatsf="${m.h}">Comi, mas não tirei foto</button>`}</div></div>`;
 }
 /* Como pesar: as gramas saem do plano do dia (e das trocas dele), por isso mudam sozinhas. Depois do jantar mostra o dia seguinte, como a "Comida de amanhã".
    Do cozido para o cru: o arroz triplica de peso, a massa fica com 2,25 vezes; a batata pesa quase o mesmo. */
@@ -2337,6 +2417,12 @@ function fdEat(hh) {
   if (!was && navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
   return !was;
 }
+/* marcar com foto (1/1/2027): abre a câmara e só marca depois da foto; desmarcar é direto */
+function fdEatFoto(hh) {
+  const fim = () => { fdOpen = null; renderFood(); try { renderHx(); } catch (e) {} };
+  if (fdDone().includes(hh)) { fdEat(hh); fim(); return; }
+  const dia = TODAY; pvTirar(f => { pvGuardar('refeicao', dia, String(hh), f); if (!fdDone().includes(hh)) fdEat(hh); pvMsg('Foto guardada ✓'); fim(); });
+}
 $('#food') && $('#food').addEventListener('click', ev => {
   if (fdSheet) {
     const pk = ev.target.closest('[data-pick]');
@@ -2349,7 +2435,9 @@ $('#food') && $('#food').addEventListener('click', ev => {
   const op = ev.target.closest('.fd-op button');
   if (op) { fdSetOp(+op.parentElement.dataset.h, +op.dataset.i); renderFood(); fdRefresh(); return; }
   const eat = ev.target.closest('[data-eat]');
-  if (eat) { fdEat(+eat.dataset.eat); fdOpen = null; renderFood(); try { renderHx(); } catch (e) {} return; }
+  if (eat) { fdEatFoto(+eat.dataset.eat); return; }
+  const sf = ev.target.closest('[data-eatsf]');
+  if (sf) { fdEat(+sf.dataset.eatsf); fdOpen = null; renderFood(); try { renderHx(); } catch (e) {} return; }
   if (fdOpen !== null && ((ev.target.closest('[data-close]') && !ev.target.closest('.fd-sheet')) || ev.target.closest('.fd-x'))) { fdOpen = null; renderFood(); return; }
   const md = ev.target.closest('[data-mode]');
   if (md) { fdR(); put('refeicoes', 'modo', { m: md.dataset.mode, d: TODAY }); renderFood(); fdRefresh(); return; }
@@ -2376,7 +2464,7 @@ function renderHx() {
   try { mode = fdMode(); M = fdPlan(mode); done = fdDone(); const now = new Date(); hr = now.getHours() + now.getMinutes() / 60; nd = M.filter(m => done.includes(m.h)).length; next = M.find(m => !done.includes(m.h) && hr <= m.h + 1.5); } catch (e) { return; }
   const wd = new Date().getDay(), tr = HX_TREINO[wd];
   let h = '';
-  if (next) h += `<div class="hx-next" data-hx="comida"><div class="hx-np">${fdBig(next, 600)}</div><div class="hx-nt"><small>${next.h - hr > 0 ? fdWhen(next.h, hr) : 'Agora'} · ${next.t}</small><b>${esc(next.n)}</b><span>${fdItems(mode, next).map(x => esc(x.n)).join(' · ')}</span></div><button type="button" class="hx-eat" data-eat2="${next.h}">✓ Comi</button></div>`;
+  if (next) h += `<div class="hx-next" data-hx="comida"><div class="hx-np">${fdBig(next, 600)}</div><div class="hx-nt"><small>${next.h - hr > 0 ? fdWhen(next.h, hr) : 'Agora'} · ${next.t}</small><b>${esc(next.n)}</b><span>${fdItems(mode, next).map(x => esc(x.n)).join(' · ')}</span></div><button type="button" class="hx-eat" data-eat2="${next.h}">📷 Comi</button></div>`;
   h += fdAmanha(mode, done, next, 1);
   box.innerHTML = h;
   const ac = document.getElementById('hxActs');
@@ -2384,7 +2472,7 @@ function renderHx() {
 }
 document.addEventListener('click', ev => {
   const e2 = ev.target.closest('[data-eat2]');
-  if (e2) { ev.stopPropagation(); fdEat(+e2.dataset.eat2); renderHx(); try { renderFood(); } catch (e) {} return; }
+  if (e2) { ev.stopPropagation(); fdEatFoto(+e2.dataset.eat2); return; }
   const a = ev.target.closest('[data-hx]'); if (!a) return;
   const k = a.dataset.hx;
   if (k === 'scan') scOpen(); else if (k === 'chat') chOpen(); else if (k === 'comida') location.hash = '#comida';
@@ -2538,7 +2626,7 @@ const CH_DOCES = 'REGRA DOS DOCES (a mais recente, vale mais do que o perfil): o
 // só nas semanas com treinos trocados: diz ao Tiago o que é cada dia, para não responder com a semana normal
 const chTrocas = () => { if (PAUSA_TREINOS) return 'O Vitor está em pausa dos treinos por uns tempos: não há treino marcado nem página de treinos na app. Não lhe digas que hoje há treino. '; const ds = weekDays(); if (emCasa(TODAY)) { const h = trainOn(TODAY); return 'O Vitor não está a ir ao ginásio por uns tempos: treina em casa, só com uma mochila, um saco e garrafas de água de 1,5 L. Não lhe fales de máquinas. Esta semana: ' + ds.filter(emCasa).map(d => { const t = trainOn(d); return WD[parseIso(d).getDay()] + ' ' + (t ? DAYS[t].t.toLowerCase() : 'descanso'); }).join(', ') + '. ' + (h ? 'Treino de hoje: ' + DAYS[h].ex.map(e => e[0] + ' ' + e[3]).join(', ') + '. ' : ''); } return ds.some(d => d in TROCAS) ? 'Esta semana os treinos mudaram de dia: ' + ds.map(d => { const t = trainOn(d); return WD[parseIso(d).getDay()] + ' ' + (t ? DAYS[t].t.toLowerCase() : 'descanso'); }).join(', ') + '. ' : ''; };
 function chContext() {
-  try { const mode = fdMode(), d = fdDone(), M = fdPlan(mode); return chTrocas() + (PAUSA_COMPRAS ? 'Por agora não há compras da semana: segue o plano de hoje que vai aqui e não o do perfil. Tem em casa: ovos, leite, maçãs, whey, creatina, arroz, feijão, massa, batata e carne, e o pão, os wraps e o atum estão contados para os dias em que aparecem no plano. Não quer arroz ao pequeno-almoço nem aos lanches. ' : '') + CH_DOCES + `Modo de comida: ${mode}. Refeições já marcadas hoje: ${M.filter(m => d.includes(m.h)).map(m => m.n).join(', ') || 'nenhuma'}. Água hoje: ${litros((S.agua || {})[TODAY])} L (metas: ${AGUA_METAS.map(x => 'até às ' + x.h + 'h ' + x.c + ' garrafa').join(', ')}). Plano de hoje com as trocas dele: ${M.map(m => m.t + ' ' + fdItems(mode, m).map(x => x.n + (x.q ? ' (' + x.q + ')' : '')).join(', ')).join(' | ')}.`; } catch (e) { return chTrocas() + CH_DOCES; }
+  try { const mode = fdMode(), d = fdDone(), M = fdPlan(mode); return chTrocas() + (PAUSA_COMPRAS ? 'Por agora não há compras da semana: segue o plano de hoje que vai aqui e não o do perfil. Tem em casa: ovos, leite, maçãs, whey, creatina, arroz, feijão, massa, batata e carne, e o pão, os wraps e o atum estão contados para os dias em que aparecem no plano. Faz compras só 1 vez por mês (pão, maçãs e saquetas para a água): não lhe sugiras comprar outras coisas. Não quer arroz ao pequeno-almoço nem aos lanches. ' : '') + CH_DOCES + `Modo de comida: ${mode}. Refeições já marcadas hoje: ${M.filter(m => d.includes(m.h)).map(m => m.n).join(', ') || 'nenhuma'}. Água hoje: ${litros((S.agua || {})[TODAY])} L (metas: ${AGUA_METAS.map(x => 'até às ' + x.h + 'h ' + x.c + ' garrafa').join(', ')}). Plano de hoje com as trocas dele: ${M.map(m => m.t + ' ' + fdItems(mode, m).map(x => x.n + (x.q ? ' (' + x.q + ')' : '')).join(', ')).join(' | ')}.`; } catch (e) { return chTrocas() + CH_DOCES; }
 }
 async function chSend(text, img) {
   text = (text || '').trim(); if ((!text && !img) || chBusy) return;
@@ -2666,10 +2754,11 @@ function cmDecor() {
   let need = 0, done = 0;
   ITEMS.forEach(it => { const cb = it.querySelector('input'), act = !it.hidden && !it.classList.contains('have'); it.classList.toggle('got', act && cb.checked); if (act) { need++; if (cb.checked) done++; } });
   const tot = (document.getElementById('cTot') || {}).textContent || '', pct = need ? done / need : 1, C = 2 * Math.PI * 22, all = need > 0 && done === need;
-  hero.innerHTML = '<div class="cm-top"><div class="cm-l"><span class="cm-chip">🗓️ Domingo, depois do trabalho</span><small>A gastar esta semana</small><b>' + esc(tot) + '</b></div>' +
+  hero.innerHTML = '<div class="cm-top"><div class="cm-l"><span class="cm-chip">🗓️ Domingo, depois do trabalho</span><small>' + (CMES ? 'A gastar este mês, mais ou menos' : 'A gastar esta semana') + '</small><b>' + esc(tot) + '</b></div>' +
     '<div class="cm-ring"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" class="bg"/><circle cx="26" cy="26" r="22" class="fg" style="stroke-dasharray:' + C + ';stroke-dashoffset:' + C * (1 - pct) + '"/></svg><span><b>' + done + '/' + need + '</b><small>no carrinho</small></span></div></div>' +
     '<div class="cm-seg"><button type="button" data-cm="casa" class="' + (m !== 'loja' ? 'on' : '') + '"><span>1</span>🏠 Em casa</button><button type="button" data-cm="loja" class="' + (m === 'loja' ? 'on' : '') + '"><span>2</span>🛒 No supermercado</button></div>' +
-    '<p class="cm-help">' + (need === 0 ? '🎉 Já tens tudo em casa esta semana. Não precisas de ir às compras.' : m === 'loja' ? (all ? '🎉 Tudo no carrinho! Bom trabalho.' : 'Toca em cada coisa quando a puseres no carrinho. O que já está no carrinho passa para o fim.') : 'Antes de saíres, vê o que já tens em casa e escreve o número de cada coisa. A lista e o preço mudam sozinhos.') + '</p>';
+    (CMES ? '<p class="cm-mes"><b>Agora as compras são só 1 vez por mês.</b> Esta lista dá até ' + ddmm(CMES.ate) + ', por isso leva tudo hoje. É tudo no Continente.</p>' : '') +
+    '<p class="cm-help">' + (need === 0 ? '🎉 Já tens tudo em casa. Não precisas de ir às compras.' : m === 'loja' ? (all ? '🎉 Tudo no carrinho! Bom trabalho.' : 'Toca em cada coisa quando a puseres no carrinho. O que já está no carrinho passa para o fim.') : 'Antes de saíres, vê o que já tens em casa e escreve o número de cada coisa. A lista e o preço mudam sozinhos.') + '</p>';
 }
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-cm]'); if (!b) return;
