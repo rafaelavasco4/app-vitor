@@ -1041,8 +1041,8 @@ const FOTO = {
   'Cadeira extensora': 'pJZXbaF-MCM/hq2', 'Flexão de pernas sentada': '41c1QR9GizQ/hq1', 'Prensa de pernas': 'EAibOhu4lAI/hq1', 'Gémeos na máquina': 'Bx6elAOgxMI/hq2',
   'Peso morto romeno com halteres': 'E7oFfTD6gqY/hq2', 'Elevação de pernas deitado': 'QmS1oFCckdA/hq3', 'Lat pulldown': 'VvkmsDP-seQ/hq2'
 };
-// Vídeos reais guardados na app, sem YouTube nem anúncios (pedido da Rafaela, 1/1/2027). Vêm do Pexels (uso livre), cortados só na parte do exercício.
-const REAL = { 'Chest press em máquina': 'chest', 'Press inclinado com halteres': 'inclinado', 'Pec deck': 'pecdeck', 'Press de ombros em máquina': 'ombros', 'Elevação lateral': 'lateral', 'Tríceps com corda': 'corda', 'Extensão de tríceps acima da cabeça no cabo': 'acima', 'Lat pulldown': 'puxada', 'Remada baixa sentada': 'baixa', 'Curl de bíceps no cabo': 'curlcabo', 'Curl inclinado com halteres': 'curlinc', 'Cadeira extensora': 'extensora', 'Flexão de pernas sentada': 'flexora', 'Prensa de pernas': 'prensa', 'Gémeos na máquina': 'gemeos' };
+// Vídeos reais guardados na app, sem YouTube nem anúncios (pedido da Rafaela, 1/1/2027). Vêm do wger.de (Goulart, CC BY-SA 4.0) e do Pexels (uso livre), cortados e aproximados só na parte do exercício. O crédito aparece no fim do treino (obrigatório).
+const REAL = { 'Chest press em máquina': 'chest', 'Press inclinado com halteres': 'inclinado', 'Pec deck': 'pecdeck', 'Press de ombros em máquina': 'ombros', 'Elevação lateral': 'lateral', 'Tríceps com corda': 'corda', 'Extensão de tríceps acima da cabeça no cabo': 'acima', 'Lat pulldown': 'puxada', 'Remada baixa sentada': 'baixa', 'Curl de bíceps no cabo': 'curlcabo', 'Curl inclinado com halteres': 'curlinc', 'Cadeira extensora': 'extensora', 'Flexão de pernas sentada': 'flexora', 'Prensa de pernas': 'prensa', 'Gémeos na máquina': 'gemeos', 'Lat pulldown com pega neutra': 'neutra', 'Pec deck invertida': 'pecinv', 'Peso morto romeno com halteres': 'romeno' };
 // Parte de cada vídeo em que a pessoa está a fazer o exercício: [início, fim] em segundos. Abre na app, começa aí e repete só esse bocado (pedido da Rafaela, 1/1/2027).
 const VID = { 'LsuqpN04CJ0': [0, 9], 'uAnrJBnxrZ0': [24, 33], '1irSxCGkkpY': [10, 16], 'fxg1QRcuPzc': [13, 43], 'E7oFfTD6gqY': [0, 17], 'QmS1oFCckdA': [7, 46],
 };
@@ -1380,7 +1380,7 @@ function renderTreino() {
       <div class="name">${esc(e[0])}${nv ? ' <span class="nv">Novo</span>' : ''}</div><div class="br">${esc(e[1])}</div>
       ${ft || rv ? '' : `<a class="vid" href="${yt(e[2])}" target="_blank" rel="noopener">▶ Ver vídeo de como se faz</a>`}</div></div>
       ${rv ? `<video class="nv3 real" src="video/${rv}.mp4" loop muted playsinline preload="metadata" aria-label="Vídeo: ${esc(e[0])}"></video>` : ''}
-      ${nv ? `<video class="nv3" src="${nv.v}" loop muted playsinline preload="metadata" aria-label="Como se faz: ${esc(e[0])}"></video>${passos(nv.p)}` : ''}
+      ${nv ? `${rv ? '' : `<video class="nv3" src="${nv.v}" loop muted playsinline preload="metadata" aria-label="Como se faz: ${esc(e[0])}"></video>`}${passos(nv.p)}` : ''}
       ${ft && !rv ? `<button type="button" class="maq" data-vd="${e[2]}" aria-label="Ver vídeo: ${esc(e[0])}"><img src="https://i.ytimg.com/vi/${ft}.jpg" alt="Fotografia: ${esc(e[0])}" loading="lazy"><span>▶ Ver vídeo</span></button>` : ''}
       <div class="plan"><div class="pl"><b>${r.n} × ${r.lo}–${r.hi}</b><span>${r.n} séries de ${r.lo} a ${r.hi} repetições${(e[9] || {}).un ? ' com ' + e[9].un : ''}</span></div>
         <div class="pk"><span>Peso</span><b>${semKg(e) ? '0 kg' : kgs(refKg(dk, i, dateOf(selDay))) + ' kg'}</b><span>${e[8] ? 'cada halter' : (e[9] || {}).eq ? esc(e[9].eq) : semKg(e) ? 'só o teu corpo' : 'em todas as séries'}</span></div></div>
@@ -1391,6 +1391,7 @@ function renderTreino() {
       <textarea class="nota" id="nota-${i}" data-nota="${i}" rows="2" placeholder="Ex.: o peso estava pesado e só aguentei 8. Ou: dava para mais.">${esc(x.nota || '')}</textarea>
       </div>`;
   });
+  h += '<p class="muted small" style="text-align:center;margin:14px 0 0">Vídeos: Goulart / <a href="https://wger.de" target="_blank" rel="noopener">wger.de</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt" target="_blank" rel="noopener">CC BY-SA 4.0</a>, cortados) e Pexels</p>';
   box.innerHTML = h;
   if (anOlha) { anOlha.disconnect(); box.querySelectorAll('.nv3').forEach(v => anOlha.observe(v)); } else box.querySelectorAll('.nv3').forEach(v => { v.autoplay = true; });
   renderHist();
