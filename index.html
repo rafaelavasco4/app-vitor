@@ -849,6 +849,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 #pg details{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px}
 #pg summary{font-weight:700;min-height:46px;display:flex;align-items:center;cursor:pointer}
 @media (max-height:640px){.pg-t{font-size:54px}}
+.pao{--dc:#3E9A55}.pao h3{margin:16px 0 6px;font-size:16px}.pao h3:first-child{margin-top:0}.pao p{margin:0 0 4px}
 </style>
 </head>
 <body>
@@ -886,6 +887,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
   <div id="food"></div>
 
   <div id="pesar"></div>
+  <div data-pao></div>
 
 </section>
 
@@ -966,6 +968,8 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
     <div class="tot big" style="display:none"><span>A gastar esta semana</span><span id="cTot"></span></div>
     <div class="tot muted small" id="cFullRow"><span>Se não tivesses nada em casa</span><span id="cFull"></span></div>
   </div>
+
+  <div data-pao="compras"></div>
 
   <h2>Saquetas para a água</h2>
   <div class="infusion">
@@ -1282,6 +1286,17 @@ const VIEWS = ['hoje', 'comida', 'doces', 'treino', 'compras', 'peso'];
 const COMPRAS_MES = { '2027-01-03': { ate: '2027-02-07', n: { 'pd-pao': 10, 'pd-macas': 70, 'ct-saq': 9 } } };
 const CMES = PAUSA_COMPRAS ? COMPRAS_MES[TODAY] : null;
 function isShopDay() { if (PAUSA_COMPRAS) return !!CMES; try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', weekday: 'short' }).format(new Date()) === 'Sun'; } catch (e) { return new Date().getDay() === 0; } }
+/* Como congelar e descongelar o pão do mês (pedido da Rafaela, 1/1/2027): em Compras no dia das compras e em Comida enquanto houver pão. */
+document.querySelectorAll('[data-pao]').forEach(el => {
+  if (!PAUSA_COMPRAS || TODAY < '2027-01-03' || TODAY > '2027-02-05') return;
+  const ol = l => '<ol class="passos">' + l.map(t => '<li>' + t + '</li>').join('') + '</ol>';
+  el.innerHTML = '<h2>O pão: congelar e descongelar</h2><div class="card pao">' +
+    (el.dataset.pao ? '<p><b>Antes de ires às compras:</b> vê se cabem 9 pacotes no congelador. Se não couberem, compra 5 agora e 5 a meio do mês.</p>' : '') +
+    '<h3>No dia das compras</h3>' + ol(['Deixa 1 pacote na cozinha. É o primeiro que vais comer, a partir de quarta, 6/1.', 'Põe os outros todos no congelador, fechados, como vieram da loja.']) +
+    '<h3>Quando o pacote estiver a acabar</h3>' + ol(['À noite, antes de ires para a cama, tira 1 pacote do congelador.', 'Deixa-o fechado em cima da bancada da cozinha.', 'De manhã já está mole. É só comer, não precisas de aquecer.']) +
+    '<h3>Esqueceste-te de o tirar?</h3><p>Tira só as fatias de que precisas e põe-nas na torradeira, mesmo congeladas. Sem torradeira, usa uma frigideira em lume baixo, 2 minutos de cada lado.</p>' +
+    '<h3>Não te esqueças</h3><p>1 pacote dá para cerca de 3 dias. O pão que já descongelou não volta ao congelador. Se tiver bolor, deita o pacote todo fora.</p></div>';
+});
 function applyShopDay() {
   const on = isShopDay();
   document.body.classList.toggle('noshop', !on);
