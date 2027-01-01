@@ -1039,17 +1039,20 @@ const FOTO = {
   'Extensão de tríceps acima da cabeça no cabo': 'lkEoFfNyzkk/hq3', 'Abdominais no cabo': 'LsuqpN04CJ0/hq3',
   'Lat pulldown com pega neutra': 'uAnrJBnxrZ0/hq2', 'Remada em T com apoio no peito': '1irSxCGkkpY/hq1', 'Remada baixa sentada': '2YebbYuuBJQ/hq3',
   'Pec deck invertida': 'fxg1QRcuPzc/hq1', 'Curl de bíceps no cabo': 'zqklqTcOsbo/hq3', 'Curl inclinado com halteres': 'tiWfdwgbrBQ/hq2',
-  'Cadeira extensora': 'pJZXbaF-MCM/hq2', 'Flexão de pernas sentada': '41c1QR9GizQ/hq1', 'Prensa de pernas': 'EAibOhu4lAI/hq1', 'Gémeos na máquina': 'Bx6elAOgxMI/hq2',
+  'Cadeira extensora': 'pJZXbaF-MCM/hq2', 'Flexão de pernas deitada': '41c1QR9GizQ/hq1', 'Prensa de pernas': 'EAibOhu4lAI/hq1', 'Gémeos na máquina': 'Bx6elAOgxMI/hq2',
   'Peso morto romeno com halteres': 'E7oFfTD6gqY/hq2', 'Elevação de pernas deitado': 'QmS1oFCckdA/hq3', 'Lat pulldown': 'VvkmsDP-seQ/hq2'
 };
 // Vídeos reais guardados na app, sem YouTube nem anúncios (pedido da Rafaela, 1/1/2027). Vêm do wger.de (Goulart, CC BY-SA 4.0) e do Pexels (uso livre), cortados e aproximados só na parte do exercício. O crédito aparece no fim do treino (obrigatório).
-const REAL = { 'Chest press em máquina': 'chest', 'Press inclinado com halteres': 'inclinado', 'Pec deck': 'pecdeck', 'Press de ombros em máquina': 'ombros', 'Elevação lateral': 'lateral', 'Tríceps com corda': 'corda', 'Extensão de tríceps acima da cabeça no cabo': 'acima', 'Lat pulldown': 'puxada', 'Remada baixa sentada': 'baixa', 'Curl de bíceps no cabo': 'curlcabo', 'Cadeira extensora': 'extensora', 'Flexão de pernas sentada': 'flexora', 'Prensa de pernas': 'prensa', 'Gémeos na máquina': 'gemeos', 'Lat pulldown com pega neutra': 'neutra', 'Pec deck invertida': 'pecinv', 'Remada em T com apoio no peito': 'remadat', 'Peso morto romeno com halteres': 'romeno' };
+const REAL = { 'Chest press em máquina': 'chest', 'Press inclinado com halteres': 'inclinado', 'Pec deck': 'pecdeck', 'Elevação lateral': 'lateral', 'Tríceps com corda': 'corda', 'Extensão de tríceps acima da cabeça no cabo': 'acima2', 'Lat pulldown': 'puxada', 'Remada baixa sentada': 'baixa', 'Curl de bíceps no cabo': 'curlcabo', 'Cadeira extensora': 'extensora', 'Flexão de pernas deitada': 'flexdeit', 'Prensa de pernas': 'prensa', 'Gémeos na máquina': 'gemeos2', 'Pec deck invertida': 'pecinv', 'Peso morto romeno com halteres': 'romeno' };
 // Parte de cada vídeo em que a pessoa está a fazer o exercício: [início, fim] em segundos. Abre na app, começa aí e repete só esse bocado (pedido da Rafaela, 1/1/2027).
 const VID = { 'LsuqpN04CJ0': [0, 9], 'uAnrJBnxrZ0': [24, 33], '1irSxCGkkpY': [10, 16], 'fxg1QRcuPzc': [13, 43], 'E7oFfTD6gqY': [0, 17], 'QmS1oFCckdA': [7, 46],
 };
 // Exercícios novos (desde 4/1/2027): pessoa em 3D a fazer e os passos.
 // Os 2 que não há grátis para guardar: leitor oficial do Vimeo dentro da app (sem anúncios), aproximado. f = forma da caixa, w = largura e t = subida do vídeo (% da caixa), l = desvio à esquerda
 const VIM = {
+  'Press de ombros em máquina': { id: '1193341884', f: '1/1', r: '16/9', w: 178, l: 47, t: 0 },
+  'Lat pulldown com pega neutra': { id: '787440633', f: '1/1.27', w: 145, l: 20, t: 57 },
+  'Remada em T com apoio no peito': { id: '713669073', f: '1/0.94', w: 100, l: 0, t: 59 },
   'Curl inclinado com halteres': { id: '1253338880', f: '1/1.18', w: 100, l: 0, t: 27 },
   'Abdominais no cabo': { id: '710232124', f: '1/1.1', w: 100, l: 0, t: 7 },
   'Elevação de pernas deitado': { id: '717107325', f: '1/0.65', w: 130, l: 4, t: 74 }
@@ -1084,7 +1087,7 @@ const DAYS = {
     ['Curl inclinado com halteres', 'rosca inclinada com halteres', 'tiWfdwgbrBQ', '2 × 10–15', '1 min', 60, 'Deita o encosto do banco para trás. Ombros parados e os dois braços ao mesmo tempo', 12.5, 1]]},
   qui: { n: 'Quinta', t: 'Pernas', c: '#3E9A55', aq: 'Aquecer 6 a 8 minutos na bicicleta.', ex: [
     ['Cadeira extensora', 'cadeira extensora', 'pJZXbaF-MCM', '3 × 12–15', '1 min e 15 s', 75, 'Parar 1 segundo lá em cima', 45],
-    ['Flexão de pernas sentada', 'cadeira flexora', '41c1QR9GizQ', '3 × 10–15', '1 min e 15 s', 75, 'Voltar devagar', 15],
+    ['Flexão de pernas deitada', 'mesa flexora', '41c1QR9GizQ', '3 × 10–15', '1 min e 15 s', 75, 'Voltar devagar', 15],
     ['Prensa de pernas', 'leg press', 'EAibOhu4lAI', '3 × 10–12', '2 min', 120, 'Joelhos na direção dos pés; costas apoiadas', 65],
     ['Gémeos na máquina', 'panturrilha na máquina', 'Bx6elAOgxMI', '3 × 12–15', '1 min', 60, 'Subir, parar 1 segundo lá em cima e descer devagar', 30],
     ['Peso morto romeno com halteres', 'stiff com halteres', 'E7oFfTD6gqY', '3 × 8–12', '1 min e meio', 90, 'Costas sempre direitas', 10, 1],
@@ -1387,7 +1390,7 @@ function renderTreino() {
       <div class="name">${esc(e[0])}${nv ? ' <span class="nv">Novo</span>' : ''}</div><div class="br">${esc(e[1])}</div>
       ${ft || rv || vm ? '' : `<a class="vid" href="${yt(e[2])}" target="_blank" rel="noopener">▶ Ver vídeo de como se faz</a>`}</div></div>
       ${rv ? `<video class="nv3 real" src="video/${rv}.mp4" loop muted playsinline preload="metadata" aria-label="Vídeo: ${esc(e[0])}"></video>` : ''}
-      ${vm ? `<div class="vim" data-vm="${vm.id}" style="aspect-ratio:${vm.f}"><iframe data-src="https://player.vimeo.com/video/${vm.id}?autoplay=1&loop=1&title=0&byline=0&portrait=0&muted=1&playsinline=1&dnt=1" style="width:${vm.w}%;left:-${vm.l}%;top:calc(-1 * ${vm.t}cqw)" allow="autoplay" title="Vídeo: ${esc(e[0])}"></iframe></div>` : ''}
+      ${vm ? `<div class="vim" data-vm="${vm.id}" style="aspect-ratio:${vm.f}"><iframe data-src="https://player.vimeo.com/video/${vm.id}?autoplay=1&loop=1&title=0&byline=0&portrait=0&muted=1&playsinline=1&dnt=1" style="width:${vm.w}%;left:-${vm.l}%;top:calc(-1 * ${vm.t}cqw)${vm.r ? `;aspect-ratio:${vm.r}` : ''}" allow="autoplay" title="Vídeo: ${esc(e[0])}"></iframe></div>` : ''}
       ${nv ? `${rv || vm ? '' : `<video class="nv3" src="${nv.v}" loop muted playsinline preload="metadata" aria-label="Como se faz: ${esc(e[0])}"></video>`}${passos(nv.p)}` : ''}
       ${ft && !rv && !vm ? `<button type="button" class="maq" data-vd="${e[2]}" aria-label="Ver vídeo: ${esc(e[0])}"><img src="https://i.ytimg.com/vi/${ft}.jpg" alt="Fotografia: ${esc(e[0])}" loading="lazy"><span>▶ Ver vídeo</span></button>` : ''}
       <div class="plan"><div class="pl"><b>${r.n} × ${r.lo}–${r.hi}</b><span>${r.n} séries de ${r.lo} a ${r.hi} repetições${(e[9] || {}).un ? ' com ' + e[9].un : ''}</span></div>
@@ -1399,7 +1402,7 @@ function renderTreino() {
       <textarea class="nota" id="nota-${i}" data-nota="${i}" rows="2" placeholder="Ex.: o peso estava pesado e só aguentei 8. Ou: dava para mais.">${esc(x.nota || '')}</textarea>
       </div>`;
   });
-  h += '<p class="muted small" id="vidOff" style="text-align:center;margin:14px 0 0">' + (vidTxt || '') + '</p><p class="muted small" style="text-align:center;margin:4px 0 0">Vídeos: Goulart / <a href="https://wger.de" target="_blank" rel="noopener">wger.de</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt" target="_blank" rel="noopener">CC BY-SA 4.0</a>, cortados), Pexels, PTPAUL e Thiago Gastin (Vimeo)</p>';
+  h += '<p class="muted small" id="vidOff" style="text-align:center;margin:14px 0 0">' + (vidTxt || '') + '</p><p class="muted small" style="text-align:center;margin:4px 0 0">Vídeos: Goulart / <a href="https://wger.de" target="_blank" rel="noopener">wger.de</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt" target="_blank" rel="noopener">CC BY-SA 4.0</a>, cortados), Pexels, e no Vimeo PTPAUL, Thiago Gastin, Gron Fitness, Matheus Pozza e Craig Barwick</p>';
   box.innerHTML = h;
   if (vmOlha) vmOlha.disconnect();
   if (anOlha) { anOlha.disconnect(); box.querySelectorAll('.nv3').forEach(v => anOlha.observe(v)); } else box.querySelectorAll('.nv3').forEach(v => { v.autoplay = true; });
