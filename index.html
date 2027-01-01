@@ -831,6 +831,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 .maq span{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.72);color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:7px 13px}
 .maq[hidden]{display:none}.vdb{margin-top:12px}.vdb .cx{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#000}.vdb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vdb button{display:block;width:100%;min-height:44px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit;font-weight:700}.vdb p{margin:8px 0 0;text-align:center}
 .nv3{display:block;width:100%;aspect-ratio:1;border-radius:14px;margin:12px 0;background:#E9ECEB}
+.nv3.real{aspect-ratio:auto;min-height:190px;background:var(--soft)}
 .nv{display:inline-block;vertical-align:3px;background:var(--dc);color:#fff;font:700 13px/1 Barlow,sans-serif;border-radius:999px;padding:5px 10px}
 </style>
 </head>
@@ -1040,9 +1041,10 @@ const FOTO = {
   'Cadeira extensora': 'pJZXbaF-MCM/hq2', 'Flexão de pernas sentada': '41c1QR9GizQ/hq1', 'Prensa de pernas': 'EAibOhu4lAI/hq1', 'Gémeos na máquina': 'Bx6elAOgxMI/hq2',
   'Peso morto romeno com halteres': 'E7oFfTD6gqY/hq2', 'Elevação de pernas deitado': 'QmS1oFCckdA/hq3', 'Lat pulldown': 'VvkmsDP-seQ/hq2'
 };
+// Vídeos reais guardados na app, sem YouTube nem anúncios (pedido da Rafaela, 1/1/2027). Vêm do Pexels (uso livre), cortados só na parte do exercício.
+const REAL = { 'Chest press em máquina': 'chest', 'Press inclinado com halteres': 'inclinado', 'Pec deck': 'pecdeck', 'Press de ombros em máquina': 'ombros', 'Elevação lateral': 'lateral', 'Tríceps com corda': 'corda', 'Extensão de tríceps acima da cabeça no cabo': 'acima', 'Lat pulldown': 'puxada', 'Remada baixa sentada': 'baixa', 'Curl de bíceps no cabo': 'curlcabo', 'Curl inclinado com halteres': 'curlinc', 'Cadeira extensora': 'extensora', 'Flexão de pernas sentada': 'flexora', 'Prensa de pernas': 'prensa', 'Gémeos na máquina': 'gemeos' };
 // Parte de cada vídeo em que a pessoa está a fazer o exercício: [início, fim] em segundos. Abre na app, começa aí e repete só esse bocado (pedido da Rafaela, 1/1/2027).
-const VID = {
-  'CyLOCF5A9pk': [177, 210], '3dnLfE3mB1I': [38, 48], 'zEcIgGm7fxU': [58, 82], 'Q7K6DI9R-A8': [45, 56], 'gURBTU9VSJg': [136, 144], '7le1JRUUagM': [22, 42], 'lkEoFfNyzkk': [142, 148], 'LsuqpN04CJ0': [0, 9], 'uAnrJBnxrZ0': [24, 33], '1irSxCGkkpY': [10, 16], '2YebbYuuBJQ': [31, 43], 'fxg1QRcuPzc': [13, 43], 'zqklqTcOsbo': [20, 41], 'tiWfdwgbrBQ': [3, 14], 'pJZXbaF-MCM': [23, 46], '41c1QR9GizQ': [77, 89], 'EAibOhu4lAI': [138, 144], 'Bx6elAOgxMI': [43, 55], 'E7oFfTD6gqY': [0, 17], 'QmS1oFCckdA': [7, 46], 'VvkmsDP-seQ': [4, 20]
+const VID = { 'LsuqpN04CJ0': [0, 9], 'uAnrJBnxrZ0': [24, 33], '1irSxCGkkpY': [10, 16], 'fxg1QRcuPzc': [13, 43], 'E7oFfTD6gqY': [0, 17], 'QmS1oFCckdA': [7, 46],
 };
 // Exercícios novos (desde 4/1/2027): pessoa em 3D a fazer e os passos.
 const NOVO = {
@@ -1373,12 +1375,13 @@ function renderTreino() {
         ${semKg(e) ? '' : `<div class="inp"><input inputmode="decimal" autocomplete="off" aria-label="${esc(e[0])}, série ${j + 1}, peso em kg" data-i="${i}" data-j="${j}" data-f="0" value="${esc(v[0])}" placeholder="—"><span>kg</span></div>`}
         <div class="inp"><input inputmode="numeric" autocomplete="off" aria-label="${esc(e[0])}, série ${j + 1}, repetições" data-i="${i}" data-j="${j}" data-f="1" value="${esc(v[1])}" placeholder="${r.lo}–${r.hi}"><span>reps</span></div></div>`;
     }
-    const nv = NOVO[e[0]], ft = FOTO[e[0]];
+    const nv = NOVO[e[0]], ft = FOTO[e[0]], rv = REAL[e[0]];
     h += `<div class="card ex" style="--dc:${d.c}"><div class="hd"><span class="num">${i + 1}</span><div>
       <div class="name">${esc(e[0])}${nv ? ' <span class="nv">Novo</span>' : ''}</div><div class="br">${esc(e[1])}</div>
-      ${ft ? '' : `<a class="vid" href="${yt(e[2])}" target="_blank" rel="noopener">▶ Ver vídeo de como se faz</a>`}</div></div>
-      ${nv ? `<video class="nv3" src="${nv.v}" autoplay loop muted playsinline preload="metadata" aria-label="Como se faz: ${esc(e[0])}"></video>${passos(nv.p)}` : ''}
-      ${ft ? `<button type="button" class="maq" data-vd="${e[2]}" aria-label="Ver vídeo: ${esc(e[0])}"><img src="https://i.ytimg.com/vi/${ft}.jpg" alt="Fotografia: ${esc(e[0])}" loading="lazy"><span>▶ Ver vídeo</span></button>` : ''}
+      ${ft || rv ? '' : `<a class="vid" href="${yt(e[2])}" target="_blank" rel="noopener">▶ Ver vídeo de como se faz</a>`}</div></div>
+      ${rv ? `<video class="nv3 real" src="video/${rv}.mp4" loop muted playsinline preload="metadata" aria-label="Vídeo: ${esc(e[0])}"></video>` : ''}
+      ${nv ? `<video class="nv3" src="${nv.v}" loop muted playsinline preload="metadata" aria-label="Como se faz: ${esc(e[0])}"></video>${passos(nv.p)}` : ''}
+      ${ft && !rv ? `<button type="button" class="maq" data-vd="${e[2]}" aria-label="Ver vídeo: ${esc(e[0])}"><img src="https://i.ytimg.com/vi/${ft}.jpg" alt="Fotografia: ${esc(e[0])}" loading="lazy"><span>▶ Ver vídeo</span></button>` : ''}
       <div class="plan"><div class="pl"><b>${r.n} × ${r.lo}–${r.hi}</b><span>${r.n} séries de ${r.lo} a ${r.hi} repetições${(e[9] || {}).un ? ' com ' + e[9].un : ''}</span></div>
         <div class="pk"><span>Peso</span><b>${semKg(e) ? '0 kg' : kgs(refKg(dk, i, dateOf(selDay))) + ' kg'}</b><span>${e[8] ? 'cada halter' : (e[9] || {}).eq ? esc(e[9].eq) : semKg(e) ? 'só o teu corpo' : 'em todas as séries'}</span></div></div>
       ${d.casa ? '' : `<button type="button" class="restb" data-rest="${e[5]}" aria-label="Começar descanso de ${esc(e[4])}"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>Descanso: ${esc(e[4])}</button>
@@ -1389,8 +1392,11 @@ function renderTreino() {
       </div>`;
   });
   box.innerHTML = h;
+  if (anOlha) { anOlha.disconnect(); box.querySelectorAll('.nv3').forEach(v => anOlha.observe(v)); } else box.querySelectorAll('.nv3').forEach(v => { v.autoplay = true; });
   renderHist();
 }
+// os vídeos só mexem quando estão à vista (poupa bateria)
+const anOlha = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { const v = x.target; if (x.isIntersecting) { v.muted = true; const p = v.play(); if (p) p.catch(() => {}); } else v.pause(); }), { rootMargin: '120px' }) : null;
 /* vídeo dentro da app: toca no sítio da fotografia, já na parte do exercício e sem som, e repete esse bocado */
 let vdT = 0, vdP = null;
 function vdFecha() { clearInterval(vdT); if (vdP) { try { vdP.destroy(); } catch (e) {} vdP = null; } document.querySelectorAll('.vdb').forEach(x => { if (x.previousElementSibling) x.previousElementSibling.hidden = false; x.remove(); }); }
