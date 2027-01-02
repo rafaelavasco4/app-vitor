@@ -1043,7 +1043,7 @@ const FOTO = {
   'Peso morto romeno com halteres': 'E7oFfTD6gqY/hq2', 'Elevação de pernas deitado': 'QmS1oFCckdA/hq3', 'Lat pulldown': 'VvkmsDP-seQ/hq2'
 };
 // Vídeos reais guardados na app, sem YouTube nem anúncios (pedido da Rafaela, 1/1/2027). Vêm do wger.de (Goulart, CC BY-SA 4.0) e do Pexels (uso livre), cortados e aproximados só na parte do exercício. O crédito aparece no fim do treino (obrigatório).
-const REAL = { 'Chest press em máquina': 'chest', 'Press inclinado com halteres': 'inclinado', 'Pec deck': 'pecdeck', 'Elevação lateral': 'lateral', 'Tríceps com corda': 'corda', 'Extensão de tríceps acima da cabeça no cabo': 'acima2', 'Lat pulldown': 'puxada', 'Remada baixa sentada': 'baixa', 'Curl de bíceps no cabo': 'curlcabo', 'Cadeira extensora': 'extensora', 'Flexão de pernas deitada': 'flexdeit', 'Prensa de pernas': 'prensa', 'Gémeos na máquina': 'gemeos2', 'Pec deck invertida': 'pecinv', 'Peso morto romeno com halteres': 'romeno' };
+const REAL = { 'Chest press em máquina': 'chestL', 'Press inclinado com halteres': 'inclinadoL', 'Pec deck': 'pecdeckL', 'Elevação lateral': 'lateralL', 'Tríceps com corda': 'cordaL', 'Extensão de tríceps acima da cabeça no cabo': 'acima2L', 'Lat pulldown': 'puxadaL', 'Remada baixa sentada': 'baixaL', 'Curl de bíceps no cabo': 'curlcaboL', 'Cadeira extensora': 'extensoraL', 'Flexão de pernas deitada': 'flexdeitL', 'Prensa de pernas': 'prensaL', 'Gémeos na máquina': 'gemeos2L', 'Pec deck invertida': 'pecinvL', 'Peso morto romeno com halteres': 'romenoL' };
 // Parte de cada vídeo em que a pessoa está a fazer o exercício: [início, fim] em segundos. Abre na app, começa aí e repete só esse bocado (pedido da Rafaela, 1/1/2027).
 const VID = { 'LsuqpN04CJ0': [0, 9], 'uAnrJBnxrZ0': [24, 33], '1irSxCGkkpY': [10, 16], 'fxg1QRcuPzc': [13, 43], 'E7oFfTD6gqY': [0, 17], 'QmS1oFCckdA': [7, 46],
 };
@@ -1390,7 +1390,7 @@ function renderTreino() {
       <div class="name">${esc(e[0])}${nv ? ' <span class="nv">Novo</span>' : ''}</div><div class="br">${esc(e[1])}</div>
       ${ft || rv || vm ? '' : `<a class="vid" href="${yt(e[2])}" target="_blank" rel="noopener">▶ Ver vídeo de como se faz</a>`}</div></div>
       ${rv ? `<video class="nv3 real" src="video/${rv}.mp4" loop muted playsinline preload="metadata" aria-label="Vídeo: ${esc(e[0])}"></video>` : ''}
-      ${vm ? `<div class="vim" data-vm="${vm.id}" style="aspect-ratio:${vm.f}"><iframe data-src="https://player.vimeo.com/video/${vm.id}?autoplay=1&loop=1&title=0&byline=0&portrait=0&muted=1&playsinline=1&dnt=1" style="width:${vm.w}%;left:-${vm.l}%;top:calc(-1 * ${vm.t}cqw)${vm.r ? `;aspect-ratio:${vm.r}` : ''}" allow="autoplay" title="Vídeo: ${esc(e[0])}"></iframe></div>` : ''}
+      ${vm ? `<div class="vim" data-vm="${vm.id}" style="aspect-ratio:${vm.f}"><iframe data-src="https://player.vimeo.com/video/${vm.id}?autoplay=1&loop=1&title=0&byline=0&portrait=0&muted=1&playsinline=1&dnt=1&speed=1" style="width:${vm.w}%;left:-${vm.l}%;top:calc(-1 * ${vm.t}cqw)${vm.r ? `;aspect-ratio:${vm.r}` : ''}" allow="autoplay" title="Vídeo: ${esc(e[0])}"></iframe></div>` : ''}
       ${nv ? `${rv || vm ? '' : `<video class="nv3" src="${nv.v}" loop muted playsinline preload="metadata" aria-label="Como se faz: ${esc(e[0])}"></video>`}${passos(nv.p)}` : ''}
       ${ft && !rv && !vm ? `<button type="button" class="maq" data-vd="${e[2]}" aria-label="Ver vídeo: ${esc(e[0])}"><img src="https://i.ytimg.com/vi/${ft}.jpg" alt="Fotografia: ${esc(e[0])}" loading="lazy"><span>▶ Ver vídeo</span></button>` : ''}
       <div class="plan"><div class="pl"><b>${r.n} × ${r.lo}–${r.hi}</b><span>${r.n} séries de ${r.lo} a ${r.hi} repetições${(e[9] || {}).un ? ' com ' + e[9].un : ''}</span></div>
@@ -1409,6 +1409,15 @@ function renderTreino() {
   box.querySelectorAll('.vim').forEach(v => vmOlha ? vmOlha.observe(v) : vmVer(v, true));
   renderHist();
 }
+// Vimeo mais devagar (só obedece quando a conta do autor deixa)
+window.addEventListener('message', ev => {
+  if (ev.origin !== 'https://player.vimeo.com') return;
+  let d = ev.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (e) { return; }
+  if (!d || (d.event !== 'ready' && d.event !== 'play')) return;
+  const diz = (method, value) => ev.source.postMessage(JSON.stringify({ method, value }), 'https://player.vimeo.com');
+  if (d.event === 'ready') diz('addEventListener', 'play');
+  diz('setPlaybackRate', .6);
+});
 const vmVer = (c, on) => { const f = c.firstElementChild; c.classList.toggle('off', !f.src && !navigator.onLine); if (!f.src && !navigator.onLine) return; if (on && !f.src) f.src = f.dataset.src; else if (f.src && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ method: on ? 'play' : 'pause' }), 'https://player.vimeo.com'); };
 const vmOlha = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => vmVer(x.target, x.isIntersecting)), { rootMargin: '120px' }) : null;
 // os vídeos só mexem quando estão à vista (poupa bateria)
@@ -1434,13 +1443,13 @@ async function vdAbre(b) {
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-vd]'); if (b) vdAbre(b); });
 window.addEventListener('hashchange', vdFecha);
 window.addEventListener('online', () => { document.querySelectorAll('.vim.off').forEach(c => vmVer(c, true)); vidGuarda(); });
-/* guarda os vídeos no telemóvel para abrirem sem internet (só descarrega os que faltam). O nome 'vitor-videos-1' tem de ser igual ao do sw.js */
+/* guarda os vídeos no telemóvel para abrirem sem internet (só descarrega os que faltam). O nome 'vitor-videos-2' tem de ser igual ao do sw.js */
 var vidTxt, vidA;
 async function vidGuarda() {
   if (vidA || !('caches' in window)) return; vidA = true;
   const diz = t => { vidTxt = t; const e = $('#vidOff'); if (e) e.textContent = t; };
   try {
-    const c = await caches.open('vitor-videos-1'), L = [...new Set(Object.values(REAL))].map(n => 'video/' + n + '.mp4'); let n = 0;
+    const c = await caches.open('vitor-videos-2'), L = [...new Set(Object.values(REAL))].map(n => 'video/' + n + '.mp4'); let n = 0;
     for (const u of L) {
       if (!await c.match(u)) { diz(`A guardar os vídeos para ver sem internet: ${n} de ${L.length}`); const r = await fetch(u, { cache: 'no-store' }); if (r.status !== 200) throw 0; await c.put(u, r); }
       n++;

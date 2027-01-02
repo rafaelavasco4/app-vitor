@@ -1,7 +1,7 @@
 // App do Vitor: funciona sem internet e mostra o aviso de sábado.
-const CACHE = 'vitor-v56';
+const CACHE = 'vitor-v57';
 // Vídeos dos exercícios para ver sem internet. Ficam guardados quando a app muda; mudar o número só quando se trocar um vídeo por outro com o mesmo nome (aqui e em index.html).
-const VIDEOS = 'vitor-videos-1';
+const VIDEOS = 'vitor-videos-2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
