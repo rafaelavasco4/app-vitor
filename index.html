@@ -743,6 +743,30 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 .wcard .bopt .ck{top:50%;transform:translateY(-50%);right:8px;width:20px;height:20px;line-height:20px;font-size:12px}
 #hxActs .hx-acts.sm{margin-bottom:10px;gap:8px}
 #hxActs .hx-a{padding:10px;min-height:56px}
+/* avisos do dia em quadrados lado a lado (pedido da Rafaela, 2/1/2027) */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.duo>*:only-child{grid-column:1/-1}
+.duo a,.duo div.qd{display:flex;flex-direction:column;justify-content:space-between;min-height:148px;padding:14px;border-radius:20px;color:#fff;text-decoration:none}
+.duo>*:only-child{min-height:0!important;gap:12px}
+.duo .ic{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.2);display:grid;place-items:center}
+.duo .ic svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.duo small{display:block;font-size:13px;font-weight:600;opacity:.9}
+.duo b{display:block;font-family:inherit;font-size:20px;line-height:1.15;margin:1px 0 0}
+.duo .go{font-size:14px;font-weight:700;margin-top:8px}
+.duo .q-peso{background:linear-gradient(150deg,#C97A12,#8F4E06)}.duo .q-comp{background:linear-gradient(150deg,#2F8A4A,#1B5C30)}.duo .q-desc{background:linear-gradient(150deg,#4A459C,#2B2763)}.duo .feito{opacity:.75}
+/* compras do mês: um cartão por produto, com fotografia grande */
+#v-compras.mes>:not(#cMesL):not([data-pao]){display:none}
+#v-compras:not(.mes)>#cMesL{display:none}
+.cx-top{display:flex;justify-content:space-between;align-items:flex-end;margin:14px 2px 10px}.cx-top h2{margin:0}.cx-top small{display:block;color:var(--mute);font-size:14px}.cx-top b{font-size:26px;line-height:1;white-space:nowrap}
+.cx-bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;margin:0 2px 14px}.cx-bar i{display:block;height:100%;background:#2F8A4A;border-radius:9px;transition:width .3s}
+.cx{display:grid;grid-template-columns:118px 1fr;gap:14px;padding:12px;margin:0 0 12px}
+.cx .ft{width:118px;height:118px;border:0;padding:0;border-radius:14px;background:#fff;overflow:hidden;display:grid;place-items:center}.cx .ft img{width:100%;height:100%;object-fit:contain;display:block}
+.cx .lv{font-size:24px;font-weight:800;line-height:1.1}.cx .nm{font-size:16px;font-weight:700;margin-top:4px;line-height:1.25}.cx .dt{font-size:14px;color:var(--mute);margin-top:2px}
+.cx .ob{grid-column:1/-1;font-size:14px;line-height:1.35;padding:9px 12px;border-radius:12px;background:light-dark(#FFF3D6,#3A2C10);color:light-dark(#6B4A05,#FFDD8F)}
+.cx .bt{grid-column:1/-1;border:0;border-radius:14px;padding:13px;font:inherit;font-size:16px;font-weight:700;background:#2F8A4A;color:#fff}
+.cx.ok .bt{background:var(--soft);color:inherit}.cx.ok .ft,.cx.ok .in{opacity:.45}.cx.ok .ob{display:none}
+.cx-zoom{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:20px;border:0;width:100%}.cx-zoom img{width:100%;max-width:520px;background:#fff;border-radius:20px}
+.guarda summary{font-weight:700;cursor:pointer}
 #hojeBanner .banner.hb{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:10px}
 .hb-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
 .hb-t b{font-size:16px}.hb-t small{font-size:13px;opacity:.9}
@@ -919,6 +943,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 <!-- COMPRAS -->
 <section class="view" id="v-compras">
   <h2>Compras da semana <span id="cWeek" style="white-space:nowrap">– </span></h2>
+  <div id="cMesL"></div>
   <div class="cm-hero" id="cmHero"></div>
   <div class="prog" id="cProg" hidden></div>
 
@@ -1255,12 +1280,11 @@ function isShopDay() { if (PAUSA_COMPRAS) return !!CMES; try { return new Intl.D
 document.querySelectorAll('[data-pao]').forEach(el => {
   if (!PAUSA_COMPRAS || (TODAY < '2027-01-03' && !(el.dataset.pao && CMES)) || TODAY > '2027-02-05') return;
   const ol = l => '<ol class="passos">' + l.map(t => '<li>' + t + '</li>').join('') + '</ol>';
-  el.innerHTML = '<h2>O pão: congelar e descongelar</h2><div class="card pao">' +
-    (el.dataset.pao ? '<p><b>Antes de ires às compras:</b> vê se cabem 9 pacotes no congelador. Se não couberem, compra 5 agora e 5 a meio do mês.</p>' : '') +
+  el.innerHTML = (el.dataset.pao ? '<details class="card pao guarda"><summary>Como guardar em casa</summary><p><b>Maçãs:</b> no frigorífico.</p><p><b>Pão:</b> no congelador. Se não couberem 9 pacotes no congelador, compra 5 agora e 5 a meio do mês.</p>' : '<h2>O pão: congelar e descongelar</h2><div class="card pao">') +
     '<h3>No dia das compras</h3>' + ol(['Deixa 1 pacote na cozinha. É o primeiro que vais comer, a partir de segunda, 4/1.', 'Põe os outros todos no congelador, fechados, como vieram da loja.']) +
     '<h3>Quando o pacote estiver a acabar</h3>' + ol(['À noite, antes de ires para a cama, tira 1 pacote do congelador.', 'Deixa-o fechado em cima da bancada da cozinha.', 'De manhã já está mole. É só comer, não precisas de aquecer.']) +
     '<h3>Esqueceste-te de o tirar?</h3><p>Tira só as fatias de que precisas e põe-nas na torradeira, mesmo congeladas. Sem torradeira, usa uma frigideira em lume baixo, 2 minutos de cada lado.</p>' +
-    '<h3>Não te esqueças</h3><p>1 pacote dá para cerca de 3 dias. O pão que já descongelou não volta ao congelador. Se tiver bolor, deita o pacote todo fora.</p></div>';
+    '<h3>Não te esqueças</h3><p>1 pacote dá para cerca de 3 dias. O pão que já descongelou não volta ao congelador. Se tiver bolor, deita o pacote todo fora.</p>' + (el.dataset.pao ? '</details>' : '</div>');
 });
 function applyShopDay() {
   const on = isShopDay();
@@ -1996,14 +2020,12 @@ function renderHoje() {
   renderAvisos();
   const wd = now.getDay(), w = WEEK[wd], dk = trainOn(TODAY), d = DAYS[dk];
   $('#v-hoje').classList.toggle('wk', wd >= 1 && wd <= 5);
-  let ban = '';
-  if (isWeighDay(TODAY)) {
-    const got = loggedOn(TODAY);
-    /* Depois de apontar o peso, o aviso sai do Hoje (o questionário aparece logo na página do Peso). */
-    ban = got ? ''
-      : `<div class="banner hb"><span class="hb-t"><b>${isPhotoDay(TODAY) ? 'Último dia do mês: pesagem e fotos' : 'Hoje é dia de te pesares'}</b><small>De manhã, em jejum, depois de ires à casa de banho.${isPhotoDay(TODAY) ? ' ' + fotos : ''}</small></span><a href="#peso">Apontar</a></div>`;
-  }
-  $('#hojeBanner').innerHTML = ban + comprasBanner();
+  const qd = [];
+  if (isWeighDay(TODAY) && !loggedOn(TODAY)) qd.push(quad('peso', '#peso', 'Hoje', isPhotoDay(TODAY) ? 'Pesagem e fotos' : 'Dia de te pesares', 'Apontar o peso'));
+  const cq = comprasQuad(); if (cq) qd.push(cq);
+  const descQ = !d && qd.length === 1; if (descQ) { const nt = nextTraining(); qd.push(quad('desc', '', 'Hoje', 'Dia de descanso', 'Treino: ' + nt.n.toLowerCase())); }
+  $('#hojeBanner').innerHTML = qd.length ? '<div class="duo">' + qd.join('') + '</div>' : '';
+  $('#hojeTreino').hidden = descQ;
   if (d) {
     const k = sessKey(w.k), tot = totalSets(dk), done = Math.min(doneSets(k), tot);
     $('#hojeTreino').innerHTML = `<div class="card today tc" style="--dc:${d.c}"><div class="tc-top"><div class="tc-tx"><div class="k">Treino de hoje${d.casa ? ' em casa' : ''} · ${d.ex.length} exercícios · ${tot} séries</div><h3>${esc(d.t)}</h3></div>
@@ -2011,7 +2033,7 @@ function renderHoje() {
       <div class="tc-pr"><div class="meter"><i style="width:${Math.round(done / tot * 100)}%"></i></div><span>${done ? done + '/' + tot + ' séries' : 'Por começar'}</span></div></div>`;
   } else {
     const nk = nextTraining();
-    $('#hojeTreino').innerHTML = `<div class="card today tc" style="--dc:#55605A"><div class="k">Hoje</div><h3>Dia de descanso</h3><div class="small">${esc(w.rest || REST)}</div>
+    $('#hojeTreino').innerHTML = `<div class="card today tc" style="--dc:#55605A"><div class="k">Hoje</div><h3>Dia de descanso</h3>${qd.length ? '' : `<div class="small">${esc(w.rest || REST)}</div>`}
       <div class="small" style="margin-top:2px;opacity:.85">Próximo treino: ${esc(nk.n.toLowerCase())}, ${esc(nk.t.toLowerCase())}.</div></div>`;
   }
   const b = Number(S.agua[TODAY]) || 0, st = aguaPassos(b), hrA = now.getHours() + now.getMinutes() / 60;
@@ -2207,19 +2229,19 @@ document.addEventListener('submit', ev => {
 /* o questionário só fica pronto aqui: desenhar já, sem esperar pela sincronização */
 try { renderQuest(); renderHoje(); } catch (e) {}
 
-/* ---------- compras ao domingo: destaque no Hoje ---------- */
-function comprasBanner() {
+/* ---------- quadrados do Hoje ---------- */
+function quad(tipo, href, peq, tit, ir, feito) {
+  const ic = { peso: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 11a4 4 0 0 1 8 0zM12 11l1.5-2.5"/>', comp: '<path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="16.5" cy="19.5" r="1.3"/>', desc: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>' }[tipo];
+  const dentro = `<span class="ic"><svg viewBox="0 0 24 24">${ic}</svg></span><span><small>${peq}</small><b>${tit}</b><span class="go">${ir}${href ? ' ›' : ''}</span></span>`;
+  return href ? `<a class="q-${tipo}${feito ? ' feito' : ''}" href="${href}">${dentro}</a>` : `<div class="qd q-${tipo}">${dentro}</div>`;
+}
+function comprasQuad() {
   try {
-    const wd = parseIso(TODAY).getDay(), am = parseIso(TODAY); am.setDate(am.getDate() + 1);
-    const strip = (t, sub, btn) => '<div class="shopstrip"><span class="si">🛒</span><span class="st"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (btn ? '<a href="#compras">' + btn + '</a>' : '') + '</div>';
-    if (PAUSA_COMPRAS && COMPRAS_MES[iso(am)]) return strip('Amanhã é dia de compras', 'As do MÊS, no Continente', CMES ? 'Ver lista' : '');
-    if (PAUSA_COMPRAS && (!CMES || TODAY !== CDIA)) return '';
-    if (wd === 6) return strip('Amanhã é dia de compras', '', '');
-    if (wd !== 0) return '';
-    const ids = ITEMS.map(el => el.dataset.id).filter(id => NEED[id] && atHome(id) < NEED[id].n);
-    const got = ids.filter(id => bought(id)).length;
-    if (ids.length && got === ids.length) return strip('Compras feitas ✓', CMES ? 'Tens tudo até ' + ddmm(CMES.ate) : 'Tens tudo até domingo que vem', '');
-    return strip(CMES ? 'Hoje é dia de compras do MÊS' : 'Hoje é dia de compras', got ? got + ' de ' + ids.length + ' no carrinho' : 'Vê o que tens de trazer', 'Ver lista');
+    const am = parseIso(TODAY), wd = am.getDay(); am.setDate(am.getDate() + 1);
+    if (PAUSA_COMPRAS ? COMPRAS_MES[iso(am)] : wd === 6) return quad('comp', '#compras', 'Amanhã', PAUSA_COMPRAS ? 'Compras do mês' : 'Dia de compras', 'Ver a lista');
+    if (PAUSA_COMPRAS ? (!CMES || TODAY !== CDIA) : wd !== 0) return '';
+    const ids = ITEMS.map(el => el.dataset.id).filter(id => NEED[id] && atHome(id) < NEED[id].n), got = ids.filter(id => bought(id)).length;
+    return ids.length && got === ids.length ? quad('comp', '#compras', 'Hoje', 'Compras feitas ✓', 'Ver a lista', true) : quad('comp', '#compras', 'Hoje', CMES ? 'Compras do mês' : 'Dia de compras', got ? got + ' de ' + ids.length + ' no carrinho' : 'Ver a lista');
   } catch (e) { return ''; }
 }
 window.addEventListener('hashchange', () => { if (location.hash === '#hoje') { try { renderHoje(); } catch (e) {} } });
@@ -2787,7 +2809,28 @@ function cmThumbs() {
     cb.after(s);
   });
 }
+/* compras do mês: nome, marca, peso, preço e fotografia como estão no Continente */
+const CPROD = {
+  'pd-pao': { f: 'pao', n: 'Pão de forma com côdea', m: 'Continente', g: '', p: 1.09, emb: k => [k, 'pacote', 'pacotes'], ob: 'Vê antes se cabem 9 no congelador. Um fica na cozinha.' },
+  'pd-macas': { f: 'maca', n: 'Maçã Gala, em saco', m: 'Continente', g: '1,5 kg', p: 2.49, emb: k => [Math.ceil(k / 9), 'saco', 'sacos'] },
+  'ct-saq': { f: 'saquetas', n: 'H2O Infusion', m: 'Prozis', g: '8 saquetas', p: 2.99, emb: k => [k, 'caixa', 'caixas'], ob: 'Na caixa tem de dizer INFUSION. Não tragas a “Burn”. O sabor escolhes tu.' }
+};
+function cMes() {
+  const v = document.getElementById('v-compras'), box = document.getElementById('cMesL'); v.classList.toggle('mes', !!CMES); if (!CMES) return;
+  const ids = Object.keys(CMES.n).filter(id => CPROD[id]); let tot = 0;
+  const cs = ids.map(id => { const c = CPROD[id], [q, um, va] = c.emb(CMES.n[id]), ok = bought(id); tot += q * c.p;
+    return `<div class="card cx${ok ? ' ok' : ''}"><button type="button" class="ft" data-zoom="compras/${c.f}.jpg" aria-label="Ver a fotografia em grande: ${esc(c.n)}"><img src="compras/${c.f}.jpg" alt="${esc(c.n + ' ' + c.m)}"></button><div class="in"><div class="lv">${pl(q, um, va)}</div><div class="nm">${esc(c.n)}</div><div class="dt">${esc(c.m)}${c.g ? ' · ' + c.g : ''}</div><div class="dt">${euro(c.p)} cada</div></div>${c.ob ? `<div class="ob">${c.ob}</div>` : ''}<button type="button" class="bt" data-cart="${id}" aria-pressed="${ok}">${ok ? '✓ Já está no carrinho' : 'Pôr no carrinho'}</button></div>`; });
+  const got = ids.filter(bought).length;
+  box.innerHTML = `<div class="cx-top"><div><h2>Compras do mês</h2><small>${TODAY === CDIA ? 'Hoje' : 'Domingo, ' + ddmm(CDIA)}, no Continente</small></div><b>${euro(tot)}</b></div><div class="cx-bar"><i style="width:${got / ids.length * 100}%"></i></div>${cs.join('')}`;
+}
+document.addEventListener('click', ev => {
+  const z = ev.target.closest('[data-zoom]'), c = ev.target.closest('[data-cart]'), f = ev.target.closest('.cx-zoom');
+  if (f) return f.remove();
+  if (z) { const e = document.createElement('button'); e.type = 'button'; e.className = 'cx-zoom'; e.setAttribute('aria-label', 'Fechar'); e.innerHTML = '<img src="' + z.dataset.zoom + '" alt="">'; document.body.appendChild(e); }
+  if (c) { const i = document.querySelector('input[data-c="' + c.dataset.cart + '"]'); if (i) i.click(); cMes(); }
+});
 function cmDecor() {
+  cMes();
   const v = document.getElementById('v-compras'), hero = document.getElementById('cmHero'); if (!v || !hero) return;
   cmThumbs();
   v.classList.add('cm', 'cm-loja');
