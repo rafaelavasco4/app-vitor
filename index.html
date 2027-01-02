@@ -1042,13 +1042,13 @@ const FOTO = {
   'Peso morto romeno com halteres': 'E7oFfTD6gqY/hq2', 'Elevação de pernas deitado': 'QmS1oFCckdA/hq3', 'Lat pulldown': 'VvkmsDP-seQ/hq2'
 };
 // Vídeos reais guardados na app, sem YouTube nem anúncios (pedido da Rafaela, 1/1/2027). Vêm do wger.de (Goulart, CC BY-SA 4.0) e do Pexels (uso livre), cortados e aproximados só na parte do exercício. O crédito aparece no fim do treino (obrigatório).
-const REAL = { 'Chest press em máquina': 'chestL', 'Press inclinado com halteres': 'inclinadoL', 'Pec deck': 'pecdeckL', 'Elevação lateral': 'lateralL', 'Tríceps com corda': 'cordaL', 'Extensão de tríceps acima da cabeça no cabo': 'acima2L', 'Lat pulldown': 'puxadaL', 'Remada baixa sentada': 'baixaL', 'Curl de bíceps no cabo': 'curlcaboL', 'Cadeira extensora': 'extensoraL', 'Flexão de pernas deitada': 'flexdeitL', 'Prensa de pernas': 'prensaL', 'Gémeos na máquina': 'gemeos2L', 'Pec deck invertida': 'pecinvL', 'Peso morto romeno com halteres': 'romenoL', 'Press de ombros em máquina': 'ombrosL', 'Remada em T com apoio no peito': 'tbarL', 'Lat pulldown com pega neutra': 'puxneutraP', 'Curl inclinado com halteres': 'curlinclP', 'Abdominais no cabo': 'abcaboP', 'Elevação de pernas deitado': 'elevP' };
+const REAL = { 'Chest press em máquina': 'chestL', 'Press inclinado com halteres': 'inclinadoL', 'Pec deck': 'pecdeckL', 'Elevação lateral': 'lateralL', 'Tríceps com corda': 'cordaL', 'Extensão de tríceps acima da cabeça no cabo': 'acima2L', 'Lat pulldown': 'puxada3L', 'Remada baixa sentada': 'baixa2L', 'Curl de bíceps no cabo': 'curlcaboL', 'Cadeira extensora': 'extensoraL', 'Flexão de pernas deitada': 'flexdeitL', 'Prensa de pernas': 'prensa2L', 'Gémeos na máquina': 'gemeos2L', 'Pec deck invertida': 'pecinvL', 'Peso morto romeno com halteres': 'romenoL', 'Press de ombros em máquina': 'ombrosL', 'Remada em T com apoio no peito': 'tbar2L', 'Lat pulldown com pega neutra': 'puxneutraP', 'Curl inclinado com halteres': 'curlinclP', 'Abdominais no cabo': 'abcabo2P', 'Elevação de pernas deitado': 'elevP' };
 // Parte de cada vídeo em que a pessoa está a fazer o exercício: [início, fim] em segundos. Abre na app, começa aí e repete só esse bocado (pedido da Rafaela, 1/1/2027).
 const VID = { 'LsuqpN04CJ0': [0, 9], 'uAnrJBnxrZ0': [24, 33], '1irSxCGkkpY': [10, 16], 'fxg1QRcuPzc': [13, 43], 'E7oFfTD6gqY': [0, 17], 'QmS1oFCckdA': [7, 46],
 };
 // Exercícios novos (desde 4/1/2027): pessoa em 3D a fazer e os passos.
 // Gravados pela Rafaela (2/1/2027): não estão no repositório, vêm da base de dados (app_video) e ficam guardados no telemóvel como os outros.
-const PRIV = ['puxneutraP', 'curlinclP', 'abcaboP', 'elevP'];
+const PRIV = ['puxneutraP', 'curlinclP', 'abcabo2P', 'elevP'];
 const NOVO = {
   'Abdominais no cabo': { v: 'anim/abcabo.mp4', p: ['Põe a corda na roldana de cima e ajoelha-te virado para a máquina.', 'Segura a corda ao lado da cabeça.', 'Dobra a barriga e leva os cotovelos em direção às coxas.', 'Volta devagar. Isto é 1 repetição.'] },
   'Peso morto romeno com halteres': { v: 'anim/rdl.mp4', p: ['De pé, com um halter em cada mão, à frente das coxas.', 'Empurra o rabo para trás e inclina-te, com as costas direitas e os joelhos só um pouco dobrados.', 'Desce os halteres junto às pernas até abaixo dos joelhos.', 'Volta a subir. Isto é 1 repetição.'] },
@@ -1439,6 +1439,7 @@ async function vidGuarda() {
       if (!await c.match(u)) { diz(`A guardar os vídeos para ver sem internet: ${n} de ${L.length}`); if (PRIV.includes(k)) await vidPriv(c, k); else { const r = await fetch(u, { cache: 'no-store' }); if (r.status !== 200) throw 0; await c.put(u, r); } }
       n++;
     }
+    for (const q of await c.keys()) if (!L.includes(q.url.split('/').pop().replace(/\.\w+$/, ''))) await c.delete(q); // tira as cópias dos vídeos que já foram trocados
     diz('✓ Vídeos guardados para ver sem internet');
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   } catch (e) { if (!navigator.onLine) diz(''); }
