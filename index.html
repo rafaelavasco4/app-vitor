@@ -831,7 +831,6 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 .maq span{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.72);color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:7px 13px}
 .maq[hidden]{display:none}.vdb{margin-top:12px}.vdb .cx{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#000}.vdb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vdb button{display:block;width:100%;min-height:44px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit;font-weight:700}.vdb p{margin:8px 0 0;text-align:center}
 .nv3{display:block;width:100%;aspect-ratio:1;border-radius:14px;margin:12px 0;background:#E9ECEB}
-.vim{position:relative;overflow:hidden;width:100%;border-radius:14px;margin:12px 0;background:var(--soft);container-type:inline-size}.vim.off{aspect-ratio:auto!important;padding:18px}.vim.off iframe{display:none}.vim.off::after{content:'Este vídeo precisa de internet. Segue os passos em baixo.'}.vim iframe{position:absolute;aspect-ratio:9/16;border:0;opacity:0;pointer-events:none;transition:opacity .3s}.vim.ok iframe{opacity:1}.vim p{position:absolute;inset:0;margin:0;display:grid;place-items:center;opacity:.6}.vim.ok p,.vim.off p{display:none}
 .nv3.real{aspect-ratio:auto;min-height:190px;background:var(--soft)}
 .nv{display:inline-block;vertical-align:3px;background:var(--dc);color:#fff;font:700 13px/1 Barlow,sans-serif;border-radius:999px;padding:5px 10px}
 </style>
@@ -1043,18 +1042,13 @@ const FOTO = {
   'Peso morto romeno com halteres': 'E7oFfTD6gqY/hq2', 'Elevação de pernas deitado': 'QmS1oFCckdA/hq3', 'Lat pulldown': 'VvkmsDP-seQ/hq2'
 };
 // Vídeos reais guardados na app, sem YouTube nem anúncios (pedido da Rafaela, 1/1/2027). Vêm do wger.de (Goulart, CC BY-SA 4.0) e do Pexels (uso livre), cortados e aproximados só na parte do exercício. O crédito aparece no fim do treino (obrigatório).
-const REAL = { 'Chest press em máquina': 'chestL', 'Press inclinado com halteres': 'inclinadoL', 'Pec deck': 'pecdeckL', 'Elevação lateral': 'lateralL', 'Tríceps com corda': 'cordaL', 'Extensão de tríceps acima da cabeça no cabo': 'acima2L', 'Lat pulldown': 'puxadaL', 'Remada baixa sentada': 'baixaL', 'Curl de bíceps no cabo': 'curlcaboL', 'Cadeira extensora': 'extensoraL', 'Flexão de pernas deitada': 'flexdeitL', 'Prensa de pernas': 'prensaL', 'Gémeos na máquina': 'gemeos2L', 'Pec deck invertida': 'pecinvL', 'Peso morto romeno com halteres': 'romenoL', 'Press de ombros em máquina': 'ombrosL', 'Remada em T com apoio no peito': 'tbarL' };
+const REAL = { 'Chest press em máquina': 'chestL', 'Press inclinado com halteres': 'inclinadoL', 'Pec deck': 'pecdeckL', 'Elevação lateral': 'lateralL', 'Tríceps com corda': 'cordaL', 'Extensão de tríceps acima da cabeça no cabo': 'acima2L', 'Lat pulldown': 'puxadaL', 'Remada baixa sentada': 'baixaL', 'Curl de bíceps no cabo': 'curlcaboL', 'Cadeira extensora': 'extensoraL', 'Flexão de pernas deitada': 'flexdeitL', 'Prensa de pernas': 'prensaL', 'Gémeos na máquina': 'gemeos2L', 'Pec deck invertida': 'pecinvL', 'Peso morto romeno com halteres': 'romenoL', 'Press de ombros em máquina': 'ombrosL', 'Remada em T com apoio no peito': 'tbarL', 'Lat pulldown com pega neutra': 'puxneutraP', 'Curl inclinado com halteres': 'curlinclP', 'Abdominais no cabo': 'abcaboP', 'Elevação de pernas deitado': 'elevP' };
 // Parte de cada vídeo em que a pessoa está a fazer o exercício: [início, fim] em segundos. Abre na app, começa aí e repete só esse bocado (pedido da Rafaela, 1/1/2027).
 const VID = { 'LsuqpN04CJ0': [0, 9], 'uAnrJBnxrZ0': [24, 33], '1irSxCGkkpY': [10, 16], 'fxg1QRcuPzc': [13, 43], 'E7oFfTD6gqY': [0, 17], 'QmS1oFCckdA': [7, 46],
 };
 // Exercícios novos (desde 4/1/2027): pessoa em 3D a fazer e os passos.
-// Os que não há grátis para guardar: leitor oficial do Vimeo dentro da app (sem anúncios), aproximado. f = forma da caixa, w = largura e t = subida do vídeo (% da caixa), l = desvio à esquerda
-const VIM = {
-  'Lat pulldown com pega neutra': { id: '787440633', f: '1/1.27', w: 145, l: 20, t: 57 },
-  'Curl inclinado com halteres': { id: '1253338880', f: '1/1.18', w: 100, l: 0, t: 27 },
-  'Abdominais no cabo': { id: '710232124', f: '1/1.1', w: 100, l: 0, t: 7 },
-  'Elevação de pernas deitado': { id: '717107325', f: '1/0.65', w: 130, l: 4, t: 74 }
-};
+// Gravados pela Rafaela (2/1/2027): não estão no repositório, vêm da base de dados (app_video) e ficam guardados no telemóvel como os outros.
+const PRIV = ['puxneutraP', 'curlinclP', 'abcaboP', 'elevP'];
 const NOVO = {
   'Abdominais no cabo': { v: 'anim/abcabo.mp4', p: ['Põe a corda na roldana de cima e ajoelha-te virado para a máquina.', 'Segura a corda ao lado da cabeça.', 'Dobra a barriga e leva os cotovelos em direção às coxas.', 'Volta devagar. Isto é 1 repetição.'] },
   'Peso morto romeno com halteres': { v: 'anim/rdl.mp4', p: ['De pé, com um halter em cada mão, à frente das coxas.', 'Empurra o rabo para trás e inclina-te, com as costas direitas e os joelhos só um pouco dobrados.', 'Desce os halteres junto às pernas até abaixo dos joelhos.', 'Volta a subir. Isto é 1 repetição.'] },
@@ -1383,14 +1377,13 @@ function renderTreino() {
         ${semKg(e) ? '' : `<div class="inp"><input inputmode="decimal" autocomplete="off" aria-label="${esc(e[0])}, série ${j + 1}, peso em kg" data-i="${i}" data-j="${j}" data-f="0" value="${esc(v[0])}" placeholder="—"><span>kg</span></div>`}
         <div class="inp"><input inputmode="numeric" autocomplete="off" aria-label="${esc(e[0])}, série ${j + 1}, repetições" data-i="${i}" data-j="${j}" data-f="1" value="${esc(v[1])}" placeholder="${r.lo}–${r.hi}"><span>reps</span></div></div>`;
     }
-    const nv = NOVO[e[0]], ft = FOTO[e[0]], rv = REAL[e[0]], vm = VIM[e[0]];
+    const nv = NOVO[e[0]], ft = FOTO[e[0]], rv = REAL[e[0]];
     h += `<div class="card ex" style="--dc:${d.c}"><div class="hd"><span class="num">${i + 1}</span><div>
       <div class="name">${esc(e[0])}${nv ? ' <span class="nv">Novo</span>' : ''}</div><div class="br">${esc(e[1])}</div>
-      ${ft || rv || vm ? '' : `<a class="vid" href="${yt(e[2])}" target="_blank" rel="noopener">▶ Ver vídeo de como se faz</a>`}</div></div>
+      ${ft || rv ? '' : `<a class="vid" href="${yt(e[2])}" target="_blank" rel="noopener">▶ Ver vídeo de como se faz</a>`}</div></div>
       ${rv ? `<video class="nv3 real" src="video/${rv}.mp4" poster="video/${rv}.jpg" autoplay loop muted playsinline preload="auto" aria-label="Vídeo: ${esc(e[0])}"></video>` : ''}
-      ${vm ? `<div class="vim" data-vm="${vm.id}" style="aspect-ratio:${vm.f}"><iframe data-src="https://player.vimeo.com/video/${vm.id}?autoplay=1&loop=1&title=0&byline=0&portrait=0&muted=1&playsinline=1&dnt=1&speed=1" style="width:${vm.w}%;left:-${vm.l}%;top:calc(-1 * ${vm.t}cqw)${vm.r ? `;aspect-ratio:${vm.r}` : ''}" allow="autoplay" title="Vídeo: ${esc(e[0])}"></iframe><p>O vídeo está a abrir</p></div>` : ''}
-      ${nv ? `${rv || vm ? '' : `<video class="nv3" src="${nv.v}" loop muted playsinline preload="metadata" aria-label="Como se faz: ${esc(e[0])}"></video>`}${passos(nv.p)}` : ''}
-      ${ft && !rv && !vm ? `<button type="button" class="maq" data-vd="${e[2]}" aria-label="Ver vídeo: ${esc(e[0])}"><img src="https://i.ytimg.com/vi/${ft}.jpg" alt="Fotografia: ${esc(e[0])}" loading="lazy"><span>▶ Ver vídeo</span></button>` : ''}
+      ${nv ? `${rv ? '' : `<video class="nv3" src="${nv.v}" loop muted playsinline preload="metadata" aria-label="Como se faz: ${esc(e[0])}"></video>`}${passos(nv.p)}` : ''}
+      ${ft && !rv ? `<button type="button" class="maq" data-vd="${e[2]}" aria-label="Ver vídeo: ${esc(e[0])}"><img src="https://i.ytimg.com/vi/${ft}.jpg" alt="Fotografia: ${esc(e[0])}" loading="lazy"><span>▶ Ver vídeo</span></button>` : ''}
       <div class="plan"><div class="pl"><b>${r.n} × ${r.lo}–${r.hi}</b><span>${r.n} séries de ${r.lo} a ${r.hi} repetições${(e[9] || {}).un ? ' com ' + e[9].un : ''}</span></div>
         <div class="pk"><span>Peso</span><b>${semKg(e) ? '0 kg' : kgs(refKg(dk, i, dateOf(selDay))) + ' kg'}</b><span>${e[8] ? 'cada halter' : (e[9] || {}).eq ? esc(e[9].eq) : semKg(e) ? 'só o teu corpo' : 'em todas as séries'}</span></div></div>
       ${d.casa ? '' : `<button type="button" class="restb" data-rest="${e[5]}" aria-label="Começar descanso de ${esc(e[4])}"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>Descanso: ${esc(e[4])}</button>
@@ -1402,25 +1395,9 @@ function renderTreino() {
   });
   h += '<p class="muted small" id="vidOff" style="text-align:center;margin:14px 0 0">' + (vidTxt || '') + '</p><p class="muted small" style="text-align:center;margin:4px 0 0">Vídeos: Goulart / <a href="https://wger.de" target="_blank" rel="noopener">wger.de</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt" target="_blank" rel="noopener">CC BY-SA 4.0</a>, cortados), Pexels, e no Vimeo PTPAUL, Thiago Gastin e Matheus Pozza</p>';
   box.innerHTML = h;
-  if (vmOlha) vmOlha.disconnect();
   if (anOlha) { anOlha.disconnect(); box.querySelectorAll('.nv3').forEach(v => anOlha.observe(v)); } else box.querySelectorAll('.nv3').forEach(v => { v.autoplay = true; });
-  box.querySelectorAll('.vim').forEach(v => vmOlha ? vmOlha.observe(v) : vmVer(v, true));
   renderHist();
 }
-// Vimeo mais devagar (só obedece quando a conta do autor deixa)
-window.addEventListener('message', ev => {
-  if (ev.origin !== 'https://player.vimeo.com') return;
-  let d = ev.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (e) { return; }
-  if (!d) return;
-  // só mostra o vídeo quando já está mesmo a andar (nunca a caixa vazia do leitor)
-  if (d.event === 'timeupdate') { document.querySelectorAll('.vim:not(.ok)').forEach(c => { if (c.firstElementChild.contentWindow === ev.source) c.classList.add('ok'); }); return; }
-  if (d.event !== 'ready' && d.event !== 'play') return;
-  const diz = (method, value) => ev.source.postMessage(JSON.stringify({ method, value }), 'https://player.vimeo.com');
-  if (d.event === 'ready') { diz('addEventListener', 'play'); diz('addEventListener', 'timeupdate'); }
-  diz('setPlaybackRate', .6);
-});
-const vmVer = (c, on) => { const f = c.firstElementChild; c.classList.toggle('off', !f.src && !navigator.onLine); if (!f.src && !navigator.onLine) return; if (on && !f.src) { f.src = f.dataset.src; setTimeout(() => c.classList.add('ok'), 9000); } else if (f.src && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ method: on ? 'play' : 'pause' }), 'https://player.vimeo.com'); };
-const vmOlha = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => vmVer(x.target, x.isIntersecting)), { rootMargin: '900px' }) : null;
 // os vídeos só mexem quando estão à vista (poupa bateria)
 const anOlha = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { const v = x.target; if (x.isIntersecting) { v.muted = true; const p = v.play(); if (p) p.catch(() => {}); } else v.pause(); }), { rootMargin: '900px' }) : null;
 /* vídeo dentro da app: toca no sítio da fotografia, já na parte do exercício e sem som, e repete esse bocado */
@@ -1443,16 +1420,23 @@ async function vdAbre(b) {
 }
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-vd]'); if (b) vdAbre(b); });
 window.addEventListener('hashchange', vdFecha);
-window.addEventListener('online', () => { document.querySelectorAll('.vim.off').forEach(c => vmVer(c, true)); vidGuarda(); });
+window.addEventListener('online', () => { vidGuarda(); });
+async function vidPriv(c, n) {
+  const d = await rpc('app_video', { p_pin: PIN, p_nome: n }); if (!d || !d.v) throw 0;
+  const bl = (b, t) => new Blob([Uint8Array.from(atob(b), x => x.charCodeAt(0))], { type: t }), cp = bl(d.c, 'image/jpeg'), vd = bl(d.v, 'video/mp4');
+  await c.put(`video/${n}.jpg`, new Response(cp, { headers: { 'Content-Type': 'image/jpeg' } }));
+  await c.put(`video/${n}.mp4`, new Response(vd, { headers: { 'Content-Type': 'video/mp4', 'Content-Length': String(vd.size) } }));
+  document.querySelectorAll(`.nv3[src="video/${n}.mp4"]`).forEach(v => { v.poster = URL.createObjectURL(cp); v.src = URL.createObjectURL(vd); v.play().catch(() => {}); });
+}
 /* guarda os vídeos no telemóvel para abrirem sem internet (só descarrega os que faltam). O nome 'vitor-videos-2' tem de ser igual ao do sw.js */
 var vidTxt, vidA;
 async function vidGuarda() {
   if (vidA || !('caches' in window)) return; vidA = true;
   const diz = t => { vidTxt = t; const e = $('#vidOff'); if (e) e.textContent = t; };
   try {
-    const c = await caches.open('vitor-videos-2'), L = [...new Set(Object.values(REAL))].map(n => 'video/' + n + '.mp4'); let n = 0;
-    for (const u of L) {
-      if (!await c.match(u)) { diz(`A guardar os vídeos para ver sem internet: ${n} de ${L.length}`); const r = await fetch(u, { cache: 'no-store' }); if (r.status !== 200) throw 0; await c.put(u, r); }
+    const c = await caches.open('vitor-videos-2'), L = [...new Set(PRIV.concat(Object.values(REAL)))]; let n = 0;
+    for (const k of L) { const u = 'video/' + k + '.mp4';
+      if (!await c.match(u)) { diz(`A guardar os vídeos para ver sem internet: ${n} de ${L.length}`); if (PRIV.includes(k)) await vidPriv(c, k); else { const r = await fetch(u, { cache: 'no-store' }); if (r.status !== 200) throw 0; await c.put(u, r); } }
       n++;
     }
     diz('✓ Vídeos guardados para ver sem internet');
