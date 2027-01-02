@@ -763,7 +763,7 @@ html.fd-lock,html.fd-lock body{overflow:hidden}
 .cx .ft{width:118px;height:118px;border:0;padding:0;border-radius:14px;background:#fff;overflow:hidden;display:grid;place-items:center}.cx .ft img{width:100%;height:100%;object-fit:contain;display:block}
 .cx .lv{font-size:24px;font-weight:800;line-height:1.1}.cx .nm{font-size:16px;font-weight:700;margin-top:4px;line-height:1.25}.cx .dt{font-size:14px;color:var(--mute);margin-top:2px}
 .cx .ob{grid-column:1/-1;font-size:14px;line-height:1.35;padding:9px 12px;border-radius:12px;background:light-dark(#FFF3D6,#3A2C10);color:light-dark(#6B4A05,#FFDD8F)}
-.cx .ob.flav{background:none;padding:0;margin:0}
+.cx .sab{grid-column:1/-1;border:0;padding:0;border-radius:14px;overflow:hidden;background:#fff}.cx .sab img{display:block;width:100%;height:auto}.cx .cred{grid-column:1/-1;font-size:11px;color:var(--mute);margin-top:-8px}.cx.ok .sab,.cx.ok .cred{display:none}
 .cx .bt{grid-column:1/-1;border:0;border-radius:14px;padding:13px;font:inherit;font-size:16px;font-weight:700;background:#2F8A4A;color:#fff}
 .cx.ok .bt{background:var(--soft);color:inherit}.cx.ok .ft,.cx.ok .in{opacity:.45}.cx.ok .ob{display:none}
 .cx-zoom{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:20px;border:0;width:100%}.cx-zoom img{width:100%;max-width:520px;background:#fff;border-radius:20px}
@@ -2814,13 +2814,13 @@ function cmThumbs() {
 const CPROD = {
   'pd-pao': { f: 'pao', n: 'Pão de forma com côdea', m: 'Continente', g: '820 g · 26 fatias', p: 1.49, emb: k => [k, 'pacote', 'pacotes'], ob: 'Só há o de 520 g? Leva 9.' },
   'pd-macas': { f: 'maca', n: 'Maçã Gala, em saco', m: 'Continente', g: '1 kg', p: 1.89, emb: k => [Math.ceil(k / 8), 'saco', 'sacos'], ob: 'Não há esta? Leva 9 kg de outra maçã Gala.' },
-  'ct-saq': { f: 'saquetas', n: 'H2O Infusion', m: 'Prozis', g: '8 saquetas', p: 2.99, emb: k => [k, 'caixa', 'caixas'], ob: 'Mistura os sabores que houver. Na caixa tem de dizer <b>INFUSION</b>, nunca “Burn”.', ex: [['Pêssego', '#F4A27A'], ['Laranja', '#F08A24'], ['Limão', '#C9D637'], ['Melancia', '#E5484D'], ['Ananás', '#F2C230']] }
+  'ct-saq': { f: 'saquetas', n: 'H2O Infusion', m: 'Prozis', g: '8 saquetas', p: 2.99, emb: k => [k, 'caixa', 'caixas'], ob: 'Mistura os sabores que houver. Na caixa tem de dizer <b>INFUSION</b>, nunca “Burn”.', ex: 'sabores' }
 };
 function cMes() {
   const v = document.getElementById('v-compras'), box = document.getElementById('cMesL'); v.classList.toggle('mes', !!CMES); if (!CMES) return;
   const ids = Object.keys(CMES.n).filter(id => CPROD[id]); let tot = 0;
   const cs = ids.map(id => { const c = CPROD[id], [q, um, va] = c.emb(CMES.n[id]), ok = bought(id); tot += q * c.p;
-    return `<div class="card cx${ok ? ' ok' : ''}"><button type="button" class="ft" data-zoom="compras/${c.f}.jpg" aria-label="Ver a fotografia em grande: ${esc(c.n)}"><img src="compras/${c.f}.jpg" alt="${esc(c.n + ' ' + c.m)}"></button><div class="in"><div class="lv">${pl(q, um, va)}</div><div class="nm">${esc(c.n)}</div><div class="dt">${esc(c.m)}${c.g ? ' · ' + c.g : ''}</div><div class="dt">${euro(c.p)} cada</div></div>${c.ex ? `<div class="ob flav">${c.ex.map(x => `<span><i style="background:${x[1]}"></i>${x[0]}</span>`).join('')}</div>` : ''}${c.ob ? `<div class="ob">${c.ob}</div>` : ''}<button type="button" class="bt" data-cart="${id}" aria-pressed="${ok}">${ok ? '✓ Já está no carrinho' : 'Pôr no carrinho'}</button></div>`; });
+    return `<div class="card cx${ok ? ' ok' : ''}"><button type="button" class="ft" data-zoom="compras/${c.f}.jpg" aria-label="Ver a fotografia em grande: ${esc(c.n)}"><img src="compras/${c.f}.jpg" alt="${esc(c.n + ' ' + c.m)}"></button><div class="in"><div class="lv">${pl(q, um, va)}</div><div class="nm">${esc(c.n)}</div><div class="dt">${esc(c.m)}${c.g ? ' · ' + c.g : ''}</div><div class="dt">${euro(c.p)} cada</div></div>${c.ex ? `<button type="button" class="sab" data-zoom="compras/${c.ex}.jpg" aria-label="Ver os sabores em grande"><img src="compras/${c.ex}.jpg" alt="Sabores: pêssego, laranja, limão, melancia e ananás"></button><small class="cred">Fotografias: Open Food Facts (CC BY-SA)</small>` : ''}${c.ob ? `<div class="ob">${c.ob}</div>` : ''}<button type="button" class="bt" data-cart="${id}" aria-pressed="${ok}">${ok ? '✓ Já está no carrinho' : 'Pôr no carrinho'}</button></div>`; });
   const got = ids.filter(bought).length;
   box.innerHTML = `<div class="cx-top"><div><h2>Compras do mês</h2><small>${TODAY === CDIA ? 'Hoje' : 'Domingo, ' + ddmm(CDIA)}, no Continente</small></div><b>${euro(tot)}</b></div><div class="cx-bar"><i style="width:${got / ids.length * 100}%"></i></div>${cs.join('')}`;
 }
