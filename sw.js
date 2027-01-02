@@ -1,8 +1,8 @@
 // App do Vitor: funciona sem internet e mostra o aviso de sábado.
-const CACHE = 'vitor-v62';
+const CACHE = 'vitor-v63';
 // Vídeos dos exercícios para ver sem internet. Ficam guardados quando a app muda; mudar o número só quando se trocar um vídeo por outro com o mesmo nome (aqui e em index.html).
 const VIDEOS = 'vitor-videos-2';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './compras/pao.jpg', './compras/maca.jpg', './compras/saquetas.jpg'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './compras/pao.jpg', './compras/maca.jpg', './compras/saquetas.jpg', './compras/sabores.jpg'];
 // Primeira imagem de cada vídeo: aparece logo, enquanto o vídeo abre.
 const CAPAS = ['./video/acima2L.jpg', './video/baixa2L.jpg', './video/chestL.jpg', './video/cordaL.jpg', './video/curlcaboL.jpg', './video/extensoraL.jpg', './video/flexdeitL.jpg', './video/gemeos2L.jpg', './video/inclinadoL.jpg', './video/lateralL.jpg', './video/ombrosL.jpg', './video/pecdeckL.jpg', './video/pecinvL.jpg', './video/prensa2L.jpg', './video/puxada3L.jpg', './video/romenoL.jpg', './video/tbar2L.jpg'];
 
