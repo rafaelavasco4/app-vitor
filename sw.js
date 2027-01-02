@@ -1,11 +1,13 @@
 // App do Vitor: funciona sem internet e mostra o aviso de sábado.
-const CACHE = 'vitor-v57';
+const CACHE = 'vitor-v58';
 // Vídeos dos exercícios para ver sem internet. Ficam guardados quando a app muda; mudar o número só quando se trocar um vídeo por outro com o mesmo nome (aqui e em index.html).
 const VIDEOS = 'vitor-videos-2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+// Primeira imagem de cada vídeo: aparece logo, enquanto o vídeo abre.
+const CAPAS = ['./video/acima2L.jpg', './video/baixaL.jpg', './video/chestL.jpg', './video/cordaL.jpg', './video/curlcaboL.jpg', './video/extensoraL.jpg', './video/flexdeitL.jpg', './video/gemeos2L.jpg', './video/inclinadoL.jpg', './video/lateralL.jpg', './video/ombrosL.jpg', './video/pecdeckL.jpg', './video/pecinvL.jpg', './video/prensaL.jpg', './video/puxadaL.jpg', './video/romenoL.jpg', './video/tbarL.jpg'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.concat(CAPAS))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== VIDEOS).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -15,6 +17,7 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   const vu = new URL(r.url);
   if (r.method === 'GET' && vu.origin === self.location.origin && /\/video\/[^/]+\.mp4$/.test(vu.pathname)) { e.respondWith(video(r)); return; }
+  if (r.method === 'GET' && vu.origin === self.location.origin && /\/video\/[^/]+\.jpg$/.test(vu.pathname)) { e.respondWith(caches.match(r, { ignoreSearch: true }).then(m => m || fetch(r))); return; }
   if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin || /\.mp4$/.test(new URL(r.url).pathname)) return;
   e.respondWith(
     fetch(r.mode === 'navigate' ? new Request(r.url, { cache: 'no-store', credentials: 'same-origin' }) : new Request(r, { cache: 'no-store' })).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); return res; })
